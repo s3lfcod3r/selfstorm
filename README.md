@@ -25,7 +25,7 @@
 
 SelfStorm shows a simple traffic light (green/yellow/orange/red) for severe weather — especially **hail**, thunderstorms, wind and heavy rain — for **your locations**. Instead of a single source it **cross-checks several weather models** ("1 of 4 models sees thunderstorms"), so you can judge how confident a warning is. Live at **[wetter.selfcoder.de](https://wetter.selfcoder.de)**.
 
-Part of the **Self** family (SelfMailer, SelfStream, SelfArchiver, SelfDashboard …) — same design system; hosted on GitHub Pages + GitHub Actions instead of Unraid.
+Part of the **Self** family (SelfMailer, SelfArchiver, SelfDashboard …) — same design system; hosted on GitHub Pages + GitHub Actions instead of Unraid.
 
 > **TL;DR** — hail & storm traffic light · multi-model consensus · official DWD + BBK warnings · Germany map · no account
 
@@ -152,7 +152,7 @@ node tests/bbk-fetch.cjs
 
 SelfStorm zeigt für **deine Orte** eine einfache Ampel (grün/gelb/orange/rot) für Extremwetter — besonders **Hagel**, Gewitter, Sturm und Starkregen. Statt einer einzelnen Quelle werden **mehrere Wettermodelle transparent gegeneinander gerechnet** („1 von 4 Modellen sieht Gewitter“), damit du einschätzen kannst, wie sicher eine Warnung ist. Live unter **[wetter.selfcoder.de](https://wetter.selfcoder.de)**.
 
-Teil der **Self**-Familie (SelfMailer, SelfStream, SelfArchiver, SelfDashboard …) — gleiches Design-System; läuft auf GitHub Pages + GitHub Actions statt auf Unraid.
+Teil der **Self**-Familie (SelfMailer, SelfArchiver, SelfDashboard …) — gleiches Design-System; läuft auf GitHub Pages + GitHub Actions statt auf Unraid.
 
 > **Kurz** — Hagel- und Unwetter-Ampel · Modell-Konsens · amtliche DWD- + BBK-Warnungen · Deutschlandkarte · kein Konto
 
