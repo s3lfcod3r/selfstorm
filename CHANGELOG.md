@@ -5,6 +5,10 @@ Neueste Version zuerst. Die Versionsnummern wurden nachträglich aus der Git-His
 
 ---
 
+## 0.5.1 · December 2026
+- 🇬🇧 🔒 **Hardening**: Content Security Policy on both pages, traffic-light code moved from `index.html` into `app.js` (no inline scripts), GitHub Actions pinned to fixed commits, privacy notice now lists the DWD geoserver.
+- 🇩🇪 🔒 **Härtung**: Content-Security-Policy auf beiden Seiten, Ampel-Code aus `index.html` nach `app.js` verschoben (keine Inline-Skripte), GitHub-Actions auf feste Commits gepinnt, Datenschutzhinweis nennt jetzt den DWD-Geoserver.
+
 ## 0.5.0 · October 2026
 - 🇬🇧 **Personal watcher removed** (hourly workflow, `warner/check.mjs`, location template and state file) — no personal location is stored in the repo any more. Website, map and BBK mirror are unchanged.
 - 🇩🇪 **Persönlicher Wächter entfernt** (stündlicher Workflow, `warner/check.mjs`, Orts-Vorlage und Statusdatei) — im Repo ist kein persönlicher Ort mehr gespeichert. Webseite, Karte und BBK-Spiegel bleiben unverändert.

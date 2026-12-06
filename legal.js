@@ -70,8 +70,9 @@
       '<h4>5. SelfStorm (Wetter)</h4>' +
       '<p>Für Wetter und Warnungen ruft dein Browser externe Dienste direkt auf: <strong>Open-Meteo</strong> ' +
       '(Vorhersage, Ortssuche), <strong>Bright Sky</strong> (DWD-Warnungen), <strong>Zippopotam</strong> ' +
-      '(PLZ-Auflösung) und <strong>warnung.bund.de</strong> (Warnmeldungen des BBK). Dabei werden deine ' +
-      'IP-Adresse und der gewählte Ort (PLZ/Ortsname bzw. Koordinaten) an diese Anbieter übertragen. Den ' +
+      '(PLZ-Auflösung) und den <strong>DWD-Geoserver</strong> (maps.dwd.de, amtliche Warnkarte). Dabei werden deine ' +
+      'IP-Adresse und der gewählte Ort (PLZ/Ortsname bzw. Koordinaten) an diese Anbieter übertragen. Die ' +
+      'Warnmeldungen des BBK (warnung.bund.de) lädt die Seite als Kopie von dieser Domain. Den ' +
       'Gerätestandort nutzt die Seite nur, wenn du ihn im Browser freigibst. Rechtsgrundlage: Art. 6 Abs. 1 ' +
       'lit. f DSGVO (Anzeige der angefragten Wetterdaten).</p>' +
 

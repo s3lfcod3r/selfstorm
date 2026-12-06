@@ -5,7 +5,7 @@
 **Your severe-weather & hail traffic light — multiple weather models, honestly cross-checked.**<br>
 *Deine Unwetter- und Hagel-Ampel — mehrere Wettermodelle, ehrlich gegeneinander gerechnet.*
 
-![Version](https://img.shields.io/badge/version-0.5.0-33A78C)
+![Version](https://img.shields.io/badge/version-0.5.1-33A78C)
 [![License](https://img.shields.io/badge/license-All%20rights%20reserved-8A9CAA)](LICENSE)
 ![Web](https://img.shields.io/badge/web-HTML%20%2B%20JS-43D3AD)
 [![Live](https://img.shields.io/badge/live-wetter.selfcoder.de-6F95AD)](https://wetter.selfcoder.de)
@@ -76,6 +76,7 @@ GitHub Pages (wetter.selfcoder.de)          GitHub Actions
 │ hazards.js  shared heuristic  │◀───│ bbk.yml       every 10 min       │
 │ bbk*.js     BBK warnings      │    │   warner/bbk-sync.mjs → bbk/     │
 │ map/        map + GeoJSON     │    └──────────────────────────────────┘
+│ app.js      traffic-light code│
 └──────────────┬────────────────┘
                │
                ▼ browser fetches directly
@@ -104,6 +105,7 @@ Open `http://localhost:8080` → the traffic light runs locally.
 
 - **No account, privacy-friendly** — your locations are stored only in your browser (`localStorage`)
 - **No API keys** in the website — all weather sources are free and keyless
+- **Content Security Policy** on both pages: scripts only from this domain (no inline scripts), connections only to the listed weather services
 - Warning texts are rendered with `textContent` (no HTML injection from foreign data); DWD requests with 12 s timeout and whitelist
 - **Deliberate trade-offs** (documented): the audit of 29 Sep 2026 ([docs/PRUEFBERICHT.md](docs/PRUEFBERICHT.md)) lists open findings (e.g. later DWD load errors on the map not flagged, thunderstorm consensus includes past hours) — not yet fixed; no meteorological calibration
 
@@ -203,6 +205,7 @@ GitHub Pages (wetter.selfcoder.de)          GitHub Actions
 │ hazards.js  gemeinsame Regeln │◀───│ bbk.yml       alle 10 min        │
 │ bbk*.js     BBK-Warnungen     │    │   warner/bbk-sync.mjs → bbk/     │
 │ map/        Karte + GeoJSON   │    └──────────────────────────────────┘
+│ app.js      Ampel-Logik       │
 └──────────────┬────────────────┘
                │
                ▼ Browser fragt direkt ab
@@ -231,6 +234,7 @@ python -m http.server 8080
 
 - **Kein Konto, datensparsam** — deine Orte liegen nur in deinem Browser (`localStorage`)
 - **Keine API-Keys** in der Webseite — alle Wetterquellen sind kostenlos und ohne Schlüssel
+- **Content-Security-Policy** auf beiden Seiten: Skripte nur von dieser Domain (keine Inline-Skripte), Verbindungen nur zu den genannten Wetterdiensten
 - Warntexte werden per `textContent` ausgegeben (kein HTML aus Fremddaten); DWD-Abfragen mit 12-s-Timeout und Erlaubnisliste
 - **Bewusste Kompromisse** (dokumentiert): Der Prüfbericht vom 29.09.2026 ([docs/PRUEFBERICHT.md](docs/PRUEFBERICHT.md)) nennt offene Befunde (z. B. spätere DWD-Ladefehler auf der Karte nicht markiert, Gewitterkonsens bezieht vergangene Stunden ein) — noch nicht behoben; keine meteorologische Kalibrierung
 
