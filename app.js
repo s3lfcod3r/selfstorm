@@ -258,7 +258,7 @@
       console.error("SelfStorm:",e);
       el.className="card lv-0";
       cardLevels.set(id(loc),0); setAlertStatus();
-      el.innerHTML=cardHeadHtml(loc,0,"Daten nicht abrufbar",null,null,null,null)+
+      el.innerHTML=statusHtml(loc,0,null,false)+cardHeadHtml("Daten nicht abrufbar",null,null,false)+
         `<div class="err">Konnte die Wetterdaten gerade nicht laden. Später erneut „Aktualisieren".</div>`;
       attachRemove(el,loc);
     }
@@ -271,7 +271,7 @@
       : verdictText(a);
     el.className="card lv-"+lvl;
     cardLevels.set(id(loc),lvl); setAlertStatus();
-    el.innerHTML=dwdHtml(dwd)+cardHeadHtml(loc, lvl, verdict, a, con, dwd, fc)+nowcastHtml(fc)
+    el.innerHTML=statusHtml(loc, lvl, a, false)+dwdHtml(dwd)+cardHeadHtml(verdict, a, fc, false)+nowcastHtml(fc)
       +trendHtml(a, fc, loc)+sparkSection(fc)+sunWindHtml(fc)+detailsFooterHtml(fc, a, con, dwd);
     attachRemove(el,loc);
     el.querySelectorAll("[data-spk]").forEach(wireSpark);
@@ -302,18 +302,6 @@
     return day?["☀️","sonnig"]:["🌙","klar"];
   }
 
-  function ringHtml(score, color, lv){
-    const C=263.9, off=(C*(1-Math.min(100,Math.max(0,score))/100)).toFixed(1);
-    return `<div class="ring-wrap">
-      <svg viewBox="0 0 100 100">
-        <circle class="ring-bg" cx="50" cy="50" r="42"></circle>
-        <circle class="ring-fg" cx="50" cy="50" r="42" stroke="${color}"
-          stroke-dasharray="${C}" stroke-dashoffset="${off}"></circle>
-      </svg>
-      <div class="ring-num"><b style="color:${color}">${LVWORD[lv]||"Ruhig"}</b><span>Risiko ${Math.round(score)}</span></div>
-    </div>`;
-  }
-
   // Gefahren-Chips nur, wenn es wirklich etwas gibt
   function chipsHtml(a){
     const groups=[...a.groupLv.entries()].sort((x,y)=>y[1]-x[1]);
@@ -334,16 +322,26 @@
     </div>`;
   }
 
-  function cardHeadHtml(loc, lv, verdict, a, con, dwd, fc){
-    const score=a?a.score:0, col=a?scoreColor(score,lv):"var(--green)";
-    return `<button class="remove" title="Ort entfernen" data-x>✕</button>
-      <div class="card-head">
-        ${ringHtml(score,col,lv)}
+  // Klarer Blickfang: Status-Leiste (Lampe + Stufe + Ort) ganz oben in der Karte.
+  function statusHtml(loc, lv, a, loading){
+    const col=a?scoreColor(a.score,lv):"#5f6f85";
+    const word=loading?"Lädt …":a?(LVWORD[lv]||"Ruhig"):"Keine Daten";
+    const bg=a?`background:color-mix(in srgb, ${col} 12%, transparent)`:"";
+    const glow=a?`;box-shadow:0 0 10px ${col}`:"";
+    return `<div class="status" style="${bg}">
+        <span class="lamp" style="background:${col}${glow}" aria-hidden="true"></span>
+        <b class="status-word" style="color:${col}">${word}</b>
+        <span class="status-loc">${escapeHtml(loc.name)}${loc.sub?`<small>${escapeHtml(loc.sub)}</small>`:""}</span>
+        <button class="remove" title="Ort entfernen" aria-label="Ort entfernen" data-x>✕</button>
+      </div>`;
+  }
+
+  // Klartext-Fazit + Gefahren-Chips. Zahlen stehen nur noch in den Details.
+  function cardHeadHtml(verdict, a, fc, loading){
+    return `<div class="card-head">
         <div class="loc-main">
-          <div class="loc-name">${escapeHtml(loc.name)}</div>
-          <div class="loc-sub">${escapeHtml(loc.sub||"")}</div>
-          ${nowLineHtml(fc)}
-          <div class="verdict">${verdict}</div>
+          ${loading?"":nowLineHtml(fc)}
+          <div class="verdict">${loading?`<span class="spin"></span> Lade Wetterdaten…`:verdict}</div>
           ${a?chipsHtml(a):""}
         </div>
       </div>`;
@@ -359,9 +357,9 @@
       const col=scoreColor(w.score,w.peak);
       return `<div class="ol-item">
         <div class="ol-h">${name(w)}</div>
-        <div class="ol-row"><span class="ol-score" style="color:${col}">${w.score}</span>
-          <span class="ol-bar"><i style="width:${Math.max(3,w.score)}%;background:${col}"></i></span></div>
-        <div class="ol-s">${w.peak>=2?`${icon(w.peakLabel)} ${escapeHtml(w.peakLabel)} · ab ${fmtShort(w.peakTime)}`:"🌤 ruhig"}</div>
+        <div class="ol-row"><span class="ol-lamp" style="background:${col}" aria-hidden="true"></span>
+          <span class="ol-word" style="color:${col}">${LVWORD[w.peak]||"Ruhig"}</span></div>
+        <div class="ol-s">${w.peak>=2?`${icon(w.peakLabel)} ${escapeHtml(w.peakLabel)} · ab ${fmtShort(w.peakTime)}`:"keine Gefahr in Sicht"}</div>
       </div>`; }).join("")}</div>`;
   }
   function fmtShort(t){ if(!t) return ""; const d=new Date(t); return WD[d.getDay()]+" "+t.slice(11,13)+" Uhr"; }
@@ -601,7 +599,7 @@
     if(!has){ list.innerHTML=""; exampleChips(); return; }
     list.innerHTML=locations.map(loc=>
       `<div class="card lv-0 loading" id="card-${cssId(loc)}">
-         ${cardHeadHtml(loc,0,'<span class="spin"></span> Lade Wetterdaten…')}
+         ${statusHtml(loc,0,null,true)}${cardHeadHtml('',null,null,true)}
        </div>`).join("");
     locations.forEach(attachHeadRemove);
   }

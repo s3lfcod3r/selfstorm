@@ -5,7 +5,7 @@
 **Your severe-weather & hail traffic light — multiple weather models, honestly cross-checked.**<br>
 *Deine Unwetter- und Hagel-Ampel — mehrere Wettermodelle, ehrlich gegeneinander gerechnet.*
 
-![Version](https://img.shields.io/badge/version-0.6.0-33A78C)
+![Version](https://img.shields.io/badge/version-0.7.0-33A78C)
 [![License](https://img.shields.io/badge/license-All%20rights%20reserved-8A9CAA)](LICENSE)
 ![Web](https://img.shields.io/badge/web-HTML%20%2B%20JS-43D3AD)
 [![Live](https://img.shields.io/badge/live-wetter.selfcoder.de-6F95AD)](https://wetter.selfcoder.de)
@@ -41,7 +41,7 @@ Part of the **Self** family (SelfMailer, SelfArchiver, SelfDashboard …) — sa
 
 **🚦 Traffic light**
 - **Location search** by place name or postal code — as many locations as you like
-- **Traffic light per location** with a plain-language verdict, risk ring, hazard chips and a risk outlook per 24 h
+- **Traffic light per location** with a status bar (lamp + level in words), plain-language verdict, hazard chips and a risk outlook per 24 h
 - **Model consensus** over several weather models (ICON, GFS, ECMWF, GEM via Open-Meteo)
 - **Many hazards:** hail, thunderstorm, wind, heavy rain, heat, frost, black ice, snow, fog
 - **Location detail:** rain nowcast, 24 h curve, gust gauge, sunrise/sunset
@@ -171,7 +171,7 @@ Teil der **Self**-Familie (SelfMailer, SelfArchiver, SelfDashboard …) — glei
 
 **🚦 Ampel**
 - **Ortssuche** nach Name oder Postleitzahl — beliebig viele Orte
-- **Ampel je Ort** mit Klartext-Fazit, Risiko-Ring, Gefahren-Chips und Risiko-Ausblick je 24 Std.
+- **Ampel je Ort** mit Status-Leiste (Lampe + Stufe in Worten), Klartext-Fazit, Gefahren-Chips und Risiko-Ausblick je 24 Std.
 - **Modell-Konsens** über mehrere Wettermodelle (ICON, GFS, ECMWF, GEM über Open-Meteo)
 - **Viele Gefahren:** Hagel, Gewitter, Sturm, Starkregen, Hitze, Frost, Glätte, Schnee, Nebel
 - **Orts-Detail:** Regen-Nowcast, 24-Std.-Kurve, Böen-Anzeige, Sonnenzeiten

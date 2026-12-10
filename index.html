@@ -74,6 +74,7 @@
   /* Deutschland-Übersicht ein-/ausklappen */
   .ov-toggle{display:block;width:100%;margin:20px 0 0;background:var(--surface);border:1px solid var(--border);color:var(--muted);border-radius:12px;padding:12px 15px;cursor:pointer;font-size:.9rem;text-align:left;transition:border-color .2s var(--ease),color .2s var(--ease)}
   .ov-toggle:hover{border-color:var(--teal);color:var(--text)}
+  .ov-toggle[hidden]{display:none}
 
   /* Search */
   .search{margin:26px 0 8px;position:relative}
@@ -110,22 +111,19 @@
     background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
     box-shadow:var(--shadow);overflow:hidden;position:relative;
   }
-  .card-head{display:flex;align-items:center;gap:16px;padding:18px 18px 14px}
-  /* Hero: Risiko-Ring + Gefahren-Chips + Vertrauens-Zeile (Redesign) */
-  .ring-wrap{position:relative;width:92px;height:92px;flex:none}
-  .ring-wrap svg{width:100%;height:100%;transform:rotate(-90deg)}
-  .ring-bg{fill:none;stroke:rgba(255,255,255,.08);stroke-width:9}
-  .ring-fg{fill:none;stroke-width:9;stroke-linecap:round;transition:stroke-dashoffset .6s var(--ease)}
-  .ring-num{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
-  .ring-num b{font-size:.74rem;font-weight:800;line-height:1.05;text-align:center;padding:0 4px;letter-spacing:-.01em;text-transform:uppercase}
-  .ring-num span{font-size:.66rem;color:var(--muted);margin-top:3px;font-variant-numeric:tabular-nums}
+  .card-head{display:flex;align-items:center;gap:16px;padding:12px 18px 14px}
+  /* Status-Leiste: Ampel-Symbol + Stufe + Ort — der wichtigste Blickfang je Karte */
+  .status{display:flex;align-items:center;gap:11px;padding:13px 18px;border-bottom:1px solid var(--border)}
+  .status .lamp{width:16px;height:16px;border-radius:50%;flex:none}
+  .status-word{font-size:1.02rem;font-weight:800;letter-spacing:.03em;text-transform:uppercase;white-space:nowrap}
+  .status-loc{flex:1;min-width:0;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .status-loc small{color:var(--muted);font-weight:400;margin-left:6px}
+  .status .remove{position:static;flex:none;margin-left:auto}
   .now-line{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:7px}
   .now-temp{font-size:1.6rem;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
   .now-wx{font-size:.95rem;font-weight:600}
   .now-x{font-size:.82rem;color:var(--muted);white-space:nowrap}
   .loc-main{flex:1;min-width:0}
-  .loc-name{font-weight:700;font-size:1.12rem;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-  .loc-sub{color:var(--muted);font-size:.85rem;margin-top:2px}
   .rchip{
     font-size:.78rem;font-weight:600;padding:5px 11px;border-radius:999px;
     border:1px solid transparent;display:inline-flex;align-items:center;gap:5px;
@@ -178,12 +176,11 @@
   .ol-item{position:relative}
   .ol-item+.ol-item{padding-left:18px;border-left:1px solid var(--border)}
   .ol-h{font-size:.74rem;font-weight:600;color:var(--muted)}
-  .ol-row{display:flex;align-items:center;gap:8px;margin:4px 0 3px}
-  .ol-score{font-size:1.5rem;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;min-width:2ch}
-  .ol-bar{flex:1;height:6px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden}
-  .ol-bar i{display:block;height:100%;border-radius:999px}
+  .ol-row{display:flex;align-items:center;gap:9px;margin:6px 0 4px}
+  .ol-lamp{width:13px;height:13px;border-radius:50%;flex:none}
+  .ol-word{font-size:1rem;font-weight:800;letter-spacing:.02em;text-transform:uppercase;line-height:1}
   .ol-s{font-size:.74rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  @media(max-width:520px){.outlook{gap:10px}.ol-item+.ol-item{padding-left:10px}.ol-score{font-size:1.2rem}.ol-s{white-space:normal;font-size:.7rem}}
+  @media(max-width:520px){.outlook{gap:10px}.ol-item+.ol-item{padding-left:10px}.ol-word{font-size:.88rem}.ol-s{white-space:normal;font-size:.7rem}}
 
   /* "Details anzeigen" — Umschalter + zusatzliche Zahlenangaben */
   .det-foot{padding:12px 18px 16px;border-top:1px solid var(--border);background:rgba(0,0,0,.10)}
@@ -307,11 +304,6 @@
       <stop offset="0" stop-color="#3a4a5e"/><stop offset=".3" stop-color="#3a4a5e"/><stop offset=".5" stop-color="#f0b429"/><stop offset=".7" stop-color="#3a4a5e"/><stop offset="1" stop-color="#3a4a5e"/></linearGradient>
   </defs></svg>
 
-  <button class="ov-toggle" id="ovToggle" hidden>Ganz Deutschland ansehen ▾</button>
-  <div id="overview">
-  <section id="dekarte" data-link="karte.html"></section>
-  </div><!-- /overview -->
-
   <section class="search">
     <div class="search-row">
       <input id="q" type="text" placeholder="Ort oder Postleitzahl eingeben — z. B. Hamburg oder 20095" autocomplete="off" />
@@ -333,6 +325,12 @@
     <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 21s-7-5.2-7-11a7 7 0 0 1 14 0c0 5.8-7 11-7 11Z" stroke="#93a1b5" stroke-width="1.4"/><circle cx="12" cy="10" r="2.5" stroke="#93a1b5" stroke-width="1.4"/></svg>
     <div>Noch kein Ort ausgewählt.<br>Suche oben deinen Ort oder deine PLZ, um die Unwetter-Ampel zu sehen.</div>
   </div>
+
+  <!-- Deutschland-Übersicht: bewusst UNTER den Orten — die Ampel ist das Wichtigste -->
+  <button class="ov-toggle" id="ovToggle" hidden>Ganz Deutschland ansehen ▾</button>
+  <div id="overview">
+  <section id="dekarte" data-link="karte.html"></section>
+  </div><!-- /overview -->
 
   <details class="info">
     <summary>Was bedeutet das? — alle Gefahren einfach erklärt</summary>

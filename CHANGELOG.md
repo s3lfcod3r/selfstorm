@@ -5,6 +5,14 @@ Neueste Version zuerst. Die Versionsnummern wurden nachträglich aus der Git-His
 
 ---
 
+## 0.7.0 · Dezember 2026
+- 🇬🇧 🎨 **Clearer cards**: each location now starts with a status bar — traffic-light lamp, level in plain words (Ruhig / Beobachten / Warnung / Unwetter) and the place name. The risk ring with its 0–100 number is gone; the 3-day outlook also shows lamp + word instead of number + bar.
+- 🇩🇪 🎨 **Klarere Karten**: Jeder Ort beginnt mit einer Status-Leiste — Ampel-Lampe, Stufe in Worten (Ruhig / Beobachten / Warnung / Unwetter) und Ortsname. Der Risiko-Ring mit der Zahl 0–100 entfällt; auch der 3-Tage-Ausblick zeigt Lampe + Wort statt Zahl + Balken.
+- 🇬🇧 🗺 The Germany overview now sits below your locations — your own traffic light comes first. The "View all of Germany" toggle is properly hidden when no location is saved.
+- 🇩🇪 🗺 Die Deutschland-Übersicht steht jetzt unter deinen Orten — deine eigene Ampel kommt zuerst. Der Knopf „Ganz Deutschland ansehen" wird ohne gespeicherten Ort jetzt wirklich ausgeblendet.
+
+---
+
 ## 0.6.0 · Dezember 2026
 - 🇬🇧 **Audit fixes** (from [docs/PRUEFBERICHT.md](docs/PRUEFBERICHT.md)): thunderstorm consensus now only evaluates future hours (no more past hours / null arrays); missing temperature is no longer treated as 0 °C (prevents false frost / ice / heat hits in `hazards.js`); later DWD load errors on the map are now flagged, and the "live" label only shows when data is current (the `warner/check.mjs` findings are obsolete — the watcher was removed in 0.5.0).
 - 🇩🇪 **Prüfbefunde behoben** (aus [docs/PRUEFBERICHT.md](docs/PRUEFBERICHT.md)): Gewitterkonsens wertet nur noch zukünftige Stunden aus; fehlende Temperatur wird nicht mehr als 0 °C gewertet (keine falschen Frost-/Glätte-/Hitze-Treffer mehr in `hazards.js`); spätere DWD-Ladefehler auf der Karte werden markiert, das „live"-Label erscheint nur bei aktuellen Daten (die `warner/check.mjs`-Befunde sind hinfällig — der Wächter wurde in 0.5.0 entfernt).
