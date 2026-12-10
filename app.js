@@ -274,7 +274,7 @@
     // Einfach zuerst: Ampel, amtliche Warnung, Fazit, Regen gleich, 3-Tage-Ampel.
     // Kurven und Zahlen erst nach „Mehr anzeigen“.
     el.innerHTML=statusHtml(loc, lvl, a, false)+dwdHtml(dwd)+cardHeadHtml(verdict, a, fc, false)+nowcastHtml(fc)
-      +outlookSec(a)
+      +outlookSec(a, dwd)
       +`<div class="more" hidden>${trendHtml(a, fc, loc)}${sparkSection(fc)}${sunWindHtml(fc)}${detailsHtml(fc, a, con, dwd)}</div>`
       +detailsFooterHtml();
     attachRemove(el,loc);
@@ -364,11 +364,29 @@
         <div class="ol-h">${name(w)}</div>
         <div class="ol-row"><span class="ol-lamp" style="background:${col}" aria-hidden="true"></span>
           <span class="ol-word" style="color:${col}">${LVWORD[w.peak]||"Ruhig"}</span></div>
-        <div class="ol-s">${w.peak>=2?`${icon(w.peakLabel)} ${escapeHtml(w.peakLabel)} · ab ${fmtShort(w.peakTime)}`:"keine Gefahr in Sicht"}</div>
+        <div class="ol-s">${w.peak>=2?`${w.official?"⚠ amtlich:":icon(w.peakLabel)} ${escapeHtml(w.peakLabel)} · ab ${fmtShort(w.peakTime)}`:"keine Gefahr in Sicht"}</div>
       </div>`; }).join("")}</div>`;
   }
-  function outlookSec(a){
-    const o=outlookHtml(a); if(!o) return "";
+  // Amtliche DWD-Warnungen in die 3-Tage-Ampeln einrechnen: Ein Fenster bekommt
+  // die DWD-Stufe, wenn sich die Warnzeit damit überschneidet und sie höher ist.
+  const DWD_LV={minor:2,moderate:3,severe:4,extreme:4};
+  function mergeDwd(windows, dwd){
+    const items=(dwd&&!dwd.unknown&&dwd.items)||[];
+    if(!items.length) return windows;
+    return windows.map(w=>{
+      const ws=new Date(w.start).getTime(), we=new Date(w.end).getTime()+3600000;
+      let best=null;
+      items.forEach(it=>{
+        const lv=DWD_LV[it.sev]||0, on=it.onset?Date.parse(it.onset):-Infinity, ex=it.expires?Date.parse(it.expires):Infinity;
+        if(on<we && ex>ws && lv>w.peak && (!best||lv>best.lv)) best={lv,it,on};
+      });
+      if(!best) return w;
+      return {...w, peak:best.lv, peakLabel:cap(best.it.event), official:true,
+        peakTime:best.on>ws?best.it.onset:w.start};
+    });
+  }
+  function outlookSec(a, dwd){
+    const o=outlookHtml({...a, windows:mergeDwd(a.windows||[], dwd)}); if(!o) return "";
     return `<div class="sec"><div class="sec-h"><span>Die nächsten 3 Tage</span><span></span></div>${o}</div>`;
   }
   function fmtShort(t){ if(!t) return ""; const d=new Date(t); return WD[d.getDay()]+" "+t.slice(11,13)+" Uhr"; }

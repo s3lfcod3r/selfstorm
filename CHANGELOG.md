@@ -5,6 +5,12 @@ Neueste Version zuerst. Die Versionsnummern wurden nachträglich aus der Git-His
 
 ---
 
+## 0.8.1 · Dezember 2026
+- 🇬🇧 🚦 The 3-day traffic lights now include official DWD warnings: if a warning overlaps a 24-hour window and is higher than the model forecast, the window shows its level (marked "⚠ amtlich"). Top bar and daily lights no longer contradict each other.
+- 🇩🇪 🚦 Die 3-Tage-Ampeln rechnen jetzt amtliche DWD-Warnungen mit ein: Überschneidet sich eine Warnung mit einem 24-Stunden-Fenster und ist sie höher als die Modell-Vorhersage, zeigt das Fenster ihre Stufe (markiert mit „⚠ amtlich"). Obere Leiste und Tagesampeln widersprechen sich nicht mehr.
+
+---
+
 ## 0.8.0 · Dezember 2026
 - 🇬🇧 ✨ **Simpler page**: the tagline now sits next to the logo; each card shows only the essentials (traffic light, official warning, verdict, rain soon, next 3 days) — curves, temperature, wind and numbers are behind "Show more".
 - 🇩🇪 ✨ **Einfachere Seite**: Der Einleitungstext steht jetzt neben dem Logo; jede Karte zeigt nur das Wichtigste (Ampel, amtliche Warnung, Fazit, Regen gleich, nächste 3 Tage) — Kurven, Temperatur, Wind und Zahlen liegen hinter „Mehr anzeigen".
