@@ -5,6 +5,18 @@ Neueste Version zuerst. Die Versionsnummern wurden nachträglich aus der Git-His
 
 ---
 
+## 0.6.0 · Dezember 2026
+- 🇬🇧 **Audit fixes** (from [docs/PRUEFBERICHT.md](docs/PRUEFBERICHT.md)): thunderstorm consensus now only evaluates future hours (no more past hours / null arrays); missing temperature is no longer treated as 0 °C (prevents false frost / ice / heat hits in `hazards.js`); later DWD load errors on the map are now flagged, and the "live" label only shows when data is current (the `warner/check.mjs` findings are obsolete — the watcher was removed in 0.5.0).
+- 🇩🇪 **Prüfbefunde behoben** (aus [docs/PRUEFBERICHT.md](docs/PRUEFBERICHT.md)): Gewitterkonsens wertet nur noch zukünftige Stunden aus; fehlende Temperatur wird nicht mehr als 0 °C gewertet (keine falschen Frost-/Glätte-/Hitze-Treffer mehr in `hazards.js`); spätere DWD-Ladefehler auf der Karte werden markiert, das „live"-Label erscheint nur bei aktuellen Daten (die `warner/check.mjs`-Befunde sind hinfällig — der Wächter wurde in 0.5.0 entfernt).
+- 🇬🇧 🚦 **Warn favicon & tab title**: when any location reaches warning level, the favicon turns yellow/orange/red and the tab title gets an emoji — visible even in background tabs.
+- 🇩🇪 🚦 **Warn-Favicon & Tab-Titel**: Erreicht ein Ort Warnstufe, färbt sich das Favicon gelb/orange/rot und der Tab-Titel bekommt ein Emoji — auch bei im Hintergrund liegenden Tabs sichtbar.
+- 🇬🇧 📱 **Installable**: minimal web app manifest + theme color on both pages — SelfStorm can be installed from the browser ("Add to Home Screen"), with square 192/512 px icons plus a maskable variant for Android, generated from the transparent brand-kit shield `icon-512.png`; only the maskable variant gets the dark background (`tools/make-pwa-icons.py`).
+- 🇩🇪 📱 **Installierbar**: minimales Web-App-Manifest + Theme-Farbe auf beiden Seiten — SelfStorm lässt sich aus dem Browser installieren („Zum Startbildschirm hinzufügen"). Quadratische App-Symbole (192/512 px) plus maskable-Variante für Android, aus dem transparenten Brand-Kit-Schild `icon-512.png` erzeugt; nur die maskable-Variante hat den dunklen Hintergrund (`tools/make-pwa-icons.py`).
+- 🇬🇧 🧪 **Tests** for the shared hazard heuristic (`tests/hazards.cjs`): thresholds, missing-temperature handling, consensus inputs, label/category consistency.
+- 🇩🇪 🧪 **Tests** für die gemeinsame Gefahren-Heuristik (`tests/hazards.cjs`): Schwellwerte, Behandlung fehlender Temperatur, Konsens-Eingaben, Label-/Kategorie-Konsistenz.
+
+---
+
 ## 0.5.1 · December 2026
 - 🇬🇧 🔒 **Hardening**: Content Security Policy on both pages, traffic-light code moved from `index.html` into `app.js` (no inline scripts), GitHub Actions pinned to fixed commits, privacy notice now lists the DWD geoserver.
 - 🇩🇪 🔒 **Härtung**: Content-Security-Policy auf beiden Seiten, Ampel-Code aus `index.html` nach `app.js` verschoben (keine Inline-Skripte), GitHub-Actions auf feste Commits gepinnt, Datenschutzhinweis nennt jetzt den DWD-Geoserver.

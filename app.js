@@ -85,7 +85,8 @@
     render(); loadOne(loc);
   }
   function removeLocation(loc){
-    locations=locations.filter(l=>id(l)!==id(loc)); save(); render();
+    locations=locations.filter(l=>id(l)!==id(loc)); save();
+    cardLevels.delete(id(loc)); setAlertStatus(); render();
   }
 
   // ---------- Analyse (alle Gefahren) ----------
@@ -114,12 +115,14 @@
     // Nur ab der aktuellen Stunde bewerten — Vergangenes zählt nicht mehr
     const h=fc.hourly, t=h.time, i0=nowIndex(t), out={events:[], peak:0, peakTime:null, peakLabel:"",
       tags:new Set(), groupLv:new Map(), hourlyRisk:[], hours:[], maxGust:0, maxCape:0, maxPr1h:0,
-      maxTemp:0, minTemp:Infinity, minVis:Infinity, i0};
+      maxTemp:-Infinity, minTemp:Infinity, minVis:Infinity, i0};
     for(let i=i0;i<Math.min(t.length,i0+72);i++){
       const code=h.weather_code[i], cape=num(h.cape[i]), gust=num(h.wind_gusts_10m[i]),
-            pr=num(h.precipitation[i]), temp=num(h.temperature_2m&&h.temperature_2m[i]),
+            pr=num(h.precipitation[i]),
+            tempRaw=h.temperature_2m?h.temperature_2m[i]:null,   // null bleibt null — hazardHits überspringt dann Hitze/Frost/Glätte
+            temp=num(tempRaw),
             snow=num(h.snowfall&&h.snowfall[i]), vis=num(h.visibility&&h.visibility[i]);
-      const hits=HAZ.hazardHits(code,cape,gust,pr,temp,snow,vis);
+      const hits=HAZ.hazardHits(code,cape,gust,pr,tempRaw,snow,vis);
       // kontinuierliche Risikostufe 0..1 fuer das Verlaufsband
       const risk=Math.min(1, Math.max(
         cape/2500, gust/110, pr/18,
@@ -134,8 +137,8 @@
       if(gust>out.maxGust) out.maxGust=gust;
       if(cape>out.maxCape) out.maxCape=cape;
       if(pr>out.maxPr1h) out.maxPr1h=pr;
-      if(temp>out.maxTemp) out.maxTemp=temp;
-      if(temp<out.minTemp) out.minTemp=temp;
+      // Nur echte Temperaturen zaehlen — fehlende (null) nicht als 0 Grad
+      if(isFinite(tempRaw)){ if(tempRaw>out.maxTemp) out.maxTemp=tempRaw; if(tempRaw<out.minTemp) out.minTemp=tempRaw; }
       if(vis>0&&vis<out.minVis) out.minVis=vis;
       if(!hits.length) continue;
       const top=HAZ.topHazard(hits), lv=top.lv, label=top.label;
@@ -147,7 +150,7 @@
       if(lv>=2){ out.events.push({time:t[i], lv, label, detail:detailFor(label,{cape,temp,snow,vis})}); }
       if(lv>out.peak){ out.peak=lv; out.peakTime=t[i]; out.peakLabel=label; }
     }
-    if(!isFinite(out.minTemp)) out.minTemp=0; if(!isFinite(out.minVis)) out.minVis=0;
+    if(!isFinite(out.minVis)) out.minVis=0;
     out.score=riskScore(out);
     // Ausblick in 24-Stunden-Fenstern
     out.windows=[[0,24],[24,48],[48,72]].map(([a,b])=>windowStats(out.hours.slice(a,b),a,b)).filter(Boolean);
@@ -193,9 +196,12 @@
         hourly:"weather_code",timezone:"auto",forecast_days:"3",models:MODELS.join(",")});
       const r=await fetch(`${FC}?${p}`); const j=await r.json();
       const h=j.hourly||{}; let total=0, warn=0, day=null;
+      // Nur zukünftige Stunden bewerten — vergangene Stunden (und null-Werte)
+      // dürfen keinen Gewitter-Konsens mehr vortäuschen.
+      const i0=(h.time&&h.time.length)?nowIndex(h.time):0;
       MODELS.forEach(m=>{
-        const arr=h["weather_code_"+m]; if(!arr) return; total++;
-        const hit=arr.findIndex(c=>c>=95);
+        const arr=h["weather_code_"+m]; if(!Array.isArray(arr)) return; total++;
+        const hit=arr.findIndex((c,i)=>i>=i0&&c!=null&&c>=95);
         if(hit>=0){ warn++; if(day===null||h.time[hit]<day) day=h.time[hit]; }
       });
       return {total,warn,day};
@@ -251,6 +257,7 @@
     }catch(e){
       console.error("SelfStorm:",e);
       el.className="card lv-0";
+      cardLevels.set(id(loc),0); setAlertStatus();
       el.innerHTML=cardHeadHtml(loc,0,"Daten nicht abrufbar",null,null,null,null)+
         `<div class="err">Konnte die Wetterdaten gerade nicht laden. Später erneut „Aktualisieren".</div>`;
       attachRemove(el,loc);
@@ -263,6 +270,7 @@
       ? `Amtliche Warnung: ${escapeHtml(cap(dwd.items[0].event))} — Details unten.`
       : verdictText(a);
     el.className="card lv-"+lvl;
+    cardLevels.set(id(loc),lvl); setAlertStatus();
     el.innerHTML=dwdHtml(dwd)+cardHeadHtml(loc, lvl, verdict, a, con, dwd, fc)+nowcastHtml(fc)
       +trendHtml(a, fc, loc)+sparkSection(fc)+sunWindHtml(fc)+detailsFooterHtml(fc, a, con, dwd);
     attachRemove(el,loc);
@@ -442,7 +450,7 @@
       ["Regen gesamt (3 T.)", (d&&d.precipitation_sum)?r1(d.precipitation_sum[0]+d.precipitation_sum[1]+d.precipitation_sum[2])+" mm":"—",""],
       ["Regenwahrsch. (3 T.)", (d&&d.precipitation_probability_max)?r1(Math.max(d.precipitation_probability_max[0]||0,d.precipitation_probability_max[1]||0,d.precipitation_probability_max[2]||0))+" %":"—",""],
       ["CAPE", r1(a.maxCape)+" J/kg", "max. Gewitter-Energie"],
-      ["Temperatur", r1(a.maxTemp)+"° / "+r1(a.minTemp)+"°", "max / min in 3 Tagen"],
+      ["Temperatur", (isFinite(a.maxTemp)&&isFinite(a.minTemp))?r1(a.maxTemp)+"° / "+r1(a.minTemp)+"°":"—","max / min in 3 Tagen"],
       ["Sicht", (a.minVis>0&&a.minVis<5000)?("ab "+r1(a.minVis)+" m"):"gut","schlechteste in 3 Tagen"],
       ["Aktuell", c?(r1(c.temperature_2m)+"° · "+r1(c.relative_humidity_2m)+"% Feuchte"):"—","gerade gemessen"]
     ];
@@ -605,6 +613,30 @@
   function stampUpdate(){
     const d=new Date();
     updated.textContent="Stand: "+d.toLocaleString("de-DE",{weekday:"short",hour:"2-digit",minute:"2-digit"})+" Uhr";
+  }
+
+  // ---------- Favicon- & Titel-Warnstatus ----------
+  // Huepfen alle Orte auf Warnung/Unwetter, faerbt sich das Favicon ein und
+  // der Tab-Titel bekommt ein Emoji — auch bei im Hintergrund liegenden Tabs.
+  const FAV_COL={2:"#f4c534",3:"#f5892f",4:"#e5484d"};
+  const TITLE_ICO={2:"🟡 ",3:"🟠 ",4:"🔴 "};
+  const BASE_TITLE="SelfStorm — Unwetter-Ampel";
+  const cardLevels=new Map();
+  function setAlertStatus(){
+    let lvl=0; cardLevels.forEach(v=>{ if(v>lvl) lvl=v; });
+    let link=document.querySelector('link[rel="icon"]');
+    if(!link){ link=document.createElement("link"); link.rel="icon"; document.head.appendChild(link); }
+    if(lvl>=2){
+      const c=document.createElement("canvas"); c.width=c.height=64; const x=c.getContext("2d");
+      x.fillStyle="#0d1117"; x.beginPath(); x.arc(32,32,30,0,Math.PI*2); x.fill();
+      x.fillStyle=FAV_COL[lvl]; x.beginPath(); x.arc(32,32,21,0,Math.PI*2); x.fill();
+      x.fillStyle="#0d1117"; x.font="bold 28px sans-serif"; x.textAlign="center"; x.textBaseline="middle"; x.fillText("!",32,34);
+      link.href=c.toDataURL("image/png");
+      document.title=TITLE_ICO[lvl]+BASE_TITLE;
+    }else{
+      link.href="assets/shield.png";
+      document.title=BASE_TITLE;
+    }
   }
 
   // ---------- Helpers ----------

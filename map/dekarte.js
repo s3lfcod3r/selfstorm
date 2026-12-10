@@ -164,7 +164,9 @@
     let res=null, src="";
     try{ res=await loadDwdGeo(); src="geo"; }
     catch(e){ try{ res=await loadBrightsky(); src="bs"; }catch(e2){} }
-    if(!res){ if(!dwdReady){ dwdFailed=true; dwdReady=true; dirty=true; renderSide(); update(); } return; }
+    // Auch ein Fehler beim späteren Refresh (alle 10 min) wird markiert —
+    // sonst würden alte Warnungen weiterhin als „live" durchgehen.
+    if(!res){ dwdFailed=true; if(!dwdReady) dwdReady=true; dirty=true; renderSide(); update(); return; }
     for(const id in res.dwd) res.dwd[id].sort((a,b)=>(SEVLV[b.sev]||2)-(SEVLV[a.sev]||2)||String(a.onset).localeCompare(String(b.onset)));
     dwd=res.dwd; warns=res.warns; dwdSrc=src; dwdFailed=false; dwdReady=true;
     dirty=true; renderSide(); update();
@@ -667,6 +669,10 @@
   function fmtH(h){ const d=new Date(hourMs[h]); return `${WD[d.getDay()]} ${pad2(d.getHours())}:00`; }
   function fmtT(t){ if(!t) return ""; const d=new Date(t); return `${WD[d.getDay()]} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`; }
   const areaTxt=(n,unit)=>`${n} ${unit||"Warngebiet"}${n===1?"":unit==="Gemeinde"?"n":"e"}`;
+  // Live-Kennzeichnung: nur wenn die DWD-Daten aktuell sind
+  const liveLbl=()=>!dwdReady?`<span class="dk-live">lädt…</span>`
+    :dwdFailed?`<span class="dk-live stale">⚠ nicht aktuell</span>`
+    :`<span class="dk-live">● live</span>`;
   function placesHtml(a){
     if(!a.names||!a.names.length) return "";
     const first=a.names.slice(0,6).map(esc).join(", ");
@@ -684,7 +690,7 @@
         .map(s=>({...s,lv:s.items.reduce((m,a)=>Math.max(m,SEVLV[a.sev]||2),0)})).sort((a,b)=>b.lv-a.lv):[];
       const hs=hotspots().slice(0,7);
       side.innerHTML=
-        `<div class="dk-sec"><span>Amtliche Warnungen</span><span class="dk-live">● live</span></div>`+
+        `<div class="dk-sec"><span>Amtliche Warnungen</span>${liveLbl()}</div>`+
         (!dwdReady?`<div class="dk-empty">Lädt…</div>`
           :off.length?off.map(s=>`<button class="dk-row" data-sel="${s.id}" data-go="${nowIdx}">${sq(s.lv)}<span class="dk-rt"><b>${esc(s.name)}</b><small>${esc([...new Set(s.items.map(i=>cap(i.event)))].slice(0,2).join(", "))} · ${areaTxt(Math.max(...s.items.map(i=>i.cells||0)),s.items[0].unit)}</small></span></button>`).join("")
           :dwdFailed?`<div class="dk-empty">DWD-Warnungen gerade nicht abrufbar.</div>`:`<div class="dk-empty">✓ Aktuell keine amtlichen Warnungen.</div>`)+
@@ -738,7 +744,7 @@
         <div><b>${st.t!=null?st.t+"°":""} ${st.wx>=0?WX[st.wx][1]:""}</b><br><small>${fmtH(idx)} Uhr${st.lv>=2?` · <span style="color:${COL[st.lv]}">${LVNAME[st.lv]}: ${HAZ[st.hz]}</span>`:" · keine Gefahr"}</small></div>
       </div>
       <div class="dk-hours">${steps.join("")}</div>
-      <div class="dk-sec"><span>Amtlich (DWD) · diese Gemeinde</span><span class="dk-live">● live</span></div>
+      <div class="dk-sec"><span>Amtlich (DWD) · diese Gemeinde</span>${liveLbl()}</div>
       ${!dwdReady?`<div class="dk-empty">Lädt…</div>`
         :all.length?all.map(a=>`<div class="dk-alert sev-${esc(a.sev||"minor")}${now.includes(a)?" on":""}">
             <div><b>${esc(cap(a.event))}</b> <span class="dk-pill">${SEV_LABEL[a.sev]||"Warnung"}</span></div>
@@ -770,7 +776,7 @@
         <button class="dk-x" data-close aria-label="Auswahl schließen">✕</button>
       </div>
       ${gemSummaryHtml()}
-      <div class="dk-sec"><span>Amtlich (DWD)</span><span class="dk-live">● live</span></div>
+      <div class="dk-sec"><span>Amtlich (DWD)</span>${liveLbl()}</div>
       ${!dwdReady?`<div class="dk-empty">Lädt…</div>`
         :act.length?act.map(a=>`<div class="dk-alert sev-${esc(a.sev||"minor")}${dwdNow.includes(a)?" on":""}">
             <div><b>${esc(cap(a.event))}</b> <span class="dk-pill">${SEV_LABEL[a.sev]||"Warnung"}</span></div>
