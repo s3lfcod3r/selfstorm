@@ -267,12 +267,16 @@
   function paintCard(el, loc, a, dwd, con, fc){
     const dwdLvl=(dwd&&dwd.level)||0, lvl=Math.max(a.peak, dwdLvl);
     const verdict=(dwd&&dwd.items&&dwd.items.length && dwdLvl>=a.peak)
-      ? `Amtliche Warnung: ${escapeHtml(cap(dwd.items[0].event))} — Details unten.`
+      ? `Amtliche Warnung: ${escapeHtml(cap(dwd.items[0].event))} — Hinweise im Kasten oben.`
       : verdictText(a);
     el.className="card lv-"+lvl;
     cardLevels.set(id(loc),lvl); setAlertStatus();
+    // Einfach zuerst: Ampel, amtliche Warnung, Fazit, Regen gleich, 3-Tage-Ampel.
+    // Kurven und Zahlen erst nach „Mehr anzeigen“.
     el.innerHTML=statusHtml(loc, lvl, a, false)+dwdHtml(dwd)+cardHeadHtml(verdict, a, fc, false)+nowcastHtml(fc)
-      +trendHtml(a, fc, loc)+sparkSection(fc)+sunWindHtml(fc)+detailsFooterHtml(fc, a, con, dwd);
+      +outlookSec(a)
+      +`<div class="more" hidden>${trendHtml(a, fc, loc)}${sparkSection(fc)}${sunWindHtml(fc)}${detailsHtml(fc, a, con, dwd)}</div>`
+      +detailsFooterHtml();
     attachRemove(el,loc);
     el.querySelectorAll("[data-spk]").forEach(wireSpark);
     el.querySelectorAll("[data-trend]").forEach(wireTrend);
@@ -280,7 +284,8 @@
     if(tg) tg.onclick=()=>{
       const open=tg.getAttribute("aria-pressed")==="true";
       tg.setAttribute("aria-pressed",String(!open));
-      const dd=el.querySelector(".details"); if(dd) dd.hidden=open;
+      const dd=el.querySelector(".more"); if(dd) dd.hidden=open;
+      const lb=tg.querySelector("[data-lbl]"); if(lb) lb.textContent=open?"Mehr anzeigen":"Weniger anzeigen";
     };
   }
 
@@ -362,6 +367,10 @@
         <div class="ol-s">${w.peak>=2?`${icon(w.peakLabel)} ${escapeHtml(w.peakLabel)} · ab ${fmtShort(w.peakTime)}`:"keine Gefahr in Sicht"}</div>
       </div>`; }).join("")}</div>`;
   }
+  function outlookSec(a){
+    const o=outlookHtml(a); if(!o) return "";
+    return `<div class="sec"><div class="sec-h"><span>Die nächsten 3 Tage</span><span></span></div>${o}</div>`;
+  }
   function fmtShort(t){ if(!t) return ""; const d=new Date(t); return WD[d.getDay()]+" "+t.slice(11,13)+" Uhr"; }
 
   // Risikoverlauf ab jetzt als Farbverlaufsband, mit 24/48-Std-Marken und Werten beim Drüberfahren
@@ -382,8 +391,7 @@
     ax+=`<span style="right:0;left:auto;transform:none">${fmtShort(hs[n-1].time)}</span>`;
     const data=escapeHtml(JSON.stringify(hs.map(x=>[x.time,x.score,x.lv>=2?x.label:""])));
     return `<div class="sec trend">
-      <div class="sec-h"><span>Ausblick · nächste 3 Tage</span><span>${peakLbl}</span></div>
-      ${outlookHtml(a)}
+      <div class="sec-h"><span>Risiko-Verlauf · 3 Tage</span><span>${peakLbl}</span></div>
       <div class="trend-box" data-trend="${data}">
         <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
           <defs>
@@ -434,10 +442,10 @@
       +(confTxt?`<b>Vertrauen: ${confTxt}</b> · `:"")
       +modelTxt+` · ${(!dwd || dwd.unknown) ? 'Amtliche Warnungen nicht abrufbar' : (hasDwd ? 'amtliche Warnung liegt vor' : 'keine amtliche Warnung')}</div>`;
   }
-  function detailsFooterHtml(fc, a, con, dwd){
+  function detailsFooterHtml(){
     return `<div class="det-foot">
-      <button class="det-toggle" data-det aria-pressed="false"><span class="sw"></span> Details anzeigen</button>
-      ${detailsHtml(fc,a,con,dwd)}</div>`;
+      <button class="det-toggle" data-det aria-pressed="false"><span class="sw"></span> <span data-lbl>Mehr anzeigen</span></button>
+      <span class="det-hint">Verlauf, Temperatur, Wind &amp; Zahlen</span></div>`;
   }
   function detailsHtml(fc, a, con, dwd){
     const d=fc&&fc.daily, c=fc&&fc.current;
@@ -452,7 +460,8 @@
       ["Sicht", (a.minVis>0&&a.minVis<5000)?("ab "+r1(a.minVis)+" m"):"gut","schlechteste in 3 Tagen"],
       ["Aktuell", c?(r1(c.temperature_2m)+"° · "+r1(c.relative_humidity_2m)+"% Feuchte"):"—","gerade gemessen"]
     ];
-    return `<div class="details" hidden>
+    return `<div class="sec details">
+      <div class="sec-h"><span>Zahlen &amp; Werte</span><span></span></div>
       <div class="det-grid">
         ${items.map(it=>`<div class="det-item"><div class="det-h">${it[0]}</div><div class="det-v">${it[1]}</div>${it[2]?`<div class="det-s">${it[2]}</div>`:""}</div>`).join("")}
       </div>
@@ -593,9 +602,8 @@
   function render(){
     const has=locations.length>0;
     emptyState.hidden=has; toolbar.hidden=!has;
-    const ov=document.getElementById("overview"), ovT=document.getElementById("ovToggle");
-    if(ov&&ovT){ if(has){ if(!ov.dataset.open) ov.hidden=true; ovT.hidden=false; }
-                 else { ov.hidden=false; ovT.hidden=true; } }
+    const hint=$("#hint");
+    if(hint) hint.textContent=has?"Weitere Orte? Einfach oben suchen.":"Tipp: Du kannst mehrere Orte hinzufügen. Beispiele:";
     if(!has){ list.innerHTML=""; exampleChips(); return; }
     list.innerHTML=locations.map(loc=>
       `<div class="card lv-0 loading" id="card-${cssId(loc)}">
@@ -652,11 +660,6 @@
   $("#add").onclick=()=>search(q.value);
   q.addEventListener("keydown",e=>{ if(e.key==="Enter") search(q.value); });
   $("#refresh").onclick=refreshAll;
-
-  const ovToggle=$("#ovToggle");
-  if(ovToggle) ovToggle.onclick=()=>{ const ov=$("#overview"); const show=ov.hidden; ov.hidden=!show;
-    if(show){ ov.dataset.open="1"; ovToggle.textContent="Deutschland-Übersicht ausblenden ▴"; window.dispatchEvent(new Event("resize")); }
-    else { delete ov.dataset.open; ovToggle.textContent="Ganz Deutschland ansehen ▾"; } };
 
   const geoBtn=$("#geo");
   if(geoBtn){

@@ -73,32 +73,32 @@ function mountBbk(root){
  const view=window.BbkView;
  const updateView=(items,stat)=>{ if(view&&typeof view.update==='function'){ view.update(items,stat); } };
  async function reload(){
-  if(busy) return; busy=true; btn.disabled=true;
+  if(busy) return; busy=true; if(btn) btn.disabled=true;
   try{
    updateView([], 'loading');
    const items=await fetchBbk();
-   renderBbk(list, items);
-   status.textContent='Warngebiete werden geladen…';
+   if(list) renderBbk(list, items);
+   if(status) status.textContent='Warngebiete werden geladen…';
    const enriched=await window.BbkGeo.loadGeometries(items);
    updateView(enriched,'ready');
    const missing=enriched.filter(i=>i.geometryStatus!=='ready').length;
    const time=new Intl.DateTimeFormat('de-DE',{timeZone:'Europe/Berlin',dateStyle:'medium',timeStyle:'short'}).format(new Date());
-   status.textContent=`${items.length} Meldungen. ${missing>0?missing+' Warngebiete nicht verfügbar.':''} Abruf ${time}.`;
+   if(status) status.textContent=`${items.length} Meldungen. ${missing>0?missing+' Warngebiete nicht verfügbar.':''} Abruf ${time}.`;
   } catch(err){
-   list.replaceChildren();
+   if(list) list.replaceChildren();
    updateView([], 'error');
-   status.textContent='BBK-Meldungen nicht abrufbar. Bitte warnung.bund.de prüfen.';
+   if(status) status.textContent='BBK-Meldungen nicht abrufbar. Bitte warnung.bund.de prüfen.';
   } finally{
-   busy=false; btn.disabled=false; lastLoad=Date.now();
+   busy=false; if(btn) btn.disabled=false; lastLoad=Date.now();
   }
  }
- btn.addEventListener('click',reload);
+ if(btn) btn.addEventListener('click',reload);
  interval=setInterval(()=>{ if(!document.hidden && !busy) reload(); },300000);
  document.addEventListener('visibilitychange',()=>{ if(!document.hidden && !busy && Date.now()-lastLoad>300000) reload(); });
  reload();
 }
 if(typeof module==='object'&&module.exports)module.exports={normalizeBbk,fetchBbk,renderBbk,mountBbk};
 if(typeof document!=='undefined'){
-  const root=document.getElementById('bbk');
-  if(root)mountBbk(root);
+  // Eigene Liste ist optional; ohne #bbk füttert mountBbk nur die Karten-Ansicht (BbkView).
+  mountBbk(document.getElementById('bbk')||document);
 }

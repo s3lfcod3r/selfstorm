@@ -10,10 +10,11 @@
   let pathVersion = 0;
   let pathCache = { key: '', paths: [] };
 
-  const panel = document.createElement('section');
+  // Eingeklappt: die Seite bleibt übersichtlich, Details auf Wunsch.
+  const panel = document.createElement('details');
   panel.className = 'bbk-panel';
   panel.innerHTML = `
-    <h3>BBK · Warngebiete und Standort</h3>
+    <summary>Bevölkerungsschutz (BBK) — <span data-bbk-count>Meldungen werden geladen…</span></summary>
     <label>
       <input type="checkbox" data-layer checked>
       Aktuelle BBK-Warngebiete anzeigen (violett)
@@ -37,6 +38,7 @@
   const reset = panel.querySelector('[data-reset]');
   const message = panel.querySelector('[data-message]');
   const results = panel.querySelector('[data-results]');
+  const count = panel.querySelector('[data-bbk-count]');
 
   let saved = [];
 
@@ -93,14 +95,17 @@
     reset.hidden = !point;
     if (status === 'loading') {
       message.textContent = 'BBK-Warngebiete werden geladen…';
+      count.textContent = 'Meldungen werden geladen…';
       return;
     }
     if (status === 'error') {
       message.textContent = 'BBK nicht abrufbar – Standortauskunft nicht verfügbar.';
+      count.textContent = 'gerade nicht abrufbar';
       return;
     }
     refreshActive();
     const all = activeList;
+    count.textContent = all.length === 1 ? '1 aktuelle Meldung' : all.length + ' aktuelle Meldungen';
     const unknown = all.filter((i) => i.geometryStatus !== 'ready').length;
     const hits = point ? window.BbkGeo.matches(all, point.lon, point.lat) : all;
     const cancels = point ? cancelList.filter((i) => i.geometryStatus === 'ready' && window.BbkGeo.contains(i.geometries, point.lon, point.lat)) : [];

@@ -5,6 +5,16 @@ Neueste Version zuerst. Die Versionsnummern wurden nachträglich aus der Git-His
 
 ---
 
+## 0.8.0 · Dezember 2026
+- 🇬🇧 ✨ **Simpler page**: the tagline now sits next to the logo; each card shows only the essentials (traffic light, official warning, verdict, rain soon, next 3 days) — curves, temperature, wind and numbers are behind "Show more".
+- 🇩🇪 ✨ **Einfachere Seite**: Der Einleitungstext steht jetzt neben dem Logo; jede Karte zeigt nur das Wichtigste (Ampel, amtliche Warnung, Fazit, Regen gleich, nächste 3 Tage) — Kurven, Temperatur, Wind und Zahlen liegen hinter „Mehr anzeigen".
+- 🇬🇧 🗺 The Germany map is always visible (no more show/hide toggle). The BBK messages appeared twice — now only once, collapsed below the map with the current count.
+- 🇩🇪 🗺 Die Deutschlandkarte ist immer sichtbar (kein Ein-/Ausblenden mehr). Die BBK-Meldungen standen doppelt da — jetzt nur noch einmal, eingeklappt unter der Karte mit der aktuellen Anzahl.
+- 🇬🇧 ☕ Ko-fi box at the bottom of the page — SelfStorm stays free and ad-free.
+- 🇩🇪 ☕ Ko-fi-Kasten unten auf der Seite — SelfStorm bleibt kostenlos und werbefrei.
+
+---
+
 ## 0.7.0 · Dezember 2026
 - 🇬🇧 🎨 **Clearer cards**: each location now starts with a status bar — traffic-light lamp, level in plain words (Ruhig / Beobachten / Warnung / Unwetter) and the place name. The risk ring with its 0–100 number is gone; the 3-day outlook also shows lamp + word instead of number + bar.
 - 🇩🇪 🎨 **Klarere Karten**: Jeder Ort beginnt mit einer Status-Leiste — Ampel-Lampe, Stufe in Worten (Ruhig / Beobachten / Warnung / Unwetter) und Ortsname. Der Risiko-Ring mit der Zahl 0–100 entfällt; auch der 3-Tage-Ausblick zeigt Lampe + Wort statt Zahl + Balken.
