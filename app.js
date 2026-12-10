@@ -86,7 +86,7 @@
   }
   function removeLocation(loc){
     locations=locations.filter(l=>id(l)!==id(loc)); save();
-    cardLevels.delete(id(loc)); setAlertStatus(); render();
+    cardLevels.delete(id(loc)); warnData.delete(id(loc)); setAlertStatus(); render();
   }
 
   // ---------- Analyse (alle Gefahren) ----------
@@ -273,7 +273,8 @@
     cardLevels.set(id(loc),lvl); setAlertStatus();
     // Einfach zuerst: Ampel, amtliche Warnung, Fazit, Regen gleich, 3-Tage-Ampel.
     // Kurven und Zahlen erst nach „Mehr anzeigen“.
-    el.innerHTML=statusHtml(loc, lvl, a, false)+dwdHtml(dwd)+cardHeadHtml(verdict, a, fc, false)+nowcastHtml(fc)
+    warnData.set(id(loc),{loc,dwd});
+    el.innerHTML=statusHtml(loc, lvl, a, false)+dwdHtml(dwd, loc)+cardHeadHtml(verdict, a, fc, false)+nowcastHtml(fc)
       +outlookSec(a, dwd)
       +`<div class="more" hidden>${trendHtml(a, fc, loc)}${sparkSection(fc)}${sunWindHtml(fc)}${detailsHtml(fc, a, con, dwd)}</div>`
       +detailsFooterHtml();
@@ -494,17 +495,42 @@
     const s=f(a), e=f(b);
     return (s?("ab "+s):"")+(e?(" bis "+e+" Uhr"):"");
   }
-  function dwdHtml(dwd){
-    if (!dwd || dwd.unknown) return '<div class="dwd">Amtliche Warnungen nicht abrufbar. <a href="https://warnung.bund.de/meldungen" target="_blank" rel="noopener noreferrer">Warnmeldungen beim BBK prüfen</a></div>';
-    if(!dwd||!dwd.items||!dwd.items.length) return "";
-    return `<div class="dwd">
-      <div class="dwd-h">Amtliche DWD-Warnung${dwd.items.length>1?"en":""}${dwd.cell?` · ${escapeHtml(dwd.cell)}`:""}</div>`+
-      dwd.items.map(it=>`<div class="dwd-item sev-${it.sev}">
+  // Amtliche Meldungen für einen Ort in EINEM Kasten: DWD-Wetterwarnungen
+  // plus BBK-Meldungen (Bevölkerungsschutz), deren Warngebiet den Ort enthält.
+  const BBK_SEV={Minor:"minor",Moderate:"moderate",Severe:"severe",Extreme:"extreme"};
+  const BBK_WORD={Minor:"gering",Moderate:"mäßig",Severe:"erheblich",Extreme:"extrem"};
+  function bbkFor(loc){
+    const all=window.SelfStormBbk, geo=window.BbkGeo;
+    if(!Array.isArray(all)||!geo||typeof geo.matches!=="function") return [];
+    try{ return geo.matches(all, loc.lon, loc.lat); }catch(e){ return []; }
+  }
+  function dwdHtml(dwd, loc){
+    const bbk=loc?bbkFor(loc):[];
+    const dItems=(dwd&&!dwd.unknown&&dwd.items)||[];
+    const n=dItems.length+bbk.length;
+    const fail=(!dwd||dwd.unknown)?'<div class="dwd-time">DWD-Wetterwarnungen gerade nicht abrufbar. <a href="https://warnung.bund.de/meldungen" target="_blank" rel="noopener noreferrer">Warnmeldungen beim BBK prüfen</a></div>':"";
+    if(!n) return `<div data-warn>${fail?`<div class="dwd">${fail}</div>`:""}</div>`;
+    const head=`Amtliche Warnung${n>1?"en":""}${dwd&&dwd.cell&&dItems.length?` · ${escapeHtml(dwd.cell)}`:""}`;
+    const dHtml=dItems.map(it=>`<div class="dwd-item sev-${it.sev}">
         <div class="dwd-ev">${escapeHtml(cap(it.event))} <span class="dwd-sev">${SEV_LABEL[it.sev]||"Warnung"}</span></div>
         <div class="dwd-time">${fmtRange(it.onset,it.expires)}</div>
         ${it.instruction?`<div class="dwd-instr">${escapeHtml(it.instruction)}</div>`:""}
-      </div>`).join("")+`</div>`;
+      </div>`).join("");
+    const bHtml=bbk.map(it=>`<div class="dwd-item bbk sev-${BBK_SEV[it.severity]||"minor"}">
+        <div class="dwd-ev">${escapeHtml(it.title)} <span class="dwd-sev">Bevölkerungsschutz${BBK_WORD[it.severity]?" · "+BBK_WORD[it.severity]:""}</span></div>
+        <div class="dwd-time">${fmtRange(it.start,it.expires)}</div>
+        <div class="dwd-instr"><a href="https://warnung.bund.de/meldungen" target="_blank" rel="noopener noreferrer">Originalmeldung und Handlungsempfehlungen (BBK)</a></div>
+      </div>`).join("");
+    return `<div data-warn><div class="dwd"><div class="dwd-h">${head}</div>${bHtml}${dHtml}${fail}</div></div>`;
   }
+  // Kommen die BBK-Daten nach den Wetterdaten an, nur den Warnkasten jeder Karte neu zeichnen.
+  const warnData=new Map();
+  window.addEventListener("selfstorm:bbk",()=>{
+    warnData.forEach(({loc,dwd})=>{
+      const box=document.querySelector("#card-"+cssId(loc)+" [data-warn]");
+      if(box) box.outerHTML=dwdHtml(dwd, loc);
+    });
+  });
 
   // ---------- Detail: Nowcast, Kurven, Kacheln ----------
   function nowIndex(times){ const now=Date.now(); let b=0; for(let i=0;i<times.length;i++){ if(new Date(times[i]).getTime()<=now) b=i; else break; } return b; }

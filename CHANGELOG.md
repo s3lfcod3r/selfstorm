@@ -5,6 +5,12 @@ Neueste Version zuerst. Die Versionsnummern wurden nachträglich aus der Git-His
 
 ---
 
+## 0.8.2 · Dezember 2026
+- 🇬🇧 🛡 Civil-protection messages (BBK / MoWaS) for your location now appear in the official-warnings box of the card, together with the DWD weather warnings — e.g. drinking water, smoke, hazardous substances. Only messages whose warning area contains the location are shown.
+- 🇩🇪 🛡 Meldungen des Bevölkerungsschutzes (BBK / MoWaS) für deinen Ort erscheinen jetzt im Kasten „Amtliche Warnungen" der Karte, zusammen mit den DWD-Wetterwarnungen — z. B. Trinkwasser, Rauchgase, Gefahrstoffe. Angezeigt werden nur Meldungen, deren Warngebiet den Ort enthält.
+
+---
+
 ## 0.8.1 · Dezember 2026
 - 🇬🇧 🚦 The 3-day traffic lights now include official DWD warnings: if a warning overlaps a 24-hour window and is higher than the model forecast, the window shows its level (marked "⚠ amtlich"). Top bar and daily lights no longer contradict each other.
 - 🇩🇪 🚦 Die 3-Tage-Ampeln rechnen jetzt amtliche DWD-Warnungen mit ein: Überschneidet sich eine Warnung mit einem 24-Stunden-Fenster und ist sie höher als die Modell-Vorhersage, zeigt das Fenster ihre Stufe (markiert mit „⚠ amtlich"). Obere Leiste und Tagesampeln widersprechen sich nicht mehr.

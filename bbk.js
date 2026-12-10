@@ -81,6 +81,8 @@ function mountBbk(root){
    if(status) status.textContent='Warngebiete werden geladen…';
    const enriched=await window.BbkGeo.loadGeometries(items);
    updateView(enriched,'ready');
+   // Ortskarten oben zeigen passende BBK-Meldungen im Warnkasten (app.js).
+   if(typeof window!=='undefined'){ window.SelfStormBbk=enriched; window.dispatchEvent(new Event('selfstorm:bbk')); }
    const missing=enriched.filter(i=>i.geometryStatus!=='ready').length;
    const time=new Intl.DateTimeFormat('de-DE',{timeZone:'Europe/Berlin',dateStyle:'medium',timeStyle:'short'}).format(new Date());
    if(status) status.textContent=`${items.length} Meldungen. ${missing>0?missing+' Warngebiete nicht verfügbar.':''} Abruf ${time}.`;

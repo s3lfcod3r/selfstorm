@@ -5,7 +5,7 @@
 **Your severe-weather & hail traffic light — multiple weather models, honestly cross-checked.**<br>
 *Deine Unwetter- und Hagel-Ampel — mehrere Wettermodelle, ehrlich gegeneinander gerechnet.*
 
-![Version](https://img.shields.io/badge/version-0.8.1-33A78C)
+![Version](https://img.shields.io/badge/version-0.8.2-33A78C)
 [![License](https://img.shields.io/badge/license-All%20rights%20reserved-8A9CAA)](LICENSE)
 ![Web](https://img.shields.io/badge/web-HTML%20%2B%20JS-43D3AD)
 [![Live](https://img.shields.io/badge/live-wetter.selfcoder.de-6F95AD)](https://wetter.selfcoder.de)
