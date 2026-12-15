@@ -200,4 +200,43 @@ for (const s of ['minor', 'moderate', 'severe', 'extreme']) {
   assert.equal(lv, F.DWD_LV[s], `DWD_LV stimmt fuer ${s}`);
 }
 
+// ---------- Ampel: EIN Wort und EINE Farbe je Stufe ----------
+assert.equal(F.LVWORD.length, 5, 'LVWORD deckt Stufe 0..4 ab');
+assert.deepEqual(F.LVWORD, ['Ruhig','Ruhig','Beobachten','Warnung','Unwetter'], 'die vier Ampelwoerter');
+assert.equal(F.LVWORD[0], F.LVWORD[1], 'Stufe 0 und 1 heissen beide Ruhig');
+for (const l of [0,1,2,3,4]) {
+  assert.match(F.LV_COL[l], /^#[0-9a-f]{6}$/, `LV_COL[${l}] ist ein Hexwert`);
+}
+assert.equal(F.LV_COL[0], F.LV_COL[1], 'Stufe 0 und 1 haben dieselbe Farbe');
+assert.notEqual(F.LV_COL[2], F.LV_COL[3], 'Beobachten und Warnung sind unterscheidbar');
+assert.notEqual(F.LV_COL[3], F.LV_COL[4], 'Warnung und Unwetter sind unterscheidbar');
+
+// ---------- scoreLevel: dieselben Schwellen wie im Tooltip ----------
+assert.equal(F.scoreLevel(0), 0, 'Score 0 = ruhig');
+assert.equal(F.scoreLevel(34.9), 0, 'unter 35 noch ruhig');
+assert.equal(F.scoreLevel(35), 2, 'ab 35 beobachten');
+assert.equal(F.scoreLevel(55), 3, 'ab 55 Warnung');
+assert.equal(F.scoreLevel(75), 4, 'ab 75 Unwetter');
+assert.equal(F.scoreLevel(100), 4, 'Spitze der Skala');
+assert.equal(F.scoreLevel(undefined), 0, 'fehlender Score = ruhig, nicht NaN');
+assert.equal(F.scoreLevel('abc'), 0, 'kein Zahlenwert = ruhig');
+assert.equal(F.LV_COL[F.scoreLevel(62)], F.LV_COL[3], 'Score 62 faerbt wie Warnung');
+
+// ---------- Paritaet: tokens.css und forecast.js farben gleich ----------
+// Die Seite farbt ueber CSS (--self-lv-*), Canvas und Favicon ueber LV_COL.
+// Laufen die auseinander, ist die Karte gelb und die Ampel orange - das sieht
+// man erst auf dem Bildschirm, darum prueft es hier die Datei.
+const fs = require('node:fs');
+const path = require('node:path');
+const css = fs.readFileSync(path.join(__dirname, '..', 'tokens.css'), 'utf8');
+const token = name => {
+  const m = css.match(new RegExp('--' + name + ':\\s*(#[0-9a-fA-F]{6})'));
+  assert.ok(m, `tokens.css enthaelt --${name}`);
+  return m[1].toLowerCase();
+};
+assert.equal(token('self-lv-calm'), F.LV_COL[0], '--self-lv-calm == LV_COL[0]');
+assert.equal(token('self-lv-watch'), F.LV_COL[2], '--self-lv-watch == LV_COL[2]');
+assert.equal(token('self-lv-warn'), F.LV_COL[3], '--self-lv-warn == LV_COL[3]');
+assert.equal(token('self-lv-severe'), F.LV_COL[4], '--self-lv-severe == LV_COL[4]');
+
 console.log('PASS forecast');

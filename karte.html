@@ -1,9 +1,11 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="de" data-theme="dark">
 <head>
 <meta charset="UTF-8" />
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.open-meteo.com https://geocoding-api.open-meteo.com https://api.zippopotam.us https://api.brightsky.dev https://maps.dwd.de; object-src 'none'; base-uri 'self'; form-action 'none'" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<!-- Bewusst dunkle Seite (siehe index.html): data-theme + color-scheme. -->
+<meta name="color-scheme" content="dark" />
 <title>SelfStorm — Deutschland-Karte</title>
 <meta name="description" content="Animierte Wetter-Gefahrenkarte für Deutschland: Gewitter, Hagel, Hitze, Schnee und mehr im Zeitraffer über die nächsten Tage." />
 <link rel="icon" type="image/png" href="assets/shield.png" />
@@ -29,7 +31,7 @@
   .sub{color:var(--self-text-2);margin:2px 0 20px;font-size:.98rem}
 
   .note{margin-top:18px;background:color-mix(in srgb, var(--self-yellow) 8%, transparent);border:1px solid color-mix(in srgb, var(--self-yellow) 26%, transparent);border-radius:12px;padding:12px 15px;color:color-mix(in srgb, var(--self-yellow) 60%, var(--self-text));font-size:.84rem}
-  footer{margin-top:26px;color:var(--self-text-3);font-size:.8rem;text-align:center}
+  footer{margin-top:26px;color:var(--self-text-2);font-size:.8rem;text-align:center}
 </style>
 <link rel="stylesheet" href="bbk.css" />
 </head>
@@ -55,7 +57,9 @@
   <p>MoWaS-Meldungen für ganz Deutschland. Für örtliche Wetterwarnungen siehe die DWD-Anzeige.</p>
   <p data-bbk-status role="status">Meldungen werden geladen…</p>
   <button type="button" data-bbk-refresh>Aktualisieren</button>
-  <details open>
+  <!-- Absichtlich ZU: die Karte ist der Grund, warum jemand hier ist; die
+       Meldungsliste soll sie nicht verdecken. -->
+  <details>
     <summary>Meldungen anzeigen</summary>
     <ul data-bbk-list class="bbk-list"></ul>
   </details>
@@ -65,6 +69,7 @@
 
 <footer>Datengrundlage: Open-Meteo (Raster alle 6 Stunden neu vorgerechnet) · DWD-Warnungen via Bright Sky · Teil der Self-Reihe<br><a href="https://selfcoder.de/impressum/" data-legal="impressum">Impressum</a> · <a href="https://selfcoder.de/datenschutz/" data-legal="datenschutz">Datenschutz</a></footer>
 </div>
+<script src="forecast.js"></script>
 <script src="map/dekarte.js"></script>
 <script src="bbk-geo.js"></script>
 <script src="bbk-view.js"></script>

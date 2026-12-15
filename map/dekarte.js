@@ -10,8 +10,12 @@
   const root=document.getElementById("dekarte"); if(!root) return;
 
   const WD=["So","Mo","Di","Mi","Do","Fr","Sa"];
-  const COL={2:"#f4c534",3:"#f5892f",4:"#e5484d"};
-  const LVNAME=["ruhig","ruhig","Beobachten","Warnung","Unwetter"];
+  // Ampelwort und Ampelfarbe haben ihren Ursprung in forecast.js - dieselben wie
+  // auf der Hauptseite, damit "Warnung" nicht zweimal definiert wird. Der
+  // Rueckfall gilt nur, falls forecast.js nicht geladen wurde (siehe karte.html).
+  const FS=window.SelfStormForecast||{};
+  const COL=FS.LV_COL||{0:"#3fb56b",1:"#3fb56b",2:"#f4c534",3:"#f5892f",4:"#e5484d"};
+  const LVNAME=FS.LVWORD||["Ruhig","Ruhig","Beobachten","Warnung","Unwetter"];
   const HAZ={1:"Gewitter/Hagel",2:"Sturm",3:"Starkregen",4:"Hitze",5:"Frost/Glätte",6:"Schnee",7:"Nebel"};
   const ICON={1:"⛈",2:"🌬",3:"💧",4:"🌡",5:"🧊",6:"❄",7:"🌫"};
   // Wetter je Stunde (grid.json "wx"): Symbol, Name, Flächenfarbe in der Gemeinde-Ansicht

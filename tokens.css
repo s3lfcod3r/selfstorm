@@ -51,6 +51,20 @@
   --self-red: #f85149;
   --self-yellow: #d29922;
 
+  /* --- Warnstufen (SelfStorm-Ampel) ---------------------- */
+  /* EINZIGES Vorkommen dieser vier Farben. CSS (index.html, map/dekarte.css)
+     und JavaScript (forecast.js -> LV_COL, Canvas und Favicon) muessen
+     uebereinstimmen, sonst ist die Karte gelb und die Ampel orange.
+     tests/forecast.cjs prueft die Werte gegen diese Datei. */
+  --self-lv-calm: #3fb56b;     /* Stufe 0-1 - Ruhig      */
+  --self-lv-watch: #f4c534;    /* Stufe 2   - Beobachten  */
+  --self-lv-warn: #f5892f;     /* Stufe 3   - Warnung     */
+  --self-lv-severe: #e5484d;   /* Stufe 4   - Unwetter    */
+
+  /* Bevoelkerungsschutz (BBK/MoWaS) - eigene Farbe, damit es nie wie eine
+     Wetterwarnung aussieht. */
+  --self-bbk: #c084fc;
+
   /* --- Text ---------------------------------------------- */
   --self-text: #eef4f7;        /* Haupttext / Überschriften             */
   --self-text-2: #8a9caa;      /* Sekundär / Beschreibungen             */
@@ -151,4 +165,28 @@ html[data-theme="light"] {
 
 .self-hairline {
   box-shadow: inset 0 0 0 1px var(--self-line);
+}
+
+/* ============================================================
+   Barrierefreiheit - Basis fuer alle Self-Seiten
+   ============================================================ */
+
+/* Sichtbarer Fokusring nur bei Tastatursteuerung (mausfrei). Eigene
+   :focus-visible-Regeln einer Seite gewinnen wegen hoeherer Spezifitaet. */
+:where(a, button, summary, input, [tabindex]):focus-visible {
+  outline: 2px solid var(--self-teal);
+  outline-offset: 2px;
+}
+
+/* Weniger Bewegung, wenn das Betriebssystem es verlangt: Uebergange und
+   Endlosschleifen (Ladespinner) aus, Inhalte bleiben identisch sichtbar. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

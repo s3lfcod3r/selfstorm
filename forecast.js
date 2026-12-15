@@ -16,6 +16,20 @@
   const DWD_LV = { minor: 2, moderate: 3, severe: 4, extreme: 4 };
   const SEV_OK = ["minor", "moderate", "severe", "extreme"];
 
+  // Die Ampel selbst: je Stufe EIN Wort und EINE Farbe. Beide Seiten der App
+  // (index.html/app.js und map/dekarte.js) lesen das hier, damit "Warnung"
+  // nicht an sechs Stellen definiert wird. Die Farbe steckt zusaetzlich als
+  // --self-lv-* in tokens.css; tests/forecast.cjs prueft, dass beides gleich ist.
+  const LVWORD = ["Ruhig", "Ruhig", "Beobachten", "Warnung", "Unwetter"];
+  const LV_COL = { 0: "#3fb56b", 1: "#3fb56b", 2: "#f4c534", 3: "#f5892f", 4: "#e5484d" };
+
+  // Score (0..100) -> Ampelstufe, ohne Peak-Information. Dieselben Schwellen wie
+  // frueher in app.js: <35 ruhig, <55 beobachten, <75 Warnung, sonst Unwetter.
+  function scoreLevel(score) {
+    const v = num(score);
+    return v >= 75 ? 4 : v >= 55 ? 3 : v >= 35 ? 2 : 0;
+  }
+
   const num = v => (v == null || isNaN(v) ? 0 : +v);
   const str = v => (typeof v === "string" ? v.trim() : "");
 
@@ -129,5 +143,5 @@
     return { level, items, cell: str(json.location && json.location.name), unknown: false };
   }
 
-  return { DWD_LV, cap, riskScore, windowStats, mergeDwd, stormVotes, dwdAlerts };
+  return { DWD_LV, LVWORD, LV_COL, scoreLevel, cap, riskScore, windowStats, mergeDwd, stormVotes, dwdAlerts };
 });

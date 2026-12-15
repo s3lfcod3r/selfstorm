@@ -41,7 +41,7 @@ CI: `.github/workflows/tests.yml` (Tests + `node --check` bei jedem Push),
 - `index.html` — Ampel-Seite (ganzer CSS-Block steckt mit drin), laedt `hazards.js` → `forecast.js` → `app.js`
 - `karte.html` — Deutschlandkarte (`map/dekarte.js`, `bbk*.js`)
 - `hazards.js` — Gefahren-Heuristik, **eine** Quelle fuer Browser und `map/build-grid.mjs` (UMD)
-- `forecast.js` — reine Ampel-Rechnung: Score, 24-Stunden-Fenster, `mergeDwd`, Modell-Konsens, `dwdAlerts` (UMD, ohne DOM/Fetch, getestet)
+- `forecast.js` — reine Ampel-Rechnung: Score, 24-Stunden-Fenster, `mergeDwd`, Modell-Konsens, `dwdAlerts` (UMD, ohne DOM/Fetch, getestet). Ausserdem `LVWORD` und `LV_COL`: die eine Quelle fuer Stufen-Wort und Stufen-Farbe.
 - `app.js` — Abruf, Karten-Aufbau, Details-Rendering; UI-Sprache: Ampelwort zuerst, Zahlen hinter „Mehr anzeigen"
 - `bbk.js`, `bbk-geo.js`, `bbk-view.js` — Bevoelkerungsschutz-Meldungen, Punkt-in-Flaeche, Karten-Ebene
 
@@ -51,6 +51,9 @@ CI: `.github/workflows/tests.yml` (Tests + `node --check` bei jedem Push),
 - Ausfall != leer: „Daten nicht abrufbar" und „keine Warnung" sind verschiedene Zustaende (siehe `unknown`, `dwdFailed`).
 - CSP: Skripte und Styles nur `'self'`, `connect-src` ist eine Erlaubnisliste — neue Aussendaten brauchen einen Eintrag in `index.html`.
 - Kein persoenlicher Ort im Repo, Orte liegen nur im `localStorage` des Besuchers.
+- Ampel-Stufe hat eine Quelle: Farben in `tokens.css` (`--self-lv-calm|watch|warn|severe`), Woerter in `forecast.js` (`LVWORD`). `app.js`, Favicon-Canvas und `map/dekarte.js` lesen dort. `tests/forecast.cjs` vergleicht `LV_COL` mit `tokens.css` — also immer BEIDE Seiten aendern.
+- Seite ist bewusst dunkel: `data-theme="dark"` auf `<html>` + `<meta name="color-scheme" content="dark">`. Den Light-Block in `tokens.css` nicht aktivieren ohne ausdrueckliche Entscheidung.
+- `hidden` braucht in `index.html` die globale Regel `[hidden]{display:none!important}` — ein `display:` im Autor-Stylesheet ueberschreibt sonst die Browser-Grundregel (war schon einmal ein stiller Bug in der Toolbar).
 
 ---
 *Navigationshilfe. Bei Bedarf von Hand praeziser machen.*

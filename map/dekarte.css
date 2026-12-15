@@ -1,5 +1,5 @@
 /* SelfStorm Deutschland-Karte (map/dekarte.js) — Farben aus tokens.css */
-.dk{--dk-y:#f4c534;--dk-o:#f5892f;--dk-r:#e5484d;
+.dk{--dk-y:var(--self-lv-watch);--dk-o:var(--self-lv-warn);--dk-r:var(--self-lv-severe);
   margin:20px 0 6px;background:var(--self-bg-2);border:1px solid var(--self-line);border-radius:14px;
   padding:16px;box-shadow:0 18px 50px -18px rgba(0,0,0,.7)}
 .dk [hidden]{display:none!important}
@@ -25,7 +25,7 @@
 .dk-loading{padding:120px 10px;text-align:center;color:var(--self-text-2)}
 .dk-hud{position:absolute;top:10px;left:12px;right:12px;pointer-events:none;font-variant-numeric:tabular-nums}
 .dk-when{display:flex;align-items:center;gap:8px;font-weight:700;font-size:1.02rem;text-shadow:0 1px 8px #080c11}
-.dk-badge{font-size:.66rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;padding:2px 7px;border-radius:999px;
+.dk-badge{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;padding:2px 7px;border-radius:999px;
   background:rgba(157,189,208,.14);color:var(--self-ice-bright)}
 .dk-badge.now{background:rgba(51,167,140,.22);color:var(--self-teal-bright)}
 .dk-badge.past{opacity:.6}
@@ -50,7 +50,7 @@
 .dk-play{flex:none;margin-top:0;width:40px;height:40px;border-radius:999px;border:0;cursor:pointer;background:var(--self-teal);color:#05110d;
   font-size:.95rem;display:grid;place-items:center;box-shadow:0 0 22px -6px rgba(51,167,140,.7);transition:filter .2s,transform .15s}
 .dk-play:hover{filter:brightness(1.08)} .dk-play:active{transform:scale(.94)}
-.dk-speed{flex:none;margin-top:7px;background:var(--self-bg-3);border:1px solid var(--self-line-strong);color:var(--self-text);border-radius:6px;padding:6px 9px;cursor:pointer;font-size:.8rem}
+.dk-speed{flex:none;margin-top:7px;background:var(--self-bg-3);border:1px solid var(--self-line-strong);color:var(--self-text);border-radius:6px;padding:8px 11px;min-height:34px;cursor:pointer;font-size:.8rem}
 .dk-speed:hover{border-color:var(--self-teal)}
 .dk-strip{position:relative;height:40px;cursor:pointer;touch-action:none;border-radius:8px;outline:none;
   background:rgba(0,0,0,.18);border:1px solid var(--self-line)}
@@ -58,10 +58,10 @@
 .dk-bars{position:absolute;inset:4px 3px;display:flex;align-items:flex-end;gap:1px}
 .dk-bars i{flex:1;border-radius:2px 2px 0 0;min-width:0}
 .dk-nowmark{position:absolute;top:-2px;bottom:-2px;width:0;border-left:1px dashed var(--self-teal)}
-.dk-nowmark span{position:absolute;top:-15px;left:-12px;font-size:.6rem;color:var(--self-teal-bright);text-transform:uppercase;letter-spacing:.04em}
+.dk-nowmark span{position:absolute;top:-17px;left:-14px;font-size:.72rem;color:var(--self-teal-bright);text-transform:uppercase;letter-spacing:.04em}
 .dk-playhead{position:absolute;top:-4px;bottom:-4px;width:3px;margin-left:-1.5px;border-radius:2px;background:var(--self-text);
   box-shadow:0 0 10px rgba(238,244,247,.6);transition:left .12s linear}
-.dk-days{position:relative;height:16px;margin-top:4px;font-size:.66rem;color:var(--self-text-2)}
+.dk-days{position:relative;height:16px;margin-top:4px;font-size:.7rem;color:var(--self-text-2)}
 .dk-days span{position:absolute;transform:translateX(-2px);white-space:nowrap;border-left:1px solid var(--self-line-strong);padding-left:4px}
 .dk-legend{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:10px;font-size:.72rem;color:var(--self-text-2)}
 .dk-legend span{display:inline-flex;align-items:center;gap:5px}
@@ -71,7 +71,7 @@
 
 /* Seitenleiste */
 .dk-side{background:rgba(0,0,0,.14);border:1px solid var(--self-line);border-radius:12px;padding:12px 12px 10px;min-height:100%}
-.dk-sec{display:flex;justify-content:space-between;align-items:center;font-size:.68rem;text-transform:uppercase;letter-spacing:.05em;
+.dk-sec{display:flex;justify-content:space-between;align-items:center;font-size:.7rem;text-transform:uppercase;letter-spacing:.05em;
   color:var(--self-text-2);margin:14px 0 6px}
 .dk-sec:first-child{margin-top:0}
 .dk-live{color:var(--self-teal);text-transform:none;letter-spacing:0}
@@ -91,20 +91,20 @@
 .dk-selname{font-size:1.08rem;font-weight:700}
 .dk-selnow{font-size:.8rem;color:var(--self-text-2);margin-top:2px}
 .dk-selnow b{color:var(--self-text)}
-.dk-x{background:transparent;border:0;color:var(--self-text-2);cursor:pointer;font-size:1rem;padding:4px 6px;border-radius:6px}
+.dk-x{background:transparent;border:0;color:var(--self-text-2);cursor:pointer;font-size:1rem;padding:6px 9px;min-width:34px;min-height:34px;border-radius:6px}
 .dk-x:hover{color:var(--self-text);background:var(--self-bg-3)}
 .dk-alert{padding:7px 9px;border-radius:8px;margin-bottom:6px;font-size:.84rem;border:1px solid rgba(244,197,52,.3);background:rgba(244,197,52,.07)}
 .dk-alert.sev-moderate{border-color:rgba(245,137,47,.38);background:rgba(245,137,47,.08)}
 .dk-alert.sev-severe,.dk-alert.sev-extreme{border-color:rgba(229,72,77,.45);background:rgba(229,72,77,.1)}
 .dk-alert:not(.on){opacity:.6}
 .dk-alert small{color:var(--self-text-2)}
-.dk-pill{font-size:.62rem;text-transform:uppercase;letter-spacing:.04em;font-weight:700;padding:1px 6px;border-radius:5px;background:rgba(255,255,255,.08);color:var(--self-text-2)}
+.dk-pill{font-size:.7rem;text-transform:uppercase;letter-spacing:.04em;font-weight:700;padding:1px 6px;border-radius:5px;background:rgba(255,255,255,.08);color:var(--self-text-2)}
 .dk-cells{display:flex;gap:1px;height:26px}
 .dk-cells button{flex:1;min-width:0;border:0;padding:0;cursor:pointer;border-radius:2px;transition:transform .1s}
 .dk-cells button.day{margin-left:3px}
 .dk-cells button:hover{transform:scaleY(1.2)}
 .dk-cells button.cur{box-shadow:0 0 0 1.5px var(--self-text);position:relative;z-index:1}
-.dk-cells-ax{display:flex;justify-content:space-between;font-size:.66rem;color:var(--self-text-2);margin-top:4px}
+.dk-cells-ax{display:flex;justify-content:space-between;font-size:.7rem;color:var(--self-text-2);margin-top:4px}
 .dk-verdict{font-size:.84rem;margin:10px 0 0;line-height:1.5}
 .dk-foot{margin-top:12px;font-size:.7rem;color:var(--self-text-3);text-align:center}
 .dk-instr{margin-top:4px;font-size:.76rem;color:var(--self-text-2);white-space:pre-line}
@@ -133,7 +133,7 @@
 .dk-gemnow small{color:var(--self-text-2)}
 .dk-hours{display:flex;gap:4px;overflow-x:auto;padding-bottom:4px}
 .dk-hr{flex:1;min-width:38px;display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 2px;border-radius:8px;background:rgba(0,0,0,.14);border:1px solid var(--self-line);font-variant-numeric:tabular-nums}
-.dk-hr small{font-size:.64rem;color:var(--self-text-2)}
+.dk-hr small{font-size:.7rem;color:var(--self-text-2)}
 .dk-hr span{font-size:1.05rem}
 .dk-hr b{font-size:.74rem}
 .dk-legend .dk-lg-wx i{border-radius:3px;margin-left:4px}

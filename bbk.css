@@ -14,7 +14,7 @@
 .bbk-panel button { font: inherit; }
 .bbk-panel select{max-width:100%;padding:.5rem;color:var(--self-text);background:var(--self-bg-0);border:1px solid var(--self-line)}
 .bbk-panel label{margin-right:1rem}
-.bbk-panel input[type=checkbox]{accent-color:#c084fc}
+.bbk-panel input[type=checkbox]{accent-color:var(--self-bbk)}
 .bbk-panel h4{margin:.2rem 0}
 .bbk-panel [data-reset]{margin-left:.5rem}
 .bbk-panel .bbk-cancel h4{opacity:.85}

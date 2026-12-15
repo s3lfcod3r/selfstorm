@@ -9,7 +9,8 @@
 
   const $=s=>document.querySelector(s);
   const q=$("#q"), results=$("#results"), list=$("#list"),
-        emptyState=$("#emptyState"), toolbar=$("#toolbar"), updated=$("#updated");
+        emptyState=$("#emptyState"), toolbar=$("#toolbar"), updated=$("#updated"),
+        mid=$("#mid");
 
   let locations=load();
 
@@ -86,7 +87,7 @@
   }
   function removeLocation(loc){
     locations=locations.filter(l=>id(l)!==id(loc)); save();
-    cardLevels.delete(id(loc)); warnData.delete(id(loc)); setAlertStatus(); render();
+    cardLevels.delete(id(loc)); cardPeak.delete(id(loc)); warnData.delete(id(loc)); setAlertStatus(); render();
   }
 
   // ---------- Analyse (alle Gefahren) ----------
@@ -96,7 +97,13 @@
   // und sind dort in Node getestet: node tests/forecast.cjs
   const FS=window.SelfStormForecast;
   if(!FS) console.error("SelfStorm: forecast.js fehlt - ohne Rechen-Kern keine Ampeln (Skript-Reihenfolge pruefen)");
-  const { windowStats, riskScore, mergeDwd, cap }=FS||{};
+  const { windowStats, riskScore, mergeDwd, cap, LVWORD, LV_COL, scoreLevel }=FS||{};
+  // Ampelwort und Ampelfarbe haben genau EINEN Ursprung (forecast.js). Die
+  // Rueckfallwerte unten sind nur fuer den Fall, dass forecast.js nicht geladen
+  // wurde - dann bleibt die Seite bedienbar und zeigt Fehlerkarten statt Weiss.
+  const LV0=(LV_COL&&LV_COL[0])||"#3fb56b";
+  const lvWord=l=>(LVWORD&&LVWORD[l])||"Ruhig";
+  const lvCol=l=>(LV_COL&&LV_COL[l])||LV0;
   function detailFor(label, v){
     if(/Hitze/.test(label)) return Math.round(v.temp)+"°C";
     if(/Frost|Glätte|Glatteis/.test(label)) return Math.round(v.temp)+"°C";
@@ -226,7 +233,7 @@
     }catch(e){
       console.error("SelfStorm:",e);
       el.className="card lv-0";
-      cardLevels.set(id(loc),0); setAlertStatus();
+      cardLevels.set(id(loc),0); cardPeak.delete(id(loc)); setAlertStatus(); applySort();
       el.innerHTML=statusHtml(loc,0,null,false)+cardHeadHtml("Daten nicht abrufbar",null,null,false)+
         `<div class="err">Konnte die Wetterdaten gerade nicht laden. Später erneut „Aktualisieren".</div>`;
       attachRemove(el,loc);
@@ -239,7 +246,11 @@
       ? `Amtliche Warnung: ${escapeHtml(cap(dwd.items[0].event))} — Hinweise im Kasten oben.`
       : verdictText(a);
     el.className="card lv-"+lvl;
-    cardLevels.set(id(loc),lvl); setAlertStatus();
+    cardLevels.set(id(loc),lvl);
+    cardPeak.set(id(loc),{lvl,cid:cssId(loc),name:loc.name,
+      label:(dwdLvl>=a.peak&&dwd.items&&dwd.items.length)?cap(dwd.items[0].event):a.peakLabel,
+      time:a.peakTime});
+    setAlertStatus(); applySort();
     // Einfach zuerst: Ampel, amtliche Warnung, Fazit, Regen gleich, 3-Tage-Ampel.
     // Kurven und Zahlen erst nach „Mehr anzeigen“.
     warnData.set(id(loc),{loc,dwd});
@@ -259,7 +270,7 @@
     };
   }
 
-  const LVWORD=["Ruhig","Ruhig","Beobachten","Warnung","Unwetter"];
+  // Das Ampelwort ist nicht mehr lokal: es kommt als LVWORD aus forecast.js.
   // WMO-Wettercode → Symbol und Wort für „jetzt“
   function wmoText(code, day){
     const c=num(code);
@@ -300,7 +311,7 @@
   // Klarer Blickfang: Status-Leiste (Lampe + Stufe + Ort) ganz oben in der Karte.
   function statusHtml(loc, lv, a, loading){
     const col=a?scoreColor(a.score,lv):"#5f6f85";
-    const word=loading?"Lädt …":a?(LVWORD[lv]||"Ruhig"):"Keine Daten";
+    const word=loading?"Lädt …":a?lvWord(lv):"Keine Daten";
     const bg=a?`background:color-mix(in srgb, ${col} 12%, transparent)`:"";
     const glow=a?`;box-shadow:0 0 10px ${col}`:"";
     return `<div class="status" style="${bg}">
@@ -333,7 +344,7 @@
       return `<div class="ol-item">
         <div class="ol-h">${name(w)}</div>
         <div class="ol-row"><span class="ol-lamp" style="background:${col}" aria-hidden="true"></span>
-          <span class="ol-word" style="color:${col}">${LVWORD[w.peak]||"Ruhig"}</span></div>
+          <span class="ol-word" style="color:${col}">${lvWord(w.peak)}</span></div>
         <div class="ol-s">${w.peak>=2?`${w.official?"⚠ amtlich:":icon(w.peakLabel)} ${escapeHtml(w.peakLabel)} · ab ${fmtShort(w.peakTime)}`:"keine Gefahr in Sicht"}</div>
       </div>`; }).join("")}</div>`;
   }
@@ -351,7 +362,19 @@
     const X=k=>k/(n-1)*W, Y=v=>H-6-v*(H-16);
     const line=smoothPath(hs.map((x,k)=>[X(k),Y(x.score/100)]));
     const area=line+` L${W},${H} L0,${H} Z`;
-    const col=v=> v<35?"#3fb56b" : v<55?"#f4c534" : v<75?"#f5892f" : "#e5484d";
+    const col=v=>lvCol(scoreLevel?scoreLevel(v):0);
+    // Farbbaender hinter der Kurve: die Höhe ist ab jetzt die Ampelstufe und
+    // keine 0-100-Zahl mehr. Dieselben Schwellen wie im Tooltip-Word (35/55/75),
+    // nur sichtbar - beschriftet mit lvWord(), also mit dem Ampelwort selbst.
+    const by=s=>Y(s/100);
+    const zone=(hi,lo,c,o)=>`<rect x="0" y="${by(hi).toFixed(1)}" width="${W}" height="${(by(lo)-by(hi)).toFixed(1)}" fill="${c}" opacity="${o}"/>`;
+    const bands=`<rect x="0" y="0" width="${W}" height="${by(75).toFixed(1)}" fill="${lvCol(4)}" opacity=".1"/>`
+      +zone(75,55,lvCol(3),.07)+zone(55,35,lvCol(2),.06);
+    // Farbe der Zone oberhalb der Schwelle: 75 -> Unwetter, 55 -> Warnung
+    const tc=s=>lvCol(scoreLevel?scoreLevel(s):(s>=75?4:3));
+    const thr=(s,w)=>`<span class="tb-line" style="top:${(by(s)/H*100).toFixed(2)}%;border-color:${tc(s)}"></span>`
+      +`<span class="tb-thr" style="top:${(by(s)/H*100).toFixed(2)}%;color:${tc(s)}">${w}</span>`;
+    const thrs=thr(75,escapeHtml(lvWord(4)))+thr(55,escapeHtml(lvWord(3)));
     const gm="tg-"+cssId(loc), maxS=Math.max(...hs.map(x=>x.score));
     // Linienfarbe folgt dem Wert der jeweiligen Stunde
     const stops=hs.map((x,k)=>`<stop offset="${(k/(n-1)).toFixed(4)}" stop-color="${col(x.score)}"/>`).join("");
@@ -372,10 +395,12 @@
             </linearGradient>
             <linearGradient id="${gm}" x1="0" y1="0" x2="1" y2="0">${stops}</linearGradient>
           </defs>
+          ${bands}
           ${marks}
           <path d="${area}" fill="url(#${gm}-a)"/>
           <path d="${line}" fill="none" stroke="url(#${gm})" stroke-width="3" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
         </svg>
+        ${thrs}
         <div class="spk-cur" hidden><i></i><span></span></div>
       </div>
       <div class="trend-ax">${ax}</div>
@@ -386,9 +411,9 @@
     const show=e=>{
       const r=box.getBoundingClientRect(), k=Math.max(0,Math.min(n-1,Math.round((e.clientX-r.left)/r.width*(n-1)))), row=rows[k];
       const x=k/(n-1)*100, y=(64-6-row[1]/100*48)/64*100;
-      const lv=row[3]|0, wc=FAV_COL[lv]||"#3fb56b";
+      const lv=row[3]|0, wc=lvCol(lv);
       cur.hidden=false; cur.style.left=x+"%"; dot.style.top=y+"%"; dot.style.background=wc;
-      lab.innerHTML=`<b>${fmtShort(row[0])}</b> · <b style="color:${wc}">${LVWORD[lv]||"Ruhig"}</b>${row[2]?" · "+escapeHtml(row[2]):""}`;
+      lab.innerHTML=`<b>${fmtShort(row[0])}</b> · <b style="color:${wc}">${lvWord(lv)}</b>${row[2]?" · "+escapeHtml(row[2]):""}`;
       lab.style.transform=`translateX(${x>70?"-100%":x<30?"0":"-50%"})`;
     };
     box.addEventListener("pointermove",show); box.addEventListener("pointerdown",show);
@@ -596,17 +621,42 @@
     const b=el.querySelector("[data-x]"); if(b) b.onclick=()=>removeLocation(loc);
   }
 
+  // ---------- Sortierung ----------
+  // "Nach Warnstufe" verschiebt die vorhandenen Karten-Knoten im DOM statt die
+  // Liste neu zu bauen - so bleiben geladene Daten und "Mehr anzeigen" erhalten.
+  const SKEY="selfstorm.sort";
+  let sortLevel=false;
+  try{ sortLevel=localStorage.getItem(SKEY)==="level"; }catch(e){}
+  function applySort(){
+    const cards=[...list.children]; if(cards.length<2) return;
+    const by=new Map(cards.map(el=>[el.dataset.key,el]));
+    const pos=new Map(locations.map((l,i)=>[id(l),i]));
+    const rank=k=>cardLevels.get(k)||0;
+    const keys=locations.map(id).filter(k=>by.has(k));
+    // Warnstufe absteigend, bei Gleichstand die Reihenfolge, in der die Orte
+    // hinzugefuegt wurden. Aus = diese Reihenfolge allein.
+    if(sortLevel) keys.sort((a,b)=>(rank(b)-rank(a))||pos.get(a)-pos.get(b));
+    keys.forEach(k=>list.appendChild(by.get(k)));
+  }
+  function syncSortBtn(){
+    const b=$("#sort"); if(!b) return;
+    b.setAttribute("aria-pressed",String(sortLevel));
+    b.textContent=sortLevel?"Sortiert nach Warnstufe":"Nach Warnstufe sortieren";
+  }
+
   function render(){
     const has=locations.length>0;
     emptyState.hidden=has; toolbar.hidden=!has;
+    if(mid) mid.classList.toggle("state-empty",!has);
     const hint=$("#hint");
     if(hint) hint.textContent=has?"Weitere Orte? Einfach oben suchen.":"Tipp: Du kannst mehrere Orte hinzufügen. Beispiele:";
-    if(!has){ list.innerHTML=""; exampleChips(); return; }
+    if(!has){ list.innerHTML=""; exampleChips(); setAlertStatus(); return; }
     list.innerHTML=locations.map(loc=>
-      `<div class="card lv-0 loading" id="card-${cssId(loc)}">
+      `<div class="card lv-0 loading" id="card-${cssId(loc)}" data-key="${id(loc)}">
          ${statusHtml(loc,0,null,true)}${cardHeadHtml('',null,null,true)}
        </div>`).join("");
     locations.forEach(attachHeadRemove);
+    applySort();
   }
   function attachHeadRemove(loc){
     const el=document.getElementById("card-"+cssId(loc)); attachRemove(el,loc);
@@ -621,18 +671,23 @@
   // ---------- Favicon- & Titel-Warnstatus ----------
   // Huepfen alle Orte auf Warnung/Unwetter, faerbt sich das Favicon ein und
   // der Tab-Titel bekommt ein Emoji — auch bei im Hintergrund liegenden Tabs.
-  const FAV_COL={2:"#f4c534",3:"#f5892f",4:"#e5484d"};
+  // Die Farben der Stufen kommen aus forecast.js (LV_COL) - auch fuer Canvas.
   const TITLE_ICO={2:"🟡 ",3:"🟠 ",4:"🔴 "};
   const BASE_TITLE="SelfStorm — Unwetter-Ampel";
   const cardLevels=new Map();
+  // Was die hoechste Stufe an welchem Ort ausloest (Name, Gefahr, Zeitpunkt) -
+  // fuer das Heute-Band ueber den Karten.
+  const cardPeak=new Map();
+  const band=$("#band");
   function setAlertStatus(){
+    renderBand();
     let lvl=0; cardLevels.forEach(v=>{ if(v>lvl) lvl=v; });
     let link=document.querySelector('link[rel="icon"]');
     if(!link){ link=document.createElement("link"); link.rel="icon"; document.head.appendChild(link); }
     if(lvl>=2){
       const c=document.createElement("canvas"); c.width=c.height=64; const x=c.getContext("2d");
       x.fillStyle="#0d1117"; x.beginPath(); x.arc(32,32,30,0,Math.PI*2); x.fill();
-      x.fillStyle=FAV_COL[lvl]; x.beginPath(); x.arc(32,32,21,0,Math.PI*2); x.fill();
+      x.fillStyle=lvCol(lvl); x.beginPath(); x.arc(32,32,21,0,Math.PI*2); x.fill();
       x.fillStyle="#0d1117"; x.font="bold 28px sans-serif"; x.textAlign="center"; x.textBaseline="middle"; x.fillText("!",32,34);
       link.href=c.toDataURL("image/png");
       document.title=TITLE_ICO[lvl]+BASE_TITLE;
@@ -640,6 +695,43 @@
       link.href="assets/shield.png";
       document.title=BASE_TITLE;
     }
+  }
+
+  // ---------- Heute-Band ----------
+  // Ein Streifen ueber den Orten, der die erste Frage beantwortet, bevor man
+  // eine einzelne Karte anliest: "muss ich heute irgendwo etwas beachten?"
+  // Er zeigt die hoechste Stufe, den Ort dahinter und was die anderen Orte melden.
+  function renderBand(){
+    if(!band) return;
+    const total=locations.length;
+    const cnt=[0,0,0,0,0]; let top=null, any=null, known=0;
+    cardPeak.forEach(p=>{
+      known++; if(!any) any=p;
+      if(p.lvl>=0&&p.lvl<=4) cnt[p.lvl]++;
+      if(p.lvl>=2&&(!top||p.lvl>top.lvl)) top=p;
+    });
+    // Ohne Ort oder solange alle Karten noch laden: nichts behaupten.
+    if(!total||!known){ band.hidden=true; band.innerHTML=""; return; }
+    const head=top||any, lvl=top?top.lvl:1;
+    const parts=[];
+    [4,3,2].forEach(l=>{ if(cnt[l]) parts.push(`<b style="color:${lvCol(l)}">${cnt[l]} ${escapeHtml(lvWord(l))}</b>`); });
+    if(cnt[0]+cnt[1]) parts.push(`${cnt[0]+cnt[1]} ruhig`);
+    if(known<total) parts.push(`${total-known} ohne Daten`);
+    band.hidden=false;
+    band.style.setProperty("--c",lvCol(lvl));
+    band.innerHTML=`<span class="band-lamp" aria-hidden="true"></span>`
+      +`<span class="band-main"><b>${escapeHtml(lvWord(lvl))}</b> in ${escapeHtml(head.name)}`
+      +(top&&top.label?` <span class="band-x">${escapeHtml(top.label)}${top.time?" ab "+fmtShort(top.time):""}</span>`:"")
+      +(total>1?`<span class="band-sum">${parts.join(" · ")}</span>`:"")
+      +`</span>`
+      +(top&&total>1?`<button class="band-go" type="button">zur Karte</button>`:"");
+    const go=band.querySelector(".band-go");
+    if(go&&top) go.onclick=()=>{
+      const el=document.getElementById("card-"+top.cid); if(!el) return;
+      const calm=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+      el.scrollIntoView({behavior:calm?"auto":"smooth",block:"center"});
+      el.classList.add("flash"); setTimeout(()=>el.classList.remove("flash"),1400);
+    };
   }
 
   // ---------- Helpers ----------
@@ -657,6 +749,13 @@
   $("#add").onclick=()=>search(q.value);
   q.addEventListener("keydown",e=>{ if(e.key==="Enter") search(q.value); });
   $("#refresh").onclick=refreshAll;
+  const sortBtn=$("#sort");
+  if(sortBtn) sortBtn.onclick=()=>{
+    sortLevel=!sortLevel;
+    try{ localStorage.setItem(SKEY,sortLevel?"level":"added"); }catch(e){}
+    syncSortBtn(); applySort();
+  };
+  syncSortBtn();
 
   const geoBtn=$("#geo");
   if(geoBtn){
