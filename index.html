@@ -143,7 +143,11 @@
   .dwd-h{font-size:.76rem;text-transform:uppercase;letter-spacing:.05em;color:#fca5a5;font-weight:700;margin-bottom:9px;display:flex;align-items:center;gap:6px}
   .dwd-h::before{content:"⚠"}
   .dwd-item{padding:9px 0;border-top:1px dashed var(--border)}
-  .dwd-item:first-of-type{border-top:0;padding-top:0}
+  .dwd-h+.dwd-item{border-top:0;padding-top:0}
+  /* Bevoelkerungsschutz (BBK) andersfarbig wie die Kartenebene, damit man sieht:
+     das ist keine Wetterwarnung, sondern eine Meldung des Katastrophenschutzes */
+  .dwd-item.bbk{border-left:3px solid rgba(192,132,252,.6);margin-left:-13px;padding-left:10px}
+  .dwd-item.bbk .dwd-sev{background:rgba(192,132,252,.15);color:#e9d5ff;border:1px solid rgba(192,132,252,.42)}
   .dwd-ev{font-weight:600;font-size:.95rem;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
   .dwd-sev{font-size:.66rem;text-transform:uppercase;letter-spacing:.04em;padding:2px 7px;border-radius:6px;font-weight:700}
   .sev-minor .dwd-sev{background:rgba(210,153,34,.15);color:#f7d774;border:1px solid rgba(210,153,34,.34)}
@@ -287,11 +291,6 @@
   .kofi-go{margin-left:auto;flex:none;font-weight:700;color:#FF5E5B;white-space:nowrap}
   @media(max-width:520px){.kofi-go{display:none}}
 
-/* Ko-fi: kleines Kaffee-Symbol, immer unten links */
-.self-kofi{position:fixed;left:14px;bottom:14px;z-index:900;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--self-bg-2,#161a22);border:1px solid var(--self-line-strong,#2c3340);color:var(--self-text-2,#9aa4b2);opacity:.8;transition:opacity .2s,color .2s,border-color .2s;-webkit-tap-highlight-color:transparent}
-.self-kofi:hover,.self-kofi:focus-visible{opacity:1;color:#FF5E5B;border-color:#FF5E5B}
-.self-kofi svg{width:19px;height:19px}
-@media print{.self-kofi{display:none}}
 </style>
 <link rel="stylesheet" href="bbk.css" />
 </head>
@@ -399,13 +398,13 @@
 </div>
 
 <script src="hazards.js"></script>
+<script src="forecast.js"></script>
 <script src="app.js"></script>
 
 <script src="map/dekarte.js"></script>
 <script src="bbk-geo.js"></script>
 <script src="bbk-view.js"></script>
 <script src="bbk.js"></script>
-<a class="self-kofi" href="https://ko-fi.com/s3lfcod3r" target="_blank" rel="noopener" title="Ko-fi ☕ Unterstützen / Support" aria-label="Ko-fi: Unterstützen / Support"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM17 9h1.5a2.5 2.5 0 0 1 0 5H17M8 3.5V5M12 3.5V5"/></svg></a>
 <script src="legal.js"></script>
 </body>
 </html>

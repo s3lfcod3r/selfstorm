@@ -1,0 +1,203 @@
+// Tests fuer den Rechen-Kern (forecast.js).
+// Das sind genau die Funktionen, die im Browser die Ampeln bestimmen - hier ohne
+// DOM und ohne Netzwerk, weil sie alles als Argument bekommen.
+const assert = require('node:assert/strict');
+const F = require('../forecast.js');
+
+// ---------- cap: amtliche Ereignis-Namen lesbar machen ----------
+assert.equal(F.cap('sturm'), 'Sturm', 'cap: erstes Wort gross');
+assert.equal(F.cap('GLÄTTE DURCH FROST'), 'Glätte Durch Frost', 'cap: Umlaute');
+assert.equal(F.cap('sturm-böen'), 'Sturm-Böen', 'cap: nach Bindestrich');
+assert.equal(F.cap('regen / gewitter'), 'Regen / Gewitter', 'cap: nach Schraegstrich');
+assert.equal(F.cap(null), '', 'cap: null -> leer');
+assert.equal(F.cap(undefined), '', 'cap: undefined -> leer');
+assert.equal(F.cap(''), '', 'cap: leer bleibt leer');
+
+// ---------- riskScore: 0..100 aus echten Werten ----------
+assert.equal(F.riskScore({ peak: 0, maxGust: 0, maxCape: 0, maxPr1h: 0 }), 0, 'ruhig = 0');
+assert.equal(F.riskScore({ peak: 1 }), 3, 'Stufe 1');
+assert.equal(F.riskScore({ peak: 3 }), 57, 'Stufe 3');
+assert.equal(F.riskScore({ peak: 4 }), 79, 'Stufe 4');
+assert.equal(F.riskScore({ peak: 2, maxGust: 90 }), 48, 'Boeen-Zuschlag');
+assert.equal(F.riskScore({ peak: 2, maxCape: 1600 }), 37, 'CAPE-Zuschlag');
+assert.equal(F.riskScore({ peak: 2, maxPr1h: 16 }), 41, 'Starkregen-Zuschlag');
+assert.equal(F.riskScore({ peak: 4, maxGust: 200, maxCape: 4000, maxPr1h: 50 }), 100, 'bei 100 Schluss');
+// Kaputte oder fehlende Eingaben duerfen nie NaN ergeben: NaN faerbt die Ampel
+// still auf gruen, weil jeder Vergleich mit NaN false ist.
+assert.equal(F.riskScore({}), 0, 'leeres Objekt = 0');
+assert.equal(F.riskScore(null), 0, 'null = 0');
+assert.equal(F.riskScore({ peak: 2, maxGust: 'abc' }), 33, 'kein Zahlenwert = kein Zuschlag');
+assert.ok(Number.isInteger(F.riskScore({ peak: 2, maxGust: 47, maxCape: 900, maxPr1h: 3 })), 'Score ist ganzzahlig');
+assert.ok(F.riskScore({ peak: 1 }) < F.riskScore({ peak: 2 }), 'Stufe 2 wirkt hoeher als Stufe 1');
+assert.ok(F.riskScore({ peak: 3 }) < F.riskScore({ peak: 4 }), 'Stufe 4 wirkt hoeher als Stufe 3');
+
+// ---------- windowStats: ein 24-Stunden-Fenster ----------
+const hours = [
+  { time: 'A', risk: 0.1, gust: 20, cape: 100, pr: 0, lv: 0, label: '' },
+  { time: 'B', risk: 0.6, gust: 80, cape: 1200, pr: 2, lv: 3, label: 'Sturmböen' },
+  { time: 'C', risk: 0.2, gust: 30, cape: 0, pr: 0, lv: 1, label: '' }
+];
+assert.equal(F.windowStats([], 0, 24), null, 'leeres Fenster = null');
+assert.equal(F.windowStats(null, 0, 24), null, 'fehlendes Fenster = null');
+const w = F.windowStats(hours, 0, 24);
+assert.equal(w.from, 0, 'from wird durchgereicht');
+assert.equal(w.to, 24, 'to wird durchgereicht');
+assert.equal(w.start, 'A', 'start = erste Stunde');
+assert.equal(w.end, 'C', 'end = letzte Stunde');
+assert.equal(w.peak, 3, 'peak = hoechste Stufe');
+assert.equal(w.peakTime, 'B', 'peakTime = Stunde mit dem Peak');
+assert.equal(w.peakLabel, 'Sturmböen', 'peakLabel = Gefahr dieser Stunde');
+assert.equal(w.maxGust, 80, 'maxGust');
+assert.equal(w.maxCape, 1200, 'maxCape');
+assert.equal(w.maxPr1h, 2, 'maxPr1h');
+assert.equal(w.maxRisk, 0.6, 'maxRisk');
+assert.equal(w.score, 74, 'Fenster-Score');
+// Gleichstand: die erste Stunde gewinnt, sonst zeigt dieselbe Kachel beim
+// naechsten Neu-Laden einen anderen Schwerpunkt.
+const tie = F.windowStats([
+  { time: 'X', lv: 2, label: 'Windböen', gust: 60, cape: 0, pr: 0, risk: 0.5 },
+  { time: 'Y', lv: 2, label: 'Hitze', gust: 0, cape: 0, pr: 0, risk: 0.5 }
+], 24, 48);
+assert.equal(tie.peakTime, 'X', 'Gleichstand: erste Stunde');
+assert.equal(tie.peakLabel, 'Windböen', 'Gleichstand: Label der ersten Stunde');
+// Duennere Daten: kein NaN, kein undefined als Label
+const poor = F.windowStats([{ time: 'A' }], 0, 24);
+assert.equal(poor.peak, 0, 'arme Daten: peak 0');
+assert.equal(poor.maxGust, 0, 'arme Daten: maxGust 0');
+assert.equal(poor.peakLabel, '', 'arme Daten: Label leer statt undefined');
+assert.ok(Number.isInteger(poor.score), 'arme Daten: Score ist eine Zahl');
+
+// ---------- mergeDwd: amtliche Warnungen heben die Tagesampel ----------
+const mkWin = (from, start, end, peak = 0, label = '') =>
+  ({ from, to: from + 24, start, end, peak, peakLabel: label, peakTime: null, score: 0 });
+const wins = () => [
+  mkWin(0, '2026-12-15T15:00:00', '2026-12-16T14:00:00'),
+  mkWin(24, '2026-12-16T15:00:00', '2026-12-17T14:00:00'),
+  mkWin(48, '2026-12-17T15:00:00', '2026-12-18T14:00:00')
+];
+const dwdOf = (items, unknown) => ({ level: 0, items, cell: 'Musterstadt', unknown: !!unknown });
+
+// Ohne amtliche Warnungen bleibt alles, wie es ist.
+const calm = wins();
+assert.equal(F.mergeDwd(calm, null), calm, 'keine DWD-Daten: Fenster unveraendert');
+assert.equal(F.mergeDwd(calm, dwdOf([])), calm, 'leere Warnliste: unveraendert');
+assert.equal(F.mergeDwd(calm, dwdOf([{ sev: 'severe', event: 'Orkan' }], true)), calm,
+  'DWD-Ausfall: nichts hochgerechnet');
+assert.equal(F.mergeDwd(null, dwdOf([{ sev: 'severe', event: 'Orkan' }])), null,
+  'keine Fenster: Eingabe unveraendert zurueck');
+
+// Warnung in Fenster 2 -> nur dieses Fenster steigt, und zwar auf die DWD-Stufe.
+const storm = [{ sev: 'moderate', event: 'DICHTER NEBEL', onset: '2026-12-16T20:00:00', expires: '2026-12-16T23:00:00' }];
+const base = wins();
+const up = F.mergeDwd(base, dwdOf(storm));
+assert.equal(up[0].peak, 0, 'Fenster 1 bleibt ruhig');
+assert.equal(up[2].peak, 0, 'Fenster 3 bleibt ruhig');
+assert.equal(up[1].peak, 3, 'amtliche Warnung hebt Fenster 2 auf Stufe 3');
+assert.equal(up[1].official, true, 'Fenster 2 gilt als amtlich');
+assert.equal(up[1].peakLabel, 'Dichter Nebel', 'amtliches Ereignis uebernimmt das Label');
+assert.equal(up[1].peakTime, '2026-12-16T20:00:00', 'Schwerpunkt = Beginn der Warnung');
+assert.equal(base[1].peak, 0, 'Original-Fenster werden nicht veraendert');
+assert.equal(base[1].official, undefined, 'Original bekommt kein official-Flag');
+assert.notEqual(up[1], base[1], 'angehobenes Fenster ist ein neues Objekt');
+assert.equal(up[0], base[0], 'unberuehrtes Fenster wird weitergereicht');
+
+// Laeuft die Warnung schon vor Fensterbeginn, bleibt der Schwerpunkt bei Fensterbeginn.
+const running = F.mergeDwd(wins(), dwdOf([{ sev: 'severe', event: 'Unwetter', onset: '2026-12-15T08:00:00', expires: '2026-12-16T20:00:00' }]));
+assert.equal(running[0].peak, 4, 'vorher begonnene Warnung gilt im laufenden Fenster');
+assert.equal(running[0].peakTime, '2026-12-15T15:00:00', 'Schwerpunkt = Fensterbeginn, nicht Vorgestern');
+
+// Niedrige oder gleiche Amtsstufe ueberschreibt eine hohere eigene Stufe nicht.
+const own = [mkWin(0, '2026-12-15T15:00:00', '2026-12-16T14:00:00', 4, 'Hagel'),
+             mkWin(24, '2026-12-16T15:00:00', '2026-12-17T14:00:00', 3, 'Sturmböen')];
+const same = F.mergeDwd(own, dwdOf([{ sev: 'minor', event: 'Glätte', onset: '2026-12-15T18:00:00', expires: '2026-12-15T22:00:00' },
+                                    { sev: 'moderate', event: 'Nebel', onset: '2026-12-16T18:00:00', expires: '2026-12-16T22:00:00' }]));
+assert.equal(same[0].peak, 4, 'eigene Stufe 4 bleibt');
+assert.equal(same[0].official, undefined, 'kein amtlich-Label ohne Effekt');
+assert.equal(same[1].peak, 3, 'gleiche Stufe wird nicht als Anhebung verkauft');
+assert.equal(same[1].peakLabel, 'Sturmböen', 'eigenes Label bleibt stehen');
+
+// Zeitfenster: UEberlappung zaehlt, Verpasstes nicht.
+const late = F.mergeDwd(wins(), dwdOf([{ sev: 'severe', event: 'Orkan', onset: '2026-12-19T10:00:00', expires: '2026-12-20T10:00:00' }]));
+assert.deepEqual(late.map(x => x.peak), [0, 0, 0], 'Warnung nach den 3 Tagen: ohne Wirkung');
+const expired = F.mergeDwd(wins(), dwdOf([{ sev: 'severe', event: 'Orkan', onset: '2026-12-10T10:00:00', expires: '2026-12-16T15:00:00' }]));
+assert.equal(expired[1].peak, 0, 'abgelaufene Warnung (ende = Fensterbeginn) zaehlt nicht');
+const justIn = F.mergeDwd(wins(), dwdOf([{ sev: 'moderate', event: 'Nebel', onset: '2026-12-16T14:30:00', expires: '2026-12-16T20:00:00' }]));
+assert.equal(justIn[0].peak, 3, 'Uebergabe-Stunde am Fensterende zaehlt noch zu Fenster 1');
+// Ohne Angaben gilt die Warnung als offen.
+const openEnded = F.mergeDwd(wins(), dwdOf([{ sev: 'extreme', event: 'Extrem' }]));
+assert.deepEqual(openEnded.map(x => x.peak), [4, 4, 4], 'ohne Beginn/Ende: ueberall wirksam');
+
+// Mehrere Warnungen im selben Fenster: die hoechste bestimmt die Ampel.
+const many = F.mergeDwd(wins(), dwdOf([
+  { sev: 'minor', event: 'glätte', onset: '2026-12-15T16:00:00', expires: '2026-12-15T20:00:00' },
+  { sev: 'severe', event: 'GEWITTER', onset: '2026-12-15T17:00:00', expires: '2026-12-15T19:00:00' },
+  { sev: 'moderate', event: 'sturm', onset: '2026-12-15T16:30:00', expires: '2026-12-15T21:00:00' }
+]));
+assert.equal(many[0].peak, 4, 'hoechste amtliche Stufe gewinnt');
+assert.equal(many[0].peakLabel, 'Gewitter', 'Label der hoechsten Warnung');
+// Unbekannte Stufe hebt nicht (dwdAlerts normalisiert das vorher, absichert wird trotzdem).
+const junk = F.mergeDwd(wins(), dwdOf([{ sev: 'total-verrueckt', event: 'X', onset: '2026-12-15T16:00:00' }]));
+assert.equal(junk[0].peak, 0, 'unbekannte Stufe hebt die Ampel nicht');
+assert.equal(F.mergeDwd(wins(), dwdOf([null])).every(x => x.peak === 0), true, 'null-Eintrag wird uebersprungen');
+
+// ---------- stormVotes: sind sich die Modelle einig? ----------
+const M = ['icon_seamless', 'gfs_seamless'];
+assert.deepEqual(F.stormVotes({}, 0, M), { total: 0, warn: 0, day: null }, 'ohne Daten: 0 Modelle');
+assert.deepEqual(F.stormVotes(null, 0, M), { total: 0, warn: 0, day: null }, 'null: 0 Modelle');
+assert.deepEqual(F.stormVotes({ time: ['h0', 'h1', 'h2'] }, 0, M), { total: 0, warn: 0, day: null }, 'keine Modellreihe dabei');
+assert.deepEqual(F.stormVotes({ time: ['h0'], weather_code_icon_seamless: [0] }, 0, null),
+  { total: 0, warn: 0, day: null }, 'Modelle fehlen: nichts gezaehlt');
+assert.deepEqual(F.stormVotes({ time: ['h0', 'h1', 'h2'], weather_code_icon_seamless: [0, 95, 0], weather_code_gfs_seamless: [0, 0, 0] }, 0, M),
+  { total: 2, warn: 1, day: 'h1' }, 'eins von zwei Modellen sieht Gewitter');
+assert.deepEqual(F.stormVotes({ time: ['h0', 'h1', 'h2'], weather_code_icon_seamless: [0, 95, 0], weather_code_gfs_seamless: [null, 96, 0] }, 0, M),
+  { total: 2, warn: 2, day: 'h1' }, 'beide Modelle sehen Gewitter');
+assert.deepEqual(F.stormVotes({ time: ['h0', 'h1', 'h2'], weather_code_icon_seamless: [95, 95, 0], weather_code_gfs_seamless: [99, 0, 0] }, 2, M),
+  { total: 2, warn: 0, day: null }, 'Gewitter nur in der Vergangenheit: kein Konsens');
+assert.deepEqual(F.stormVotes({ time: ['h0', 'h1', 'h2'], weather_code_icon_seamless: [95, null, 0], weather_code_gfs_seamless: [null, null, null] }, 1, M),
+  { total: 2, warn: 0, day: null }, 'null-Werte zaehlen nicht als Gewitter');
+assert.deepEqual(F.stormVotes({ time: ['h0', 'h1', 'h2'], weather_code_icon_seamless: [0, 0, 95], weather_code_gfs_seamless: [0, 95, 0] }, 0, M),
+  { total: 2, warn: 2, day: 'h1' }, 'fruehester Gewittertermin bestimmt "ab"');
+assert.deepEqual(F.stormVotes({ time: ['h0', 'h1'], weather_code_icon_seamless: [0, 95] }, 0, M),
+  { total: 1, warn: 1, day: 'h1' }, 'fehlende Modellreihe zaehlt nicht mit');
+assert.equal(F.stormVotes({ time: ['h0'], weather_code_icon_seamless: [95] }, -5, M).warn, 1, 'negative i0 = ab Anfang');
+
+// ---------- dwdAlerts: amtliche Meldungen normalisieren ----------
+assert.throws(() => F.dwdAlerts(null), 'keine Daten -> Fehler (Aufrufer zeigt "nicht abrufbar")');
+assert.throws(() => F.dwdAlerts({}), 'keine alerts-Liste -> Fehler');
+assert.throws(() => F.dwdAlerts({ alerts: 'sonstwas' }), 'alerts kein Array -> Fehler');
+const ok = F.dwdAlerts({
+  location: { name: '  Musterstadt ' },
+  alerts: [{ event_de: 'Sturm', severity: 'severe', onset: '2026-12-15T18:00:00', expires: '2026-12-15T22:00:00', instruction_de:  '  Bleiben Sie drinnen  ' }]
+});
+assert.equal(ok.unknown, false, 'gueltige Antwort ist kein Ausfall');
+assert.equal(ok.level, 4, 'severe -> Stufe 4');
+assert.equal(ok.items.length, 1, 'eine Meldung');
+assert.equal(ok.items[0].event, 'Sturm', 'deutscher Ereignisname');
+assert.equal(ok.items[0].sev, 'severe', 'Stufe uebernommen');
+assert.equal(ok.items[0].instruction, 'Bleiben Sie drinnen', 'Handlungsempfehlung ohne Rand');
+assert.equal(ok.cell, 'Musterstadt', 'Ortsname ohne Rand');
+assert.equal(F.dwdAlerts({ alerts: [] }).level, 0, 'leere Liste = keine Warnung');
+assert.equal(F.dwdAlerts({ alerts: [] }).items.length, 0, 'leere Liste = keine Eintraege');
+assert.equal(F.dwdAlerts({ alerts: [] }).cell, '', 'ohne Ortsangabe: leer');
+assert.equal(F.dwdAlerts({ location: {}, alerts: [] }).cell, '', 'Ort ohne Namen: leer');
+assert.equal(F.dwdAlerts({ location: { name: 12345 }, alerts: [] }).cell, '', 'Ortsname keine Zeichenkette: leer');
+assert.equal(F.dwdAlerts({ alerts: [{ event_de: 'X', severity: 'völlig-unklar' }] }).level, 2,
+  'unbekannte Stufe wird zu minor (lieber zu laut als zu leise)');
+assert.equal(F.dwdAlerts({ alerts: [{ event_de: 'X' }] }).items[0].sev, 'minor', 'ohne Stufe: minor');
+assert.equal(F.dwdAlerts({ alerts: [{ severity: 'minor' }] }).items[0].event, 'Warnung', 'ohne Ereignisname: Platzhalter');
+assert.equal(F.dwdAlerts({ alerts: [{ event_de: '  ', event_en: 'Wind', severity: 'minor' }] }).items[0].event, 'Wind',
+  'leerer deutscher Name -> englischer');
+assert.equal(F.dwdAlerts({ alerts: [{ event_de: 'X', severity: 'minor' }] }).items[0].instruction, '',
+  'ohne Empfehlung: leer statt undefined');
+assert.equal(F.dwdAlerts({ alerts: [null, 'quatsch', 7, { event_de: 'Nebel', severity: 'moderate' }] }).items.length, 1,
+  'unbrauchbare Eintraege werden uebersprungen');
+assert.equal(F.dwdAlerts({ alerts: [null, { event_de: 'Nebel', severity: 'moderate' }, { event_de: 'Hitze', severity: 'extreme' }] }).level, 4,
+  'hoechste Stufe aus mehreren Meldungen');
+// Jede erlaubte Stufe landet in der Ampel Skala 2..4
+for (const s of ['minor', 'moderate', 'severe', 'extreme']) {
+  const lv = F.dwdAlerts({ alerts: [{ event_de: 'x', severity: s }] }).level;
+  assert.ok(lv >= 2 && lv <= 4, `Stufe ${s} liegt in der Ampel`);
+  assert.equal(lv, F.DWD_LV[s], `DWD_LV stimmt fuer ${s}`);
+}
+
+console.log('PASS forecast');

@@ -1,35 +1,63 @@
 # PRÜFBERICHT
 
-**Datum:** 2026-09-29
-**Geprüfter Ausgangscommit:** 1de28ba5b2b7e339adf96ffca081323105337fe7
-**Status:** Teilweise geprüft – Gesamtprüfung nicht vollständig bestanden
+**Erstprüfung:** 2026-09-29 · Ausgangscommit `1de28ba5b2b7e339adf96ffca081323105337fe7`
+**Fortschreibung:** 2026-12-15 · Stand 0.8.3
+**Status heute:** Alle offenen Befunde der Erstprüfung sind **behoben** oder **hinfällig**. Offen bleibt nur die meteorologische Kalibrierung (siehe Grenzen).
 
-## Geprüft
+## Fortschreibung 2026-12-15
+
+| Befund von 2026-09-29 | Status heute |
+| --- | --- |
+| **Hoch** · `warner/check.mjs:204-208` – State trotz Versandfehler | ➖ hinfällig: der persönliche Wächter wurde in 0.5.0 entfernt, `warner/check.mjs` existiert nicht mehr |
+| **Hoch** · `warner/check.mjs:106` – kein `res.ok` | ➖ hinfällig, dito |
+| **Hoch** · `map/dekarte.js:167` – spätere DWD-Ladefehler nicht markiert | ✅ behoben: `dwdFailed` wird jetzt bei jedem Refresh gesetzt und zurückgenommen (`map/dekarte.js:169`, `:171`) |
+| **Hoch** · `map/dekarte.js:685` – „live"-Label | ✅ behoben: `liveLbl()` zeigt „lädt…", „⚠ nicht aktuell" oder „● live" (`map/dekarte.js:673`) |
+| **Mittel** · `index.html:565-576` – Gewitterkonsens wertet vergangene Stunden / null-Arrays ein | ✅ behoben: Konsens ab `nowIndex()`, `null`-Werte werden übersprungen (`app.js:204`; der Code steht nicht mehr in `index.html`) |
+| **Mittel** · `hazards.js:45/77` – fehlende Temperatur wird 0 | ✅ behoben: `hazards.js:52` behandelt `null`/`NaN` als „unbekannt", max/min zeigen „—" statt 0° |
+| **Mittel** · `hazards.js:57` – mögliche falsche Glätte | ✅ behoben: Glatteis über Wettercode 66/67, Glättegefahr nur bei bekannter Temperatur (`hazards.js:63`) |
+
+**Regelabdeckung seitdem:**
+- `node tests/hazards.cjs` — alle Gefahrenschwellen und fehlende Temperaturwerte (46 Behauptungen)
+- `node tests/forecast.cjs` — Ampelrechnung: Score, 24-Stunden-Fenster, DWD-Merge, Modell-Konsens, Normalisierung der DWD-Meldungen (104 Behauptungen). Die gerechneten Funktionen dafür stehen seit 0.8.3 gebündelt in `forecast.js` (vorher verstreut in `app.js`)
+- Insgesamt 9 Test-Dateien in `tests/`, die seit 0.8.3 bei jedem Push in GitHub Actions laufen (`.github/workflows/tests.yml`), inklusive `node --check` über alle Skripte
+
+Die Tests sind reine Node-Logik ohne Browser und ohne Netzwerk (der Abruf wird gemockt) und laufen deshalb in wenigen Sekunden.
+
+---
+
+## Ursprünglicher Bericht (2026-09-29)
+
+**Status damals:** Teilweise geprüft - Gesamtprüfung nicht vollständig bestanden
+
+### Geprüft
 Statisch geprüft wurden `hazards.js`, `index.html`, `map/dekarte.js`, `map/build-*.mjs`, `warner/check.mjs` und beide Workflows. DWD-Fix und BBK-Integration sind umgesetzt.
 
-## Behoben
+### Behoben
 - DWD-Ausfall versus leere Liste, 12s Timeout, Whitelist.
 - BBK/MoWaS bundesweit auf Haupt/Kartenseite: keine Ortszuordnung, 5min Timer, manuell Refresh, Cancel gesondert, Ablaufdatum gefiltert, sichere textContent-Ausgabe.
 - Tests `node tests/bbk.cjs` und `node tests/bbk-fetch.cjs` bestanden; Syntax + Diff bestanden.
 - Im sichtbaren Browser Haupt- und Kartenseite der Vorschau mit 12 echten Meldungen und manuellem Refresh erfolgreich.
 
-## Offene Befunde
+### Offene Befunde (Stand 2026-09-29, siehe Fortschreibung oben)
+
 **Hoch**
-- `warner/check.mjs:204–208`: State trotz Versandfehler.
+- `warner/check.mjs:204-208`: State trotz Versandfehler.
 - `warner/check.mjs:106`: kein `res.ok`.
 - `map/dekarte.js:167`: spätere DWD-Ladefehler nicht markiert.
 - `map/dekarte.js:685`: live Label.
 
 **Mittel**
-- `index.html:565–576`: Gewitterkonsens beinhaltet vergangene Stunden/null-Arrays.
+- `index.html:565-576`: Gewitterkonsens beinhaltet vergangene Stunden/null-Arrays.
 - `hazards.js:45/77`: fehlende Temp wird 0.
 - `hazards.js:57`: mögliche falsche Glätte.
 
-## Grenzen
-- Kein echter Nachrichtenversand getestet.
+### Grenzen
+- Kein echter Nachrichtenversand getestet. *(entfällt: der Versand wurde mit dem Wächter entfernt)*
 - Kein vollständiger Sicherheitstest.
-- Keine meteorologische Kalibrierung.
+- **Keine meteorologische Kalibrierung** — die Schwellen in `hazards.js` sind plausibel gesetzt, aber nicht gegen amtliche Warnstufen geeicht. Das ist weiterhin offen und die wichtigste Grenze der Bewertung.
 - 5min Timer nicht über Zeitlauf beobachtet.
 - Unterschiedliche Abruf-/Modellzeiten sind kein eigenständiger Fehler.
 
-> **Fazit:** Die geprüften Bereiche zeigen nachweisbare Verbesserungen (DWD-Fix, BBK-Integration, Tests). Die offenen Befunde sind **nicht** behoben; eine Gesamtprüfung kann daher **nicht** als vollständig bestanden bezeichnet werden.
+> **Fazit 2026-09-29:** Die geprüften Bereiche zeigen nachweisbare Verbesserungen (DWD-Fix, BBK-Integration, Tests). Die offenen Befunde sind **nicht** behoben; eine Gesamtprüfung kann daher **nicht** als vollständig bestanden bezeichnet werden.
+
+> **Fazit 2026-12-15:** Die Befunde der Erstprüfung sind abgearbeitet oder mit dem Wächter entfallen. Was bleibt, ist keine Frage von Codefehlern, sondern von Einordnung: die Heuristik ist **nicht meteorologisch kalibriert**, und die Oberfläche wurde bislang nicht systematisch im Browser durchgeklickt. Beides wäre als nächstes sinnvoll.

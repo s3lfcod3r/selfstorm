@@ -1,0 +1,48 @@
+name: SelfStorm Tests
+
+# Laeuft bei jedem Push und Pull Request: die Tests sind reine Node-Logik
+# (kein Browser, kein Netzwerk — fetch wird gemockt), dauern nur ein paar Sekunden.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: "22"
+
+      - name: Syntax aller Skripte pruefen
+        run: |
+          for f in app.js forecast.js hazards.js bbk.js bbk-geo.js bbk-view.js legal.js \
+                   map/dekarte.js map/build-grid.mjs map/build-orte.mjs map/build-gemeinden.mjs \
+                   warner/bbk-sync.mjs; do
+            node --check "$f" || exit 1
+          done
+
+      - name: Tests
+        run: |
+          fail=0
+          for f in tests/*.cjs; do
+            printf '::group::%s\n' "$f"
+            node "$f" || fail=1
+            printf '::endgroup::\n'
+          done
+          if [ "$fail" -ne 0 ]; then
+            echo "::error::Mindestens ein Test ist fehlgeschlagen"
+            exit 1
+          fi
+          echo "Alle Tests bestanden"

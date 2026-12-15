@@ -5,7 +5,7 @@
 **Your severe-weather & hail traffic light — multiple weather models, honestly cross-checked.**<br>
 *Deine Unwetter- und Hagel-Ampel — mehrere Wettermodelle, ehrlich gegeneinander gerechnet.*
 
-![Version](https://img.shields.io/badge/version-0.8.2-33A78C)
+![Version](https://img.shields.io/badge/version-0.8.3-33A78C)
 [![License](https://img.shields.io/badge/license-All%20rights%20reserved-8A9CAA)](LICENSE)
 ![Web](https://img.shields.io/badge/web-HTML%20%2B%20JS-43D3AD)
 [![Live](https://img.shields.io/badge/live-wetter.selfcoder.de-6F95AD)](https://wetter.selfcoder.de)
@@ -77,6 +77,7 @@ GitHub Pages (wetter.selfcoder.de)          GitHub Actions
 │ bbk*.js     BBK warnings      │    │   warner/bbk-sync.mjs → bbk/     │
 │ map/        map + GeoJSON     │    └──────────────────────────────────┘
 │ app.js      traffic-light code│
+│ forecast.js math core         │
 └──────────────┬────────────────┘
                │
                ▼ browser fetches directly
@@ -107,7 +108,7 @@ Open `http://localhost:8080` → the traffic light runs locally.
 - **No API keys** in the website — all weather sources are free and keyless
 - **Content Security Policy** on both pages: scripts only from this domain (no inline scripts), connections only to the listed weather services
 - Warning texts are rendered with `textContent` (no HTML injection from foreign data); DWD requests with 12 s timeout and whitelist
-- **Deliberate trade-offs** (documented): several findings of the audit of 29 Sep 2026 ([docs/PRUEFBERICHT.md](docs/PRUEFBERICHT.md)) are fixed (thunderstorm consensus only looks at future hours; missing temperatures no longer count as 0 °C; later DWD load errors on the map are flagged); remaining: no meteorological calibration
+- **Deliberate trade-offs** (documented): every finding of the audit of 29 Sep 2026 ([docs/PRUEFBERICHT.md](docs/PRUEFBERICHT.md)) is now fixed or obsolete (thunderstorm consensus only looks at future hours; missing temperatures no longer count as 0 °C; later DWD load errors on the map are flagged); remaining: no meteorological calibration
 
 Security update history → [CHANGELOG.md](CHANGELOG.md) (entries marked 🔒).
 
@@ -131,10 +132,11 @@ Concept and background: [docs/KONZEPT.md](docs/KONZEPT.md).
 **Tests:**
 
 ```bash
-node tests/hazards.cjs
-node tests/bbk.cjs
-node tests/bbk-fetch.cjs
+# no framework, plain node — 9 test files, each prints "PASS ..."
+for f in tests/*.cjs; do node "$f"; done
 ```
+
+`tests/forecast.cjs` covers the traffic-light math (`forecast.js`): the 0–100 score, the 24-hour windows, how official DWD warnings raise a day's level, and the model consensus. `tests/hazards.cjs` covers the hazard thresholds (`hazards.js`). Both run in CI on every push (`tests.yml`).
 
 <a id="en-roadmap"></a>
 
@@ -207,6 +209,7 @@ GitHub Pages (wetter.selfcoder.de)          GitHub Actions
 │ bbk*.js     BBK-Warnungen     │    │   warner/bbk-sync.mjs → bbk/     │
 │ map/        Karte + GeoJSON   │    └──────────────────────────────────┘
 │ app.js      Ampel-Logik       │
+│ forecast.js Rechen-Kern       │
 └──────────────┬────────────────┘
                │
                ▼ Browser fragt direkt ab
@@ -261,10 +264,11 @@ Konzept und Hintergrund: [docs/KONZEPT.md](docs/KONZEPT.md).
 **Tests:**
 
 ```bash
-node tests/hazards.cjs
-node tests/bbk.cjs
-node tests/bbk-fetch.cjs
+# kein Framework, nur node — 9 Test-Dateien, jede meldet "PASS ..."
+for f in tests/*.cjs; do node "$f"; done
 ```
+
+Der `tests/forecast.cjs` rechnet die Ampellogik durch (`forecast.js`): Score 0–100, die 24-Stunden-Fenster, wie amtliche DWD-Warnungen eine Tagesstufe anheben und der Modell-Konsens zählt. `tests/hazards.cjs` prüft die Gefahrenschwellen (`hazards.js`). Beide laufen bei jedem Push in CI (`tests.yml`).
 
 <a id="de-roadmap"></a>
 

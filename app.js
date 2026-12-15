@@ -91,6 +91,12 @@
 
   // ---------- Analyse (alle Gefahren) ----------
   const HAZ=window.SelfStormHazards, HAZ_ADVICE=HAZ.HAZ_ADVICE;
+  // Rechen-Kern: Score, 24-Stunden-Fenster, DWD-Merge, Modell-Konsens und die
+  // Normalisierung amtlicher Meldungen stecken in forecast.js (UMD wie hazards.js)
+  // und sind dort in Node getestet: node tests/forecast.cjs
+  const FS=window.SelfStormForecast;
+  if(!FS) console.error("SelfStorm: forecast.js fehlt - ohne Rechen-Kern keine Ampeln (Skript-Reihenfolge pruefen)");
+  const { windowStats, riskScore, mergeDwd, cap }=FS||{};
   function detailFor(label, v){
     if(/Hitze/.test(label)) return Math.round(v.temp)+"°C";
     if(/Frost|Glätte|Glatteis/.test(label)) return Math.round(v.temp)+"°C";
@@ -156,25 +162,7 @@
     out.windows=[[0,24],[24,48],[48,72]].map(([a,b])=>windowStats(out.hours.slice(a,b),a,b)).filter(Boolean);
     return out;
   }
-  function windowStats(hs,from,to){
-    if(!hs.length) return null;
-    const w={from,to,start:hs[0].time,end:hs[hs.length-1].time,peak:0,peakTime:null,peakLabel:"",maxGust:0,maxCape:0,maxPr1h:0,maxRisk:0};
-    hs.forEach(x=>{
-      if(x.gust>w.maxGust) w.maxGust=x.gust; if(x.cape>w.maxCape) w.maxCape=x.cape; if(x.pr>w.maxPr1h) w.maxPr1h=x.pr;
-      if(x.risk>w.maxRisk) w.maxRisk=x.risk;
-      if(x.lv>w.peak){ w.peak=x.lv; w.peakTime=x.time; w.peakLabel=x.label; }
-    });
-    w.score=riskScore(w);
-    return w;
-  }
-  // Risikoscore 0..100 aus echten Werten (Peak-Stufe + Boen + CAPE + Starkregen)
-  function riskScore(a){
-    let s=[0,8,38,62,84][a.peak];
-    s+=Math.min(10,(a.maxGust-30)/6);
-    s+=Math.min(8,a.maxCape/400);
-    s+=Math.min(8,a.maxPr1h/2);
-    return Math.round(Math.min(100,Math.max(0,s)));
-  }
+  // Fenster und Score kommen aus forecast.js (siehe FS oben).
   function scoreColor(score,lv){
     if(lv>=4||score>=75) return "var(--red)";
     if(lv>=3||score>=55) return "var(--orange)";
@@ -195,16 +183,10 @@
       const p=new URLSearchParams({latitude:loc.lat,longitude:loc.lon,
         hourly:"weather_code",timezone:"auto",forecast_days:"3",models:MODELS.join(",")});
       const r=await fetch(`${FC}?${p}`); const j=await r.json();
-      const h=j.hourly||{}; let total=0, warn=0, day=null;
-      // Nur zukünftige Stunden bewerten — vergangene Stunden (und null-Werte)
-      // dürfen keinen Gewitter-Konsens mehr vortäuschen.
-      const i0=(h.time&&h.time.length)?nowIndex(h.time):0;
-      MODELS.forEach(m=>{
-        const arr=h["weather_code_"+m]; if(!Array.isArray(arr)) return; total++;
-        const hit=arr.findIndex((c,i)=>i>=i0&&c!=null&&c>=95);
-        if(hit>=0){ warn++; if(day===null||h.time[hit]<day) day=h.time[hit]; }
-      });
-      return {total,warn,day};
+      const h=j.hourly||{};
+      // Ausgezählt wird in forecast.js: nur ab der aktuellen Stunde, null-Werte
+      // aussen vor, fehlende Modellreihen zaehlen nicht mit.
+      return FS.stormVotes(h, (h.time&&h.time.length)?nowIndex(h.time):0, MODELS);
     }catch(e){ return null; }
   }
 
@@ -216,22 +198,9 @@
         if (!r.ok) throw new Error('Fetch failed');
         return r.json();
       })
-      .then(j => {
-        if (!j || !Array.isArray(j.alerts)) throw new Error('Bad shape');
-        const SEVLV = { minor: 2, moderate: 3, severe: 4, extreme: 4 };
-        const whitelist = ['minor','moderate','severe','extreme'];
-        const isValidSeverity = v => typeof v === 'string' && whitelist.includes(v);
-        const items = j.alerts.map(x => ({
-          event: x.event_de || x.event_en || 'Warnung',
-          sev: isValidSeverity(x.severity) ? x.severity : 'minor',
-          onset: x.onset,
-          expires: x.expires,
-          instruction: x.instruction_de || ''
-        }));
-        const levels = items.map(i => SEVLV[i.sev] || 0);
-        const level = Math.max(...(levels.length ? levels : [0]));
-        return { level, items, cell: (j.location && j.location.name) || '', unknown: false };
-      })
+      // Normalisiert wird in forecast.js (dwdAlerts). Eine unbrauchbare Antwort
+      // wirft dort und landet im catch: "gerade nicht abrufbar" statt "keine Warnung".
+      .then(j => FS.dwdAlerts(j))
       .catch(() => ({ level: 0, items: [], unknown: true }));
   }
 
@@ -368,24 +337,7 @@
         <div class="ol-s">${w.peak>=2?`${w.official?"⚠ amtlich:":icon(w.peakLabel)} ${escapeHtml(w.peakLabel)} · ab ${fmtShort(w.peakTime)}`:"keine Gefahr in Sicht"}</div>
       </div>`; }).join("")}</div>`;
   }
-  // Amtliche DWD-Warnungen in die 3-Tage-Ampeln einrechnen: Ein Fenster bekommt
-  // die DWD-Stufe, wenn sich die Warnzeit damit überschneidet und sie höher ist.
-  const DWD_LV={minor:2,moderate:3,severe:4,extreme:4};
-  function mergeDwd(windows, dwd){
-    const items=(dwd&&!dwd.unknown&&dwd.items)||[];
-    if(!items.length) return windows;
-    return windows.map(w=>{
-      const ws=new Date(w.start).getTime(), we=new Date(w.end).getTime()+3600000;
-      let best=null;
-      items.forEach(it=>{
-        const lv=DWD_LV[it.sev]||0, on=it.onset?Date.parse(it.onset):-Infinity, ex=it.expires?Date.parse(it.expires):Infinity;
-        if(on<we && ex>ws && lv>w.peak && (!best||lv>best.lv)) best={lv,it,on};
-      });
-      if(!best) return w;
-      return {...w, peak:best.lv, peakLabel:cap(best.it.event), official:true,
-        peakTime:best.on>ws?best.it.onset:w.start};
-    });
-  }
+  // Amtliche DWD-Warnungen in die 3-Tage-Ampeln einrechnen: forecast.js (mergeDwd)
   function outlookSec(a, dwd){
     const o=outlookHtml({...a, windows:mergeDwd(a.windows||[], dwd)}); if(!o) return "";
     return `<div class="sec"><div class="sec-h"><span>Die nächsten 3 Tage</span><span></span></div>${o}</div>`;
@@ -408,7 +360,8 @@
     let ax=`<span style="left:0;transform:none">jetzt</span>`;
     [24,48].forEach(k=>{ if(k<n-4) ax+=`<span style="left:${(k/(n-1)*100).toFixed(2)}%">+${k} Std</span>`; });
     ax+=`<span style="right:0;left:auto;transform:none">${fmtShort(hs[n-1].time)}</span>`;
-    const data=escapeHtml(JSON.stringify(hs.map(x=>[x.time,x.score,x.lv>=2?x.label:""])));
+    // Stufe mitgeben: der Tooltip zeigt das Ampelwort, nicht die 0-100-Zahl
+    const data=escapeHtml(JSON.stringify(hs.map(x=>[x.time,x.score,x.lv>=2?x.label:"",x.lv])));
     return `<div class="sec trend">
       <div class="sec-h"><span>Risiko-Verlauf · 3 Tage</span><span>${peakLbl}</span></div>
       <div class="trend-box" data-trend="${data}">
@@ -433,8 +386,9 @@
     const show=e=>{
       const r=box.getBoundingClientRect(), k=Math.max(0,Math.min(n-1,Math.round((e.clientX-r.left)/r.width*(n-1)))), row=rows[k];
       const x=k/(n-1)*100, y=(64-6-row[1]/100*48)/64*100;
-      cur.hidden=false; cur.style.left=x+"%"; dot.style.top=y+"%";
-      lab.innerHTML=`<b>${fmtShort(row[0])}</b> · Risiko ${row[1]}${row[2]?" · "+escapeHtml(row[2]):" · ruhig"}`;
+      const lv=row[3]|0, wc=FAV_COL[lv]||"#3fb56b";
+      cur.hidden=false; cur.style.left=x+"%"; dot.style.top=y+"%"; dot.style.background=wc;
+      lab.innerHTML=`<b>${fmtShort(row[0])}</b> · <b style="color:${wc}">${LVWORD[lv]||"Ruhig"}</b>${row[2]?" · "+escapeHtml(row[2]):""}`;
       lab.style.transform=`translateX(${x>70?"-100%":x<30?"0":"-50%"})`;
     };
     box.addEventListener("pointermove",show); box.addEventListener("pointerdown",show);
@@ -489,7 +443,6 @@
   }
 
   const SEV_LABEL={minor:"Wetterwarnung",moderate:"Markante Warnung",severe:"Unwetterwarnung",extreme:"Extreme Unwetterwarnung"};
-  function cap(s){ return String(s||"").toLowerCase().replace(/(^|[\s/-])([a-zäöü])/g,(m,a,b)=>a+b.toUpperCase()); }
   function fmtRange(a,b){
     const f=t=>{ if(!t) return ""; const d=new Date(t); return WD[d.getDay()]+" "+d.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"}); };
     const s=f(a), e=f(b);

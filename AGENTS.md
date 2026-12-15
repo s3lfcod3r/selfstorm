@@ -1,30 +1,56 @@
 # AGENTS.md — selfstorm
 
-Kurze Orientierung fuer KI-Assistenten (Bonsai/Claude). **Diese Datei zuerst lesen, nicht die grosse README.**
+Kurze Orientierung fuer KI-Assistenten. **Diese Datei zuerst lesen, nicht die grosse README.**
 Zum Finden: `rg -n "BEGRIFF"`. Fuer Symbole: Serena `get_symbols_overview`/`find_symbol`. Grosse Dateien nur zeilenweise (`sed -n`).
 
 ## Typ & Stack
 
-- Statische Web-Seite / GitHub Pages
+- Statische Web-Seite / GitHub Pages. Kein Build-Schritt, keine API-Keys, kein Framework.
+- Reines Browser-JavaScript als klassische `<script>`-Dateien (kein Modul-Bundler).
 
 ## Bauen / Testen / Starten
 
-(keine Standard-Befehle erkannt)
+```bash
+# Starten (irgendein statischer Server reicht, z. B. fuer Browser-Test lokal)
+python -m http.server 8080      # -> http://localhost:8080
+
+# Testen (nur node, kein Framework; 9 Dateien, jeweils "PASS ...")
+for f in tests/*.cjs; do node "$f"; done
+node tests/forecast.cjs         # Ampel-Rechnung (forecast.js)
+node tests/hazards.cjs          # Gefahren-Schwellen (hazards.js)
+
+# Syntax-Check aller Skripte
+node --check app.js
+```
+CI: `.github/workflows/tests.yml` (Tests + `node --check` bei jedem Push),
+`bbk.yml` (BBK-Daten spiegeln, alle 10 min), `karte.yml` (grid.json, alle 6 Std.).
 
 ## Struktur (oberste Ebenen)
 
 - `.github/` — CI/Workflows
-- `assets/`
-- `bbk/`
-- `docs/` — Dokumentation
-- `fonts/`
-- `map/`
-- `tests/` — Tests
-- `warner/`
+- `assets/` — Icons (PWA, Favicon)
+- `bbk/` — gespiegelte BBK-/MoWaS-Daten (vom Bot geschrieben, nicht von Hand aendern)
+- `docs/` — `KONZEPT.md`, `PRUEFBERICHT.md` (Pruefstand + offene Punkte)
+- `fonts/`, `map/` — Schriften, Canvas-Karte `dekarte.js` + GeoJSON + Vorrechner `build-*.mjs`
+- `tests/` — Node-Tests (`*.cjs`, ohne Browser und ohne Netzwerk)
+- `tools/` — Helfer (PWA-Icons aus dem Brand-Kit)
+- `warner/` — `bbk-sync.mjs` (Spiegel-Skript fuer den Workflow)
 
-## Einstiegspunkte
+## Einstiegspunkte und wer was rechnet
 
-- `index.html`
+- `index.html` — Ampel-Seite (ganzer CSS-Block steckt mit drin), laedt `hazards.js` → `forecast.js` → `app.js`
+- `karte.html` — Deutschlandkarte (`map/dekarte.js`, `bbk*.js`)
+- `hazards.js` — Gefahren-Heuristik, **eine** Quelle fuer Browser und `map/build-grid.mjs` (UMD)
+- `forecast.js` — reine Ampel-Rechnung: Score, 24-Stunden-Fenster, `mergeDwd`, Modell-Konsens, `dwdAlerts` (UMD, ohne DOM/Fetch, getestet)
+- `app.js` — Abruf, Karten-Aufbau, Details-Rendering; UI-Sprache: Ampelwort zuerst, Zahlen hinter „Mehr anzeigen"
+- `bbk.js`, `bbk-geo.js`, `bbk-view.js` — Bevoelkerungsschutz-Meldungen, Punkt-in-Flaeche, Karten-Ebene
+
+## Regeln, die man kennen sollte
+
+- Fremde Texte (DWD, BBK, Open-Meteo) immer per `textContent` oder `escapeHtml()` — niemals direkt in `innerHTML`.
+- Ausfall != leer: „Daten nicht abrufbar" und „keine Warnung" sind verschiedene Zustaende (siehe `unknown`, `dwdFailed`).
+- CSP: Skripte und Styles nur `'self'`, `connect-src` ist eine Erlaubnisliste — neue Aussendaten brauchen einen Eintrag in `index.html`.
+- Kein persoenlicher Ort im Repo, Orte liegen nur im `localStorage` des Besuchers.
 
 ---
-*Automatisch erzeugt als Navigationshilfe. Bei Bedarf von Hand praeziser machen.*
+*Navigationshilfe. Bei Bedarf von Hand praeziser machen.*
