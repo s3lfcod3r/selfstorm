@@ -329,4 +329,91 @@ assert.equal(nf2.hourly.weather_code[0],3,'normalizeFc: erstes Modell waehlt die
 const an=F.analyze(F.normalizeFc(MF,MODELS),0);
 assert.ok(an&&Array.isArray(an.hours)&&an.hours.length===2,'normalizeFc+analyze: End-to-End');
 assert.equal(an.hours[1].lv>=3,true,'normalizeFc+analyze: Gewitterstunde anschlaegt');
+
+// ---------- trendDays: Mittelkurs ab Tag 5, bewusst ohne Ampel ----------
+const TM=['model_a','model_b'];
+const TDAYS={
+  time:['2026-01-05','2026-01-06','2026-01-07','2026-01-08','2026-01-09','2026-01-10','2026-01-11','2026-01-12','2026-01-13','2026-01-14','2026-01-15','2026-01-16'],
+  // Index 4 (Tag 5): beide Modelle einig -> spread 0
+  temperature_2m_max_model_a:[6,7,8,9,10,11,12,13,14,15,16,17],
+  temperature_2m_min_model_a:[1,2,3,4, 3, 6, 7, 8, 9,10,11,12],
+  precipitation_sum_model_a:[0,0,0,0, 0, 3, 0, 0, 8, 0, 0, 0],
+  // Index 5: GFS 7 Grad waermer -> spread 7 und nass
+  temperature_2m_max_model_b:[6,7,8,9,10,18,12,13,14,15,16,17],
+  temperature_2m_min_model_b:[0,1,2,3, 4, 6, 7, 8, 9,10,11,12],
+  precipitation_sum_model_b:[0,0,0,0, 0, 0, 0, 1, 6, 0, 0, 0]
+};
+const tr=F.trendDays(TDAYS,TM,4,11);
+assert.equal(tr.length,8,'trendDays: 8 Tage im Fenster Index 4..11');
+assert.equal(tr[0].date,'2026-01-09','trendDays: Tag 5 = Index 4');
+assert.equal(tr[0].lo,3,'trendDays: lo = tiefste Modellkante (nicht der Mittelwert)');
+assert.equal(tr[0].hi,10,'trendDays: hi = hoechste Modellkante');
+assert.equal(tr[0].span,7,'trendDays: span = hi - lo');
+assert.equal(tr[0].n,2,'trendDays: zwei Modelle gezaehlt');
+assert.equal(tr[0].spread,0,'trendDays: einvernehmliche Tage haben Spreizung 0');
+assert.equal(tr[0].pr,0,'trendDays: trockener Tag = 0 mm');
+assert.equal(tr[0].wet,false,'trendDays: 0 mm ist nicht nass');
+assert.equal(tr[1].spread,7,'trendDays: Spreizung = Differenz der Tageshoechsten (18-11)');
+assert.equal(tr[1].lo,6,'trendDays: lo bei ungleichen Modell-Minima = tiefstes');
+assert.equal(tr[1].hi,18,'trendDays: hi bei ungleichen Modell-Maxima = hoechstes');
+assert.equal(tr[1].pr,3,'trendDays: pr = groesstes Tagesnass der Modelle');
+assert.equal(tr[1].wet,true,'trendDays: ab 1 mm gilt der Tag als nass');
+// Ein Tag mit 0,9 mm bleibt trocken (Schwelle, nicht any>0)
+assert.equal(F.trendDays({time:['d1','d2','d3','d4','d5'],temperature_2m_max:[1,1,1,1,0.5],
+  temperature_2m_min:[0,0,0,0,0],precipitation_sum:[0,0,0,0,0.9]},null,4,4)[0].wet,false,
+  'trendDays: 0,9 mm ist noch nicht nass');
+// Fenster-Grenzen: nie ueber die Daten hinaus
+assert.equal(F.trendDays(TDAYS,TM,4,99).length,8,'trendDays: bis-Angabe ueber Datenende wird begrenzt');
+assert.equal(F.trendDays(TDAYS,TM,40,50).length,0,'trendDays: Fenster ausserhalb = leer');
+assert.equal(F.trendDays(TDAYS,TM,6,4).length,0,'trendDays: bis < von = leer');
+// Luecke: icon_seamless liefert nur 7 Tage - ein Modell ohne Wert an dem Tag
+// darf den Tag nicht kippen, aber n und Spreizung muessen das ehrlich zeigen.
+const LUCKEN={
+  time:['2026-02-01','2026-02-02','2026-02-03','2026-02-04','2026-02-05','2026-02-06'],
+  temperature_2m_max_icon_seamless:[5,6,7,8,null,null],
+  temperature_2m_min_icon_seamless:[1,2,3,4,null,null],
+  precipitation_sum_icon_seamless:[0,0,1,0,null,null],
+  temperature_2m_max_gfs_seamless:[5,9,7,8,20,3],
+  temperature_2m_min_gfs_seamless:[1,2,3,4,10,1],
+  precipitation_sum_gfs_seamless:[0,0,0,0,4,0]
+};
+const luck=F.trendDays(LUCKEN,['icon_seamless','gfs_seamless'],4,5);
+assert.equal(luck.length,2,'trendDays: Tage mit nur einem Modellzaehlen weiter (nicht verschwinden)');
+assert.equal(luck[0].n,1,'trendDays: n zeigt ehrlich nur 1 Modell');
+assert.equal(luck[0].spread,0,'trendDays: ohne zweiten Vergleich keine Spreizung vortaeuschen');
+assert.equal(luck[0].lo,10,'trendDays: lo kommt vom vorhandenen Modell');
+assert.equal(luck[0].hi,20,'trendDays: hi kommt vom vorhandenen Modell');
+assert.equal(luck[1].pr,0,'trendDays: null beim einen Modell, 0 beim anderen = 0 mm');
+// Basisspalte ohne Modellsuffix (best_match-Antwort) wird ebenfalls gelesen
+const BASIS={time:['a','b','c','d','e'],temperature_2m_max:[1,2,3,4,9],
+  temperature_2m_min:[0,0,0,1,2],precipitation_sum:[0,0,0,0,12]};
+const bas=F.trendDays(BASIS,null,4,4);
+assert.equal(bas.length,1,'trendDays: best_match ohne Modellauflistung funktioniert');
+assert.equal(bas[0].n,1,'trendDays: best_match = ein Modell');
+assert.equal(bas[0].spread,0,'trendDays: best_match hat keine Spreizung');
+assert.equal(bas[0].pr,12,'trendDays: best_match Nass wird uebernommen');
+// Kaputte Eingaben duerfen nie werfen - die Karte darf nicht an der Zeile hangen
+assert.deepEqual(F.trendDays(null,TM,4,11),[],'trendDays: null = leeres Array');
+assert.deepEqual(F.trendDays(undefined,TM,0,3),[],'trendDays: undefined = leeres Array');
+assert.deepEqual(F.trendDays({},TM,0,3),[],'trendDays: leerer daily = leeres Array');
+assert.deepEqual(F.trendDays({time:[]},TM,0,3),[],'trendDays: ohne Zeit = leeres Array');
+assert.deepEqual(F.trendDays({time:['x']},[],0,0),[],'trendDays: leere Modelliste ohne Suffixspalten = leer');
+assert.deepEqual(F.trendDays({time:['x'],temperature_2m_max_notincluded:[3]},['a'],0,0),[],
+  'trendDays: fremde Spalten werden ignoriert');
+// Tage ganz ohne Werte tauchen nicht als Balken auf
+assert.deepEqual(F.trendDays({time:['a','b','c','d','e'],temperature_2m_max:[1,1,1,1,null],
+  temperature_2m_min:[0,0,0,0,null],precipitation_sum:[0,0,0,0,null]},null,4,4),[],
+  'trendDays: vollstaendig leerer Tag erzeugt keinen Balken');
+// Ein kaputter Wert in der Zeitreihe darf nicht als Grad durchgehen (NaN-Vergleiche sind false)
+assert.equal(F.trendDays({time:['a','b','c','d','e'],temperature_2m_max:[1,1,1,1,'NaN'],
+  temperature_2m_min:[0,0,0,0,2],precipitation_sum:[0,0,0,0,0]},null,4,4)[0].hi,2,
+  'trendDays: kaputter Max-Wert faellt raus, Min bleibt nutzbar');
+// Die Funktion liefert absichtlich KEIN Level/Score: sonst koennte jemand
+// daraus eine Ampel bauen, und genau das ist hier der Fehler.
+const probe=F.trendDays(TDAYS,TM,4,5);
+for(const t of probe){
+  assert.ok(!('lv' in t)&&!('level' in t)&&!('score' in t)&&!('word' in t),
+    'trendDays: kein Level/Score-Feld (bewusst keine Ampel)');
+}
+
 console.log('PASS forecast');

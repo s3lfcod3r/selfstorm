@@ -236,6 +236,74 @@
     out.windows=[[0,24],[24,48],[48,72]].map(([a,b])=>windowStats(out.hours.slice(a,b),a,b)).filter(Boolean);
     return out;
   }
+  // ---------- trendDays: Mittelkurs ab Tag 5 — bewusst KEINE Ampel ----------
+  // Die Ampel endet bei 72 Stunden: Groessen wie Boeen, CAPE und mm/h sind
+  // jenseits von drei Tagen nicht vorhersagbar (Hagel ist selbst an Tag 1 Glueck).
+  // Was ab Tag 5 etwas taugt, ist der grobe Kurs — Temperaturkorridor und
+  // Nass/Trocken-Neigung. Diese Funktion wertet nichts: kein Level, kein Score,
+  // kein Ampelwort. Sie lasst die SPREIZUNG stehen, statt sie wegzuflaechen —
+  // ein Mittelwert aus zwei Modellen, die 6 Grad auseinanderliegen, waere eine
+  // erfundene Zahl.
+  //
+  // daily  : der daily-Block einer Open-Meteo-Antwort (Spalten mit Modellsuffix)
+  // models : Modellnamen, deren Suffixspalten gezaehlt werden; ohne sie zaehlt
+  //          die Basisspalte ohne Suffix (best_match)
+  // von/bis: Tages-Indizes in daily.time (0 = heute)
+  // Rueckgabe: ein Eintrag pro Tag mit Daten — leeres Array, wenn nichts taugt.
+  //   { date, lo, hi, span, spread, n, pr, wet }
+  //   lo/hi = unterste/oberste Modellkante (Grad), span = hi-lo,
+  //   spread = wie weit die Modelle beim Tageshoch auseinanderliegen,
+  //   n      = Modelle mit mindestens einem Wert an diesem Tag,
+  //   pr     = groesstes Tagesnass der Modelle (mm), wet = ab 1 mm
+  function trendDays(daily, models, von, bis) {
+    const d = daily || {};
+    const times = Array.isArray(d.time) ? d.time : [];
+    if (!times.length) return [];
+    const list = (Array.isArray(models) && models.length) ? models : null;
+    const a = Math.max(0, Math.round(num(von)));
+    const b = Math.min(times.length - 1, Math.round(num(bis)));
+    if (b < a) return [];
+
+    // Zeilen = ein Modell pro Eintrag (oder die einzelne Basisspalte).
+    const reihen = [];
+    if (list) {
+      for (const m of list) {
+        const tmax = d["temperature_2m_max_" + m];
+        const tmin = d["temperature_2m_min_" + m];
+        const pr = d["precipitation_sum_" + m];
+        if (Array.isArray(tmax) || Array.isArray(tmin) || Array.isArray(pr)) reihen.push({ tmax, tmin, pr });
+      }
+    } else if (Array.isArray(d.temperature_2m_max) || Array.isArray(d.precipitation_sum)) {
+      reihen.push({ tmax: d.temperature_2m_max, tmin: d.temperature_2m_min, pr: d.precipitation_sum });
+    }
+    if (!reihen.length) return [];
+
+    const out = [];
+    for (let i = a; i <= b; i++) {
+      const kanten = [], hohe = [], nasse = [];
+      let n = 0;
+      for (const r of reihen) {
+        const hi = r.tmax ? r.tmax[i] : null, lo = r.tmin ? r.tmin[i] : null, p = r.pr ? r.pr[i] : null;
+        if (!(isNum(hi) || isNum(lo) || isNum(p))) continue;
+        n++;
+        if (isNum(hi)) { hohe.push(+hi); kanten.push(+hi); }
+        if (isNum(lo)) kanten.push(+lo);
+        if (isNum(p)) nasse.push(+p);
+      }
+      if (!n || !kanten.length) continue;          // leerer Tag -> kein Balken
+      const lo = Math.min.apply(null, kanten), hi = Math.max.apply(null, kanten);
+      // Spreizung nur beim Tageshoch: sie sagt, wie uneins die Modelle ueber die
+      // Waerme sind. Bei einem Modell ist sie 0 — dann fehlt der Vergleich.
+      const spread = hohe.length > 1 ? Math.max.apply(null, hohe) - Math.min.apply(null, hohe) : 0;
+      const pr = nasse.length ? Math.max.apply(null, nasse) : 0;
+      out.push({ date: String(times[i]), lo: r1(lo), hi: r1(hi), span: r1(hi - lo),
+        spread: r1(spread), n, pr: r1(pr), wet: pr >= 1 });
+    }
+    return out;
+  }
+  // Eine Nachkommastelle reicht dem Nutzer — und macht Tests vergleichbar.
+  const r1 = v => Math.round(num(v) * 10) / 10;
+
   // ---------- normalizeFc: Open-Meteo-Modell-Spalten zurueck auf Kombi ----------
   // Mit models=... liefert Open-Meteo jede Variable PRO MODELL
   // (weather_code_icon_seamless usw.) statt der Kombinationsspalte, auf der der
@@ -261,5 +329,5 @@
     }
     return {...fc, hourly:norm};
   }
-  return { DWD_LV, LVWORD, LV_COL, scoreLevel, cap, riskScore, windowStats, mergeDwd, stormVotes, dwdAlerts, analyze, detailFor, nowIndex, normalizeFc, CAT_GROUP };
+  return { DWD_LV, LVWORD, LV_COL, scoreLevel, cap, riskScore, windowStats, mergeDwd, stormVotes, dwdAlerts, analyze, detailFor, nowIndex, normalizeFc, CAT_GROUP, trendDays };
 });

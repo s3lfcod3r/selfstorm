@@ -10,7 +10,10 @@
 // Bei einem neuen Deploy CACHE_NAME (VERSION) hochsaetzen; der activate-
 // Handler unten raumt alte Caches beim naechsten Oeffnen auf.
 
-const VERSION = "selfstorm-v3";
+// v4: Trend-Leiste ab Tag 5. index.html (CSS), app.js und forecast.js sind
+// alle in der Shell — ohne neuen Stand wuerde die Leiste bei offenen Tabs und
+// im Cache unsichtbar bleiben (derselbe Fall wie bei 0.9.1).
+const VERSION = "selfstorm-v4";
 const SHELL_CACHE = VERSION + "-shell";
 const RUNTIME_CACHE = VERSION + "-runtime";
 

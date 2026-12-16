@@ -9,6 +9,12 @@
   // Timeout fuer alle Aussendaten (Open-Meteo, Suche, PLZ) — wie beim DWD-Abruf.
   // Haengt ein Dienst, bleibt eine Karte nicht ewig auf "Laedt …" stehen.
   const TO=12000;
+  // Trend-Fenster ab Tag 5 (Index 4) bis Tag 12. Bewusst kein Ampelbereich:
+  // die Ampel endet bei 72 Stunden. TREND_MODELS sind die zwei Modelle, die
+  // wirklich bis Tag 12 reichen — ICON liefert nur 7, GEM 9 Tage (gemessen
+  // 2026-12-17), und ein Kurs aus Modellen mit Luecken waer eine halbe Zahl.
+  const TREND_VON=4, TREND_BIS=11;
+  const TREND_MODELS=["ecmwf_ifs025","gfs_seamless"];
   function fetchT(url,signal){
     const t=AbortSignal.timeout(TO);
     return fetch(url,{signal:(signal&&AbortSignal.any)?AbortSignal.any([signal,t]):(signal||t)});
@@ -170,6 +176,21 @@
     return FS.stormVotes(h,nowIndex(h.time),MODELS);
   }
 
+  // ---------- Trend ab Tag 5 (Mittelkurs, keine Ampel) ----------
+  // Eigener, kleiner Abruf (nur daily, zwei Modelle — unter 1 kB). Der
+  // Haupt-Abruf bleibt bei 4 Tagen: wuerde man forecast_days hochsetzen,
+  // kaemen 288 Stunden hourly dazu (~50 kB) fuer eine Zeile, die man selten liest.
+  // Scheitert dieser Abruf, fehlt nur die Trend-Leiste — die Ampel ist fertig,
+  // bevor sie hier anliegt, und darf fuer den Kurs nicht auf Fehler stehen.
+  function trend(loc){
+    const p=new URLSearchParams({latitude:loc.lat,longitude:loc.lon,
+      daily:"temperature_2m_max,temperature_2m_min,precipitation_sum",
+      models:TREND_MODELS.join(","),
+      forecast_days:String(TREND_BIS+1),timezone:"auto"});
+    return fetchT(`${FC}?${p}`).then(r=>{ if(!r.ok) throw new Error("HTTP "+r.status); return r.json(); })
+      .catch(()=>null);
+  }
+
   // ---------- Amtliche DWD-Warnungen (Bright Sky) ----------
   function alerts(loc) {
     return fetch(`https://api.brightsky.dev/alerts?lat=${loc.lat}&lon=${loc.lon}&tz=Europe/Berlin`,
@@ -197,13 +218,14 @@
         daily:"weather_code,precipitation_sum,precipitation_probability_max,wind_gusts_10m_max,temperature_2m_max,temperature_2m_min,sunrise,sunset",
         models:MODELS.join(","),   // Modell-Spalten fuer den Gewitter-Konsens — derselbe Abruf
         timezone:"auto",forecast_days:"4"});   // 4 Tage, damit ab jetzt volle 72 Std abgedeckt sind
-      const [r, dwd]=await Promise.all([ fetchT(`${FC}?${p}`), alerts(loc) ]);
+      // trend() faengt eigene Fehler selbst ab (-> null), reisst also die Karte nicht.
+      const [r, dwd, tr]=await Promise.all([ fetchT(`${FC}?${p}`), alerts(loc), trend(loc) ]);
       if(!r.ok) throw new Error("HTTP "+r.status);
       const fc=await r.json();
       const norm=normalizeFc(fc);
       const a=FS.analyze(norm, nowIndex((norm.hourly&&norm.hourly.time)||[]));
       const con=votesFrom(fc);
-      paintCard(el, loc, a, dwd, con, norm);
+      paintCard(el, loc, a, dwd, con, norm, tr);
       stampUpdate();
     }catch(e){
       console.error("SelfStorm:",e);
@@ -215,7 +237,7 @@
     }
   }
 
-  function paintCard(el, loc, a, dwd, con, norm){
+  function paintCard(el, loc, a, dwd, con, norm, tr){
     const dwdLvl=(dwd&&dwd.level)||0, lvl=Math.max(a.peak, dwdLvl);
     const verdict=(dwd&&dwd.items&&dwd.items.length && dwdLvl>=a.peak)
       ? `Amtliche Warnung: ${escapeHtml(cap(dwd.items[0].event))} — Hinweise im Kasten oben.`
@@ -231,6 +253,7 @@
     warnData.set(id(loc),{loc,dwd});
     el.innerHTML=statusHtml(loc, lvl, a, false)+dwdHtml(dwd, loc)+cardHeadHtml(verdict, a, norm, false)+nowcastHtml(norm)
       +outlookSec(a, dwd)
+      +trendSec(tr)
       +`<div class="more" hidden>${trendHtml(a, norm, loc)}${sparkSection(norm)}${sunWindHtml(norm)}${detailsHtml(norm, a, con, dwd)}</div>`
       +detailsFooterHtml();
     attachRemove(el,loc);
@@ -329,6 +352,46 @@
     return `<div class="sec"><div class="sec-h"><span>Die nächsten 3 Tage</span><span></span></div>${o}</div>`;
   }
   function fmtShort(t){ if(!t) return ""; const d=new Date(t); return WD[d.getDay()]+" "+t.slice(11,13)+" Uhr"; }
+
+  // ---------- Trend-Leiste ab Tag 5: Mittelkurs, ganz bewusst OHNE Ampel ----------
+  // Keine Stufe, keine Farbe der Stufenskala, kein Warnwort. Der Balken zeigt die
+  // SPANNE zwischen ECMWF und GFS — nicht einen Mittelwert: zwei Modelle, die
+  // 6 Grad auseinanderliegen, mitteln zu einer Zahl, die niemand vorhersagt.
+  // Die Achse ist fest (-15..40 Grad), damit Balken untereinander und ueber
+  // Neuladen hinweg vergleichbar bleiben und nicht jedes Mal neu skaliert.
+  const TR_MIN=-15, TR_MAX=40;
+  function trendSec(tr){
+    const tage=FS.trendDays(tr&&tr.daily,TREND_MODELS,TREND_VON,TREND_BIS);
+    if(tage.length<3) return "";   // zu wenig Kurs fuer eine Aussage
+    const spanT=TR_MAX-TR_MIN;
+    const pc=v=>((v-TR_MIN)/spanT*100);
+    const wd=t=>{ const d=new Date(t+"T12:00:00"); return WD[d.getDay()]; };
+    const dtag=t=>t.slice(8,10)+"."+t.slice(5,7);
+    // Modelle uneins? Ab 4 Grad Spreizung beim Tageshoch ist der Kurs offen.
+    const uneins=tage.filter(x=>x.spread>=4);
+    const days=tage.map(x=>{
+      const b=Math.max(0,pc(x.lo)), h=Math.max(2,pc(x.hi)-pc(x.lo));
+      // Unsichere Tage bekommen eine gestrichelte Kontur statt einer anderen
+      // Farbe: eine andere Farbe wuerde nach Stufe aussehen.
+      return `<div class="tr-day${x.spread>=4?" offen":""}" title="${wd(x.date)} ${dtag(x.date)}: ${Math.round(x.lo)}…${Math.round(x.hi)}° · ${x.n} Modelle${x.pr>0?` · bis ${x.pr} mm`:""}">
+        <div class="tr-hi">${Math.round(x.hi)}°</div>
+        <div class="tr-plot"><i style="bottom:${b.toFixed(1)}%;height:${h.toFixed(1)}%"></i></div>
+        <div class="tr-lo">${Math.round(x.lo)}°</div>
+        <div class="tr-d">${wd(x.date)}<small>${dtag(x.date)}</small></div>
+        <div class="tr-w">${x.wet?"🌧":""}</div>
+      </div>`;
+    }).join("");
+    const fuss=uneins.length
+      ? `Modelle sind uneins über: ${uneins.slice(0,3).map(x=>wd(x.date)+" "+dtag(x.date)).join(", ")} — da ist der Kurs offen.`
+      : "Beide Modelle sind sich einig — das gilt aber nur fuer den Mittelkurs.";
+    return `<div class="sec tr-sec">
+      <div class="sec-h"><span>So geht es weiter · Tag ${TREND_VON+1}–${TREND_BIS+1}</span>
+        <span class="tr-note">Mittelkurs, keine Warnung</span></div>
+      <div class="tr-days">${days}</div>
+      <p class="tr-fuss">Balken = Spanne zwischen ECMWF und GFS (${TREND_MODELS.length} Modelle), 🌧 ab 1 mm Tagesnass. ${escapeHtml(fuss)}
+        <br>Einzelheiten wie Böen, Hagel oder Starkregen sind ab Tag 4 nicht mehr vorhersagbar — dafuer bleibt die Ampel oben bei 72 Stunden.</p>
+    </div>`;
+  }
 
   // Risikoverlauf ab jetzt als Farbverlaufsband, mit 24/48-Std-Marken und Werten beim Drüberfahren
   function trendHtml(a, fc, loc){
