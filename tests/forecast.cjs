@@ -239,4 +239,65 @@ assert.equal(token('self-lv-watch'), F.LV_COL[2], '--self-lv-watch == LV_COL[2]'
 assert.equal(token('self-lv-warn'), F.LV_COL[3], '--self-lv-warn == LV_COL[3]');
 assert.equal(token('self-lv-severe'), F.LV_COL[4], '--self-lv-severe == LV_COL[4]');
 
+// ---------- analyze: die Grundanalyse, frueher in app.js (jetzt hier getestet) ----------
+// synthetische 72-Stunden-Reihe: ruhig, ruhig, Hagel-Stunde, Gewitter, Sturm, dann ruhig
+const mkTimes=(n)=>Array.from({length:n},(_,k)=>{ const d=new Date(Date.UTC(2026,11,16,k,0)); return d.toISOString().slice(0,16); });
+const times=mkTimes(96);
+const mkHourly=(patch)=>{ const h={time:times,weather_code:times.map(()=>0),cape:times.map(()=>0),
+  wind_gusts_10m:times.map(()=>10),precipitation:times.map(()=>0),temperature_2m:times.map(()=>15),
+  snowfall:times.map(()=>0),visibility:times.map(()=>20000)};
+  // Ein Patch-Feld ersetzt die Spalte komplett — auch, wenn sie nur aus
+  // null-Werten besteht („Temperatur unbekannt“).
+  Object.assign(h,patch);
+  return h; };
+const idx=(o,vals)=>{ const a=Array.from({length:96},()=>o); vals.forEach(([i,v])=>{a[i]=v;}); return a; };
+
+const fc1={hourly:mkHourly({
+  weather_code:idx(0,[[2,96],[3,95],[4,96]]),   // Hagel, Gewitter, Hagel
+  cape:idx(0,[[3,2000]]),
+  wind_gusts_10m:idx(10,[[5,80]]),                    // Sturmböen in Stunde 5
+})};
+const a1=F.analyze(fc1,0);
+assert.equal(a1.peak,4,'analyze: Peak-Stufe aus Hagel-Stunde');
+assert.equal(a1.peakLabel,'Hagel','analyze: Peak-Label');
+assert.equal(a1.events.length>=3,true,'analyze: mehrere Ereignisse gesammelt');
+assert.ok(a1.tags.has('Hagel')&&a1.tags.has('Gewitter')&&a1.tags.has('Sturmböen'),'analyze: Tags gesammelt');
+assert.equal(a1.hours.length,72,'analyze: 72-Stunden-Fenster');
+assert.equal(a1.windows.length,3,'analyze: drei 24h-Fenster');
+assert.equal(a1.groupLv.get('gth')>=3,true,'analyze: Gruppe Gewitter/Hagel');
+assert.equal(a1.groupLv.get('wind'),3,'analyze: Gruppe Sturm');
+assert.ok(a1.score>0&&a1.score<=100,'analyze: Score im Bereich');
+assert.equal(a1.maxGust,80,'analyze: max. Böen');
+assert.equal(a1.events.some(e=>e.detail&&/CAPE/.test(e.detail)),true,'analyze: Detail mit CAPE beim Gewitter');
+
+// Nur ab i0 bewerten — vergange Stunden zaehlen nicht
+const fc2={hourly:mkHourly({ weather_code:idx(0,[[1,96]]) })};  // Hagel in der VERGANGENEN Stunde
+const a2=F.analyze(fc2,2);
+assert.equal(a2.peak,0,'analyze: vergangene Stunden werden nicht bewertet');
+assert.equal(a2.hours.length,72,'analyze: volles 72h-Fenster ab i0');
+
+// Fehlende Temperatur zaehlt nicht als 0 Grad (kein Glätte/Frost-Rueckfall)
+const fc3={hourly:mkHourly({
+  temperature_2m:times.map(()=>null),
+  precipitation:idx(0,[[0,0.5]]),
+})};
+const a3=F.analyze(fc3,0);
+assert.equal(a3.tags.has('Glättegefahr'),false,'analyze: fehlende Temp = keine Glättegefahr');
+// minTemp/maxTemp bleiben die Startsentinel (±Infinity), wenn keine Temp da ist
+assert.ok(a3.minTemp===Infinity&&a3.maxTemp===-Infinity,'analyze: fehlende Temp bleibt unbekannt');
+
+// Kaputte Eingaben
+assert.equal(F.analyze(null,0),null,'analyze: null = null');
+assert.equal(F.analyze({},0),null,'analyze: ohne hourly = null');
+
+// detailFor und nowIndex
+assert.equal(F.detailFor('Hitze',{temp:35}), '35°C','detailFor: Hitze');
+assert.equal(F.detailFor('Schneefall',{snow:2.34}), '2.3 cm','detailFor: Schnee gerundet');
+assert.equal(F.detailFor('Nebel',{vis:150}), 'Sicht 150 m','detailFor: Nebel');
+assert.equal(F.detailFor('Regen',{}), '','detailFor: ohne Gefahr leer');
+const now=Date.UTC(2026,11,16,3,30);
+assert.equal(F.nowIndex(times,now),3,'nowIndex: Stunde mit Zeitstempel <= jetzt');
+assert.equal(F.nowIndex(times,Date.UTC(2026,11,16,4,0)),4,'nowIndex: exakter Treffer');
+assert.equal(F.nowIndex(times,Date.UTC(2026,11,15,0,0)),'0'.length===0?0:0,'nowIndex: alles in der Zukunft = 0');
+assert.equal(F.nowIndex([],now),0,'nowIndex: leer = 0');
 console.log('PASS forecast');

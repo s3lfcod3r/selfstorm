@@ -129,71 +129,10 @@
   const LV0=(LV_COL&&LV_COL[0])||"#3fb56b";
   const lvWord=l=>(LVWORD&&LVWORD[l])||"Ruhig";
   const lvCol=l=>(LV_COL&&LV_COL[l])||LV0;
-  function detailFor(label, v){
-    if(/Hitze/.test(label)) return Math.round(v.temp)+"°C";
-    if(/Frost|Glätte|Glatteis/.test(label)) return Math.round(v.temp)+"°C";
-    if(/Schnee/.test(label)) return (Math.round(v.snow*10)/10)+" cm";
-    if(/Nebel/.test(label)) return v.vis?("Sicht "+Math.round(v.vis)+" m"):"";
-    if(/Gewitter|Hagel/.test(label) && v.cape>=800) return "CAPE "+Math.round(v.cape);
-    return "";
-  }
-  // Gefahren-Gruppen fuer die Chips (Redesign)
-  const HAZ_GROUP={
-    "Hagel":"gth","Gewitter":"gth","Hagel möglich":"gth","Gewitter möglich":"gth",
-    "Orkanböen":"wind","Sturmböen":"wind","Windböen":"wind",
-    "Starkregen":"rain","kräftiger Regen":"rain",
-    "starke Hitze":"heat","Hitze":"heat",
-    "Glatteis":"frost","Glättegefahr":"frost","strenger Frost":"frost","Frost":"frost",
-    "starker Schneefall":"snow","Schneefall":"snow",
-    "dichter Nebel":"fog","Nebel":"fog"
-  };
+  // detailFor, HAZ_GROUP und analyze stehen jetzt im Rechen-Kern
+  // forecast.js (FS) — dort sind sie ohne DOM und ohne Netzwerk getestet.
   const GROUP_NAME={gth:"⛈ Gewitter & Hagel",wind:"🌬 Sturm",rain:"💧 Starkregen",
                     heat:"🌡 Hitze",frost:"🧊 Frost & Glätte",snow:"❄ Schnee",fog:"🌫 Nebel"};
-  function analyze(fc){
-    // Nur ab der aktuellen Stunde bewerten — Vergangenes zählt nicht mehr
-    const h=fc.hourly, t=h.time, i0=nowIndex(t), out={events:[], peak:0, peakTime:null, peakLabel:"",
-      tags:new Set(), groupLv:new Map(), hourlyRisk:[], hours:[], maxGust:0, maxCape:0, maxPr1h:0,
-      maxTemp:-Infinity, minTemp:Infinity, minVis:Infinity, i0};
-    for(let i=i0;i<Math.min(t.length,i0+72);i++){
-      const code=h.weather_code[i], cape=num(h.cape[i]), gust=num(h.wind_gusts_10m[i]),
-            pr=num(h.precipitation[i]),
-            tempRaw=h.temperature_2m?h.temperature_2m[i]:null,   // null bleibt null — hazardHits überspringt dann Hitze/Frost/Glätte
-            temp=num(tempRaw),
-            snow=num(h.snowfall&&h.snowfall[i]), vis=num(h.visibility&&h.visibility[i]);
-      const hits=HAZ.hazardHits(code,cape,gust,pr,tempRaw,snow,vis);
-      // kontinuierliche Risikostufe 0..1 fuer das Verlaufsband
-      const risk=Math.min(1, Math.max(
-        cape/2500, gust/110, pr/18,
-        temp>=28?(temp-28)/12:0, snow/12,
-        vis>0&&vis<1000?(1000-vis)/900:0
-      ));
-      out.hourlyRisk.push(risk);
-      const top0=hits.length?HAZ.topHazard(hits):null;
-      const lv0=top0?top0.lv:0;
-      out.hours.push({time:t[i], risk, gust, cape, pr, lv:lv0, label:top0?top0.label:"",
-        score:riskScore({peak:lv0,maxGust:gust,maxCape:cape,maxPr1h:pr})});   // gleiche Skala wie Ring und Kacheln
-      if(gust>out.maxGust) out.maxGust=gust;
-      if(cape>out.maxCape) out.maxCape=cape;
-      if(pr>out.maxPr1h) out.maxPr1h=pr;
-      // Nur echte Temperaturen zaehlen — fehlende (null) nicht als 0 Grad
-      if(isFinite(tempRaw)){ if(tempRaw>out.maxTemp) out.maxTemp=tempRaw; if(tempRaw<out.minTemp) out.minTemp=tempRaw; }
-      if(vis>0&&vis<out.minVis) out.minVis=vis;
-      if(!hits.length) continue;
-      const top=HAZ.topHazard(hits), lv=top.lv, label=top.label;
-      hits.forEach(x=>{
-        out.tags.add(x[1]);
-        const g=HAZ_GROUP[x[1]];
-        if(g){ const cur=out.groupLv.get(g)||0; if(x[0]>cur) out.groupLv.set(g,x[0]); }
-      });
-      if(lv>=2){ out.events.push({time:t[i], lv, label, detail:detailFor(label,{cape,temp,snow,vis})}); }
-      if(lv>out.peak){ out.peak=lv; out.peakTime=t[i]; out.peakLabel=label; }
-    }
-    if(!isFinite(out.minVis)) out.minVis=0;
-    out.score=riskScore(out);
-    // Ausblick in 24-Stunden-Fenstern
-    out.windows=[[0,24],[24,48],[48,72]].map(([a,b])=>windowStats(out.hours.slice(a,b),a,b)).filter(Boolean);
-    return out;
-  }
   // Fenster und Score kommen aus forecast.js (siehe FS oben).
   function scoreColor(score,lv){
     if(lv>=4||score>=75) return "var(--red)";
@@ -250,7 +189,7 @@
       const [r, dwd]=await Promise.all([ fetchT(`${FC}?${p}`), alerts(loc) ]);
       if(!r.ok) throw new Error("HTTP "+r.status);
       const fc=await r.json();
-      const a=analyze(fc);
+      const a=FS.analyze(fc, nowIndex((fc.hourly&&fc.hourly.time)||[]));
       const con=votesFrom(fc);
       paintCard(el, loc, a, dwd, con, fc);
       stampUpdate();
@@ -362,7 +301,7 @@
   function outlookHtml(a){
     if(!a.windows||!a.windows.length) return "";
     const name=w=>w.from===0?"Nächste 24 Std":`In ${w.from}–${w.to} Std`;
-    const icon=l=>{ const g=HAZ_GROUP[l]; return g?GROUP_NAME[g].split(" ")[0]:"⚠"; };
+    const icon=l=>{ const g=FS&&FS.CAT_GROUP?FS.CAT_GROUP[l]:0; return g?GROUP_NAME[g].split(" ")[0]:"⚠"; };
     return `<div class="outlook">${a.windows.map(w=>{
       const col=scoreColor(w.score,w.peak);
       return `<div class="ol-item">
@@ -537,7 +476,7 @@
   });
 
   // ---------- Detail: Nowcast, Kurven, Kacheln ----------
-  function nowIndex(times){ const now=Date.now(); let b=0; for(let i=0;i<times.length;i++){ if(new Date(times[i]).getTime()<=now) b=i; else break; } return b; }
+  function nowIndex(times){ return FS?FS.nowIndex(times,Date.now()):0; }
 
   function nowcastHtml(fc){
     const m=fc&&fc.minutely_15; if(!m||!m.time) return "";

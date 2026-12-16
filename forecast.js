@@ -31,6 +31,10 @@
   }
 
   const num = v => (v == null || isNaN(v) ? 0 : +v);
+  // Streng: null/undefined/leerer String sind NICHT finite (Number.isFinite).
+  // Globales isFinite(null) waere true und haette fehlende Temperaturen als 0 Grade
+  // gezaehlt — genau der Bug, den der Pruefbericht 2026-12-15 schon einmal auffand.
+  const isNum = v => Number.isFinite(v);
   const str = v => (typeof v === "string" ? v.trim() : "");
 
   // "sturmwarnung" -> "Sturmwarnung", "GLÄTTE DURCH FROST" -> "Glätte durch Frost"
@@ -143,5 +147,88 @@
     return { level, items, cell: str(json.location && json.location.name), unknown: false };
   }
 
-  return { DWD_LV, LVWORD, LV_COL, scoreLevel, cap, riskScore, windowStats, mergeDwd, stormVotes, dwdAlerts };
+  // ---------- analyze: Grundanalyse frueher in app.js ----------
+  // Reine Logik (kein DOM, kein fetch): nimmt den Open-Meteo-Block und den Index
+  // der aktuellen Stunde als Argument. Die Gefahren-Schwellen kommen aus
+  // hazards.js (Browser: window.SelfStormHazards, Node: require).
+  // Karten-Gruppe je Gefahr-Kategorie — haengt an HAZ_CAT in hazards.js.
+  const CAT_GROUP={1:"gth",2:"wind",3:"rain",4:"heat",5:"frost",6:"snow",7:"fog"};
+
+  function hazApi(){
+    if(typeof require==="function"){ try{ return require("./hazards.js"); }catch(e){} }
+    return (typeof root!=="undefined"&&root&&root.SelfStormHazards)||{};
+  }
+
+  // Genaue Zahl zum Ereignisse-Label (frueher in app.js).
+  function detailFor(label, v){
+    if(/Hitze/.test(label)) return Math.round(v.temp)+"°C";
+    if(/Frost|Glätte|Glatteis/.test(label)) return Math.round(v.temp)+"°C";
+    if(/Schnee/.test(label)) return (Math.round(v.snow*10)/10)+" cm";
+    if(/Nebel/.test(label)) return v.vis?("Sicht "+Math.round(v.vis)+" m"):"";
+    if(/Gewitter|Hagel/.test(label) && v.cape>=800) return "CAPE "+Math.round(v.cape);
+    return "";
+  }
+
+  // Index der aktuellen Stunde in einer Zeitreihe (frueher in app.js).
+  // Rein: `now` als Argument, damit Tests deterministisch bleiben.
+  function nowIndex(times, now){
+    if(!Array.isArray(times)) return 0;
+    const n=(typeof now==="number")?now:Date.now();
+    let b=0;
+    for(let i=0;i<times.length;i++){ if(new Date(times[i]).getTime()<=n) b=i; else break; }
+    return b;
+  }
+
+  // 72-Stunden-Grundanalyse: Ereignisse, Peak, Tags, Gefahren-Gruppen, Risiko
+  // pro Stunde und die drei 24-Stunden-Fenster. Nur ab i0 bewerten — vergange
+  // Stunden zaehlen nicht. Fehlende Temperatur bleibt null (hazardHits
+  // ueberspringt dann Hitze/Frost/Glaeitte staett 0 Grad).
+  function analyze(fc, i0){
+    const H=hazApi();
+    if(typeof H.hazardHits!=="function") throw new Error("SelfStorm: hazards.js fehlt vor forecast.js (Skript-Reihenfolge pruefen)");
+    if(!fc||!fc.hourly||!Array.isArray(fc.hourly.time)) return null;
+    const h=fc.hourly, t=h.time;
+    const start=(typeof i0==="number"&&i0>0)?i0:0;
+    const out={events:[], peak:0, peakTime:null, peakLabel:"",
+      tags:new Set(), groupLv:new Map(), hourlyRisk:[], hours:[], maxGust:0, maxCape:0, maxPr1h:0,
+      maxTemp:-Infinity, minTemp:Infinity, minVis:Infinity, i0:start};
+    for(let i=start;i<Math.min(t.length,start+72);i++){
+      const code=h.weather_code[i], cape=num(h.cape[i]), gust=num(h.wind_gusts_10m[i]),
+            pr=num(h.precipitation[i]),
+            tempRaw=h.temperature_2m?h.temperature_2m[i]:null,
+            temp=num(tempRaw),
+            snow=num(h.snowfall&&h.snowfall[i]), vis=num(h.visibility&&h.visibility[i]);
+      const hits=H.hazardHits(code,cape,gust,pr,tempRaw,snow,vis);
+      // kontinuierliche Risikostufe 0..1 fuer das Verlaufsband
+      const risk=Math.min(1,Math.max(
+        cape/2500, gust/110, pr/18,
+        temp>=28?(temp-28)/12:0, snow/12,
+        vis>0&&vis<1000?(1000-vis)/900:0
+      ));
+      out.hourlyRisk.push(risk);
+      const top0=hits.length?H.topHazard(hits):null;
+      const lv0=top0?top0.lv:0;
+      out.hours.push({time:t[i], risk, gust, cape, pr, lv:lv0, label:top0?top0.label:"",
+        score:riskScore({peak:lv0,maxGust:gust,maxCape:cape,maxPr1h:pr})});
+      if(gust>out.maxGust) out.maxGust=gust;
+      if(cape>out.maxCape) out.maxCape=cape;
+      if(pr>out.maxPr1h) out.maxPr1h=pr;
+      if(isNum(tempRaw)){ if(tempRaw>out.maxTemp) out.maxTemp=tempRaw; if(tempRaw<out.minTemp) out.minTemp=tempRaw; }
+      if(vis>0&&vis<out.minVis) out.minVis=vis;
+      if(!hits.length) continue;
+      const top=H.topHazard(hits), lv=top.lv, label=top.label;
+      hits.forEach(x=>{
+        out.tags.add(x[1]);
+        const g=CAT_GROUP[H.HAZ_CAT[x[1]]||0];
+        if(g){ const cur=out.groupLv.get(g)||0; if(x[0]>cur) out.groupLv.set(g,x[0]); }
+      });
+      if(lv>=2){ out.events.push({time:t[i], lv, label, detail:detailFor(label,{cape,temp,snow,vis})}); }
+      if(lv>out.peak){ out.peak=lv; out.peakTime=t[i]; out.peakLabel=label; }
+    }
+    if(!isNum(out.minVis)) out.minVis=0;
+    out.score=riskScore(out);
+    out.windows=[[0,24],[24,48],[48,72]].map(([a,b])=>windowStats(out.hours.slice(a,b),a,b)).filter(Boolean);
+    return out;
+  }
+  return { DWD_LV, LVWORD, LV_COL, scoreLevel, cap, riskScore, windowStats, mergeDwd, stormVotes, dwdAlerts, analyze, detailFor, nowIndex, CAT_GROUP };
 });
