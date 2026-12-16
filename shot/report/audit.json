@@ -1,0 +1,2181 @@
+[
+ {
+  "viewport": "1440x900",
+  "dok_hoehe": 3271,
+  "horizontaler_Scroll": "nein",
+  "band": {
+   "w": 864,
+   "h": 60,
+   "text": "BEOBACHTEN in Oberstdorf Frost ab Fr 05 Uhr 1 BEOBACHTEN · 2 ruhig zur Karte",
+   "kinder": [
+    {
+     "sel": "span.band-lamp",
+     "w": 13,
+     "h": 13,
+     "oben": 24
+    },
+    {
+     "sel": "span.band-main",
+     "w": 713,
+     "h": 22,
+     "oben": 19
+    },
+    {
+     "sel": "button.band-go",
+     "w": 82,
+     "h": 34,
+     "oben": 13
+    }
+   ]
+  },
+  "karte": {
+   "w": 864,
+   "h": 403,
+   "y": 374,
+   "stufe": {
+    "w": 862,
+    "h": 63,
+    "fs": "16px",
+    "col": "rgb(238, 244, 247)",
+    "t": "RUHIG BerlinBerlin, Deutschland ✕"
+   },
+   "name": null,
+   "toggles": 1
+  },
+  "leerzustand": "emptyState versteckt | Karte y=1841 | Karte UNTER Text",
+  "kleine_Schrift": [],
+  "farben": [],
+  "kontrast": [
+   {
+    "c": 2.81,
+    "fs": 17.6,
+    "needed": 4.5,
+    "t": "✕",
+    "col": "rgb(95, 111, 133)",
+    "sel": "body > div.wrap > div#mid > main#list > div#card-52_520_13_405 > div.status > button.remove"
+   },
+   {
+    "c": 2.81,
+    "fs": 17.6,
+    "needed": 4.5,
+    "t": "✕",
+    "col": "rgb(95, 111, 133)",
+    "sel": "body > div.wrap > div#mid > main#list > div#card-53_550_9_990 > div.status > button.remove"
+   },
+   {
+    "c": 2.62,
+    "fs": 17.6,
+    "needed": 4.5,
+    "t": "✕",
+    "col": "rgb(95, 111, 133)",
+    "sel": "body > div.wrap > div#mid > main#list > div#card-47_400_10_270 > div.status > button.remove"
+   },
+   {
+    "c": 3.03,
+    "fs": 11.5,
+    "needed": 4.5,
+    "t": "Tipp: Auf die Karte tippen, um e",
+    "col": "rgb(85, 102, 115)",
+    "sel": "body > div.wrap > div#mid > section#dekarte > div.dk-body > aside.dk-side > div.dk-hint"
+   },
+   {
+    "c": 2.91,
+    "fs": 11.2,
+    "needed": 4.5,
+    "t": "Modell-Raster ~0,2° · Stand Di 1",
+    "col": "rgb(85, 102, 115)",
+    "sel": "body > div.wrap > div#mid > section#dekarte > div.dk-foot"
+   }
+  ],
+  "abgeschnitten": [
+   {
+    "what": "senkrecht",
+    "sh": 613,
+    "ch": 384,
+    "t": "Warnung vor starker Rauchentwick",
+    "sel": "body > div.wrap > div#mid > section#dekarte > details.bbk-panel > ul.bbk-list"
+   }
+  ],
+  "kleine_taps": [
+   {
+    "w": 120,
+    "h": 34,
+    "t": "groß ansehen →",
+    "sel": "body > div.wrap > div#mid > section#dekarte > div.dk-top > a.dk-link"
+   },
+   {
+    "w": 796,
+    "h": 28,
+    "t": "Bevölkerungsschutz (BBK) —",
+    "sel": "body > div.wrap > div#mid > section#dekarte > details.bbk-panel > summary"
+   },
+   {
+    "w": 13,
+    "h": 13,
+    "t": "",
+    "sel": "body > div.wrap > div#mid > section#dekarte > details.bbk-panel > label > input"
+   },
+   {
+    "w": 334,
+    "h": 21,
+    "t": "Originalmeldung und Handlu",
+    "sel": "body > div.wrap > div#mid > section#dekarte > details.bbk-panel > ul.bbk-list > li.bbk-item > a"
+   },
+   {
+    "w": 334,
+    "h": 21,
+    "t": "Originalmeldung und Handlu",
+    "sel": "body > div.wrap > div#mid > section#dekarte > details.bbk-panel > ul.bbk-list > li.bbk-item > a"
+   },
+   {
+    "w": 334,
+    "h": 21,
+    "t": "Originalmeldung und Handlu",
+    "sel": "body > div.wrap > div#mid > section#dekarte > details.bbk-panel > ul.bbk-list > li.bbk-item > a"
+   },
+   {
+    "w": 334,
+    "h": 21,
+    "t": "Originalmeldung und Handlu",
+    "sel": "body > div.wrap > div#mid > section#dekarte > details.bbk-panel > ul.bbk-list > li.bbk-item > a"
+   },
+   {
+    "w": 58,
+    "h": 18,
+    "t": "Self-Reihe",
+    "sel": "body > div.wrap > footer > a"
+   },
+   {
+    "w": 64,
+    "h": 18,
+    "t": "Impressum",
+    "sel": "body > div.wrap > footer > a"
+   },
+   {
+    "w": 71,
+    "h": 18,
+    "t": "Datenschutz",
+    "sel": "body > div.wrap > footer > a"
+   }
+  ],
+  "kollisionen": [
+   {
+    "was": "tb-thr vs svg",
+    "deckung_x_px": 0,
+    "rel_svg": "label x 0..0 von 0px"
+   }
+  ],
+  "oben_sichtbar": [
+   {
+    "sel": "div.wrap",
+    "y": 0,
+    "h": 3271,
+    "t": "SelfStorm Deine Unwetter-Ampel. Grün, gelb, orange oder rot "
+   },
+   {
+    "sel": "header",
+    "y": 44,
+    "h": 46,
+    "t": "SelfStorm Deine Unwetter-Ampel. Grün, gelb, orange oder rot "
+   },
+   {
+    "sel": "section.search",
+    "y": 116,
+    "h": 86,
+    "t": "📍 Suchen Weitere Orte? Einfach oben suchen."
+   },
+   {
+    "sel": "main#list",
+    "y": 374,
+    "h": 1440,
+    "t": "RUHIG BerlinBerlin, Deutschland ✕ 10° 🌧 Regen gefühlt 8° 🌬"
+   }
+  ],
+  "text_groessen": "11.2px:12 11.5px:30 11.8px:25 12.2px:4 12.5px:5 12.8px:4 13.1px:13 13.3px:3 13.6px:5 14.1px:11 14.4px:43 14.7px:2 15.2px:16 16px:37 16.3px:4 17.3px:1 17.6px:3 25.6px:4",
+  "filled": true,
+  "key": "desktop-1440"
+ },
+ {
+  "viewport": "1440x900",
+  "dok_hoehe": 1934,
+  "horizontaler_Scroll": "nein",
+  "band": {
+   "versteckt": true
+  },
+  "karte": null,
+  "leerzustand": "emptyState y=1307 | Karte y=262 | Karte UEBER Text (order -1 wirkt)",
+  "kleine_Schrift": [],
+  "farben": [],
+  "kontrast": [
+   {
+    "c": 3.03,
+    "fs": 11.5,
+    "needed": 4.5,
+    "t": "Tipp: Auf die Karte tippen, um e",
+    "col": "rgb(85, 102, 115)",
+    "sel": "body > div.wrap > div#mid > section#dekarte > div.dk-body > aside.dk-side > div.dk-hint"
+   },
+   {
+    "c": 2.91,
+    "fs": 11.2,
+    "needed": 4.5,
+    "t": "Modell-Raster ~0,2° · Stand Di 1",
+    "col": "rgb(85, 102, 115)",
+    "sel": "body > div.wrap > div#mid > section#dekarte > div.dk-foot"
+   }
+  ],
+  "abgeschnitten": [
+   {
+    "what": "senkrecht",
+    "sh": 613,
+    "ch": 384,
+    "t": "Warnung vor starker Rauchentwick",
+    "sel": "body > div.wrap > div#mid > section#dekarte > details.bbk-panel > ul.bbk-list"
+   }
+  ],
+  "kleine_taps": [
+   {
+    "w": 120,
+    "h": 34,
+    "t": "groß ansehen →",
+    "sel": "body > div.wrap > div#mid > section#dekarte > div.dk-top > a.dk-link"
+   },
+   {
+    "w": 796,
+    "h": 28,
+    "t": "Bevölkerungsschutz (BBK) —",
+    "sel": "body > div.wrap > div#mid > section#dekarte > details.bbk-panel > summary"
+   },
+   {
+    "w": 13,
+    "h": 13,
+    "t": "",
+    "sel": "body > div.wrap > div#mid > section#dekarte > details.bbk-panel > label > input"
+   },
+   {
+    "w": 334,
+    "h": 21,
+    "t": "Originalmeldung und Handlu",
+    "sel": "body > div.wrap > div#mid > section#dekarte > details.bbk-panel > ul.bbk-list > li.bbk-item > a"
+   },
+   {
+    "w": 334,
+    "h": 21,
+    "t": "Originalmeldung und Handlu",
+    "sel": "body > div.wrap > div#mid > section#dekarte > details.bbk-panel > ul.bbk-list > li.bbk-item > a"
+   },
+   {
+    "w": 334,
+    "h": 21,
+    "t": "Originalmeldung und Handlu",
+    "sel": "body > div.wrap > div#mid > section#dekarte > details.bbk-panel > ul.bbk-list > li.bbk-item > a"
+   },
+   {
+    "w": 334,
+    "h": 21,
+    "t": "Originalmeldung und Handlu",
+    "sel": "body > div.wrap > div#mid > section#dekarte > details.bbk-panel > ul.bbk-list > li.bbk-item > a"
+   },
+   {
+    "w": 58,
+    "h": 18,
+    "t": "Self-Reihe",
+    "sel": "body > div.wrap > footer > a"
+   },
+   {
+    "w": 64,
+    "h": 18,
+    "t": "Impressum",
+    "sel": "body > div.wrap > footer > a"
+   },
+   {
+    "w": 71,
+    "h": 18,
+    "t": "Datenschutz",
+    "sel": "body > div.wrap > footer > a"
+   }
+  ],
+  "kollisionen": [],
+  "oben_sichtbar": [
+   {
+    "sel": "div.wrap",
+    "y": 0,
+    "h": 1934,
+    "t": "SelfStorm Deine Unwetter-Ampel. Grün, gelb, orange oder rot "
+   },
+   {
+    "sel": "header",
+    "y": 44,
+    "h": 46,
+    "t": "SelfStorm Deine Unwetter-Ampel. Grün, gelb, orange oder rot "
+   },
+   {
+    "sel": "section.search",
+    "y": 116,
+    "h": 120,
+    "t": "📍 Suchen Tipp: Du kannst mehrere Orte hinzufügen. Beispiele"
+   },
+   {
+    "sel": "section#dekarte",
+    "y": 262,
+    "h": 986,
+    "t": "Deutschland-Karte Vorhersage aller Gefahren · amtliche DWD-W"
+   }
+  ],
+  "text_groessen": "11.2px:8 11.5px:30 11.8px:7 12px:3 12.8px:2 13.1px:5 13.6px:3 14.1px:11 14.4px:43 15.2px:9 16px:24 16.3px:1 17.3px:1 25.6px:1",
+  "filled": false,
+  "key": "desktop-1440"
+ },
+ {
+  "viewport": "1280x800",
+  "dok_hoehe": 3226,
+  "horizontaler_Scroll": "nein",
+  "band": {
+   "w": 864,
+   "h": 60,
+   "text": "BEOBACHTEN in Oberstdorf Frost ab Fr 05 Uhr 1 BEOBACHTEN · 2 ruhig zur Karte",
+   "kinder": [
+    {
+     "sel": "span.band-lamp",
+     "w": 13,
+     "h": 13,
+     "oben": 24
+    },
+    {
+     "sel": "span.band-main",
+     "w": 713,
+     "h": 22,
+     "oben": 19
+    },
+    {
+     "sel": "button.band-go",
+     "w": 82,
+     "h": 34,
+     "oben": 13
+    }
+   ]
+  },
+  "karte": {
+   "w": 864,
+   "h": 403,
+   "y": 374,
+   "stufe": {
+    "w": 862,
+    "h": 63,
+    "fs": "16px",
+    "col": "rgb(238, 244, 247)",
+    "t": "RUHIG BerlinBerlin, Deutschland ✕"
+   },
+   "name": null,
+   "toggles": 1
+  },
+  "leerzustand": "emptyState versteckt | Karte y=1841 | Karte UNTER Text",
+  "kleine_Schrift": [],
+  "farben": [],
+  "kontrast": [
+   {
+    "c": 2.81,
+    "fs": 17.6,
+    "needed": 4.5,
+    "t": "✕",
+    "col": "rgb(95, 111, 133)",
+    "sel": "body > div.wrap > div#mid > main#list > div#card-52_520_13_405 > div.status > button.remove"
+   },
+   {
+    "c": 2.81,
+    "fs": 17.6,
+    "needed": 4.5,
+    "t": "✕",
+    "col": "rgb(95, 111, 133)",
+    "sel": "body > div.wrap > div#mid > main#list > div#card-53_550_9_990 > div.status > button.remove"
+   },
+   {
+    "c": 2.62,
+    "fs": 17.6,
+    "needed": 4.5,
+    "t": "✕",
+    "col": "rgb(95, 111, 133)",
+    "sel": "body > div.wrap > div#mid > main#list > div#card-47_400_10_270 > div.status > button.remove"
+   },
+   {
+    "c": 3.03,
+    "fs": 11.5,
+    "needed": 4.5,
+    "t": "Tipp: Auf die Karte tippen, um e",
+    "col": "rgb(85, 102, 115)",
+    "sel": "body > div.wrap > div#mid > section#dekarte > div.dk-body > aside.dk-side > div.dk-hint"
+   },
+   {
+    "c": 2.91,
+    "fs": 11.2,
+    "needed": 4.5,
+    "t": "Modell-Raster ~0,2° · Stand Di 1",
+    "col": "rgb(85, 102, 115)",
+    "sel": "body > div.wrap > div#mid > section#dekarte > div.dk-foot"
+   }
+  ],
+  "abgeschnitten": [
+   {
+    "what": "senkrecht",
+    "sh": 613,
+    "ch": 384,
+    "t": "Warnung vor starker Rauchentwick",
+    "sel": "body > div.wrap > div#mid > section#dekarte > details.bbk-panel > ul.bbk-list"
+   }
+  ],
+  "kleine_taps": [
+   {
+    "w": 120,
+    "h": 34,
+    "t": "groß ansehen →",
+    "sel": "body > div.wrap > div#mid > section#dekarte > div.dk-top > a.dk-link"
+   },
+   {
+    "w": 796,
+    "h": 28,
+    "t": "Bevölkerungsschutz (BBK) —",
+    "sel": "body > div.wrap > div#mid > section#dekarte > details.bbk-panel > summary"
+   },
+   {
+    "w": 13,
+    "h": 13,
+    "t": "",
+    "sel": "body > div.wrap > div#mid > section#dekarte > details.bbk-panel > label > input"
+   },
+   {
+    "w": 334,
+    "h": 21,
+    "t": "Originalmeldung und Handlu",
+    "sel": "body > div.wrap > div#mid > section#dekarte > details.bbk-panel > ul.bbk-list > li.bbk-item > a"
+   },
+   {
+    "w": 334,
+    "h": 21,
+    "t": "Originalmeldung und Handlu",
+    "sel": "body > div.wrap > div#mid > section#dekarte > details.bbk-panel > ul.bbk-list > li.bbk-item > a"
+   },
+   {
+    "w": 334,
+    "h": 21,
+    "t": "Originalmeldung und Handlu",
+    "sel": "body > div.wrap > div#mid > section#dekarte > details.bbk-panel > ul.bbk-list > li.bbk-item > a"
+   },
+   {
+    "w": 334,
+    "h": 21,
+    "t": "Originalmeldung und Handlu",
+    "sel": "body > div.wrap > div#mid > section#dekarte > details.bbk-panel > ul.bbk-list > li.bbk-item > a"
+   },
+   {
+    "w": 58,
+    "h": 18,
+    "t": "Self-Reihe",
+    "sel": "body > div.wrap > footer > a"
+   },
+   {
+    "w": 64,
+    "h": 18,
+    "t": "Impressum",
+    "sel": "body > div.wrap > footer > a"
+   },
+   {
+    "w": 71,
+    "h": 18,
+    "t": "Datenschutz",
+    "sel": "body > div.wrap > footer > a"
+   }
+  ],
+  "kollisionen": [
+   {
+    "was": "tb-thr vs svg",
+    "deckung_x_px": 0,
+    "rel_svg": "label x 0..0 von 0px"
+   }
+  ],
+  "oben_sichtbar": [
+   {
+    "sel": "div.wrap",
+    "y": 0,
+    "h": 3226,
+    "t": "SelfStorm Deine Unwetter-Ampel. Grün, gelb, orange oder rot "
+   },
+   {
+    "sel": "header",
+    "y": 44,
+    "h": 46,
+    "t": "SelfStorm Deine Unwetter-Ampel. Grün, gelb, orange oder rot "
+   },
+   {
+    "sel": "section.search",
+    "y": 116,
+    "h": 86,
+    "t": "📍 Suchen Weitere Orte? Einfach oben suchen."
+   },
+   {
+    "sel": "main#list",
+    "y": 374,
+    "h": 1440,
+    "t": "RUHIG BerlinBerlin, Deutschland ✕ 10° 🌧 Regen gefühlt 8° 🌬"
+   }
+  ],
+  "text_groessen": "11.2px:12 11.5px:30 11.8px:25 12.2px:4 12.5px:5 12.8px:4 13.1px:13 13.3px:3 13.6px:5 14.1px:11 14.4px:43 14.7px:2 15.2px:16 16px:37 16.3px:4 17.3px:1 17.6px:3 25.6px:4",
+  "filled": true,
+  "key": "laptop-1280"
+ },
+ {
+  "viewport": "1280x800",
+  "dok_hoehe": 1890,
+  "horizontaler_Scroll": "nein",
+  "band": {
+   "versteckt": true
+  },
+  "karte": null,
+  "leerzustand": "emptyState y=1263 | Karte y=262 | Karte UEBER Text (order -1 wirkt)",
+  "kleine_Schrift": [],
+  "farben": [],
+  "kontrast": [
+   {
+    "c": 3.03,
+    "fs": 11.5,
+    "needed": 4.5,
+    "t": "Tipp: Auf die Karte tippen, um e",
+    "col": "rgb(85, 102, 115)",
+    "sel": "body > div.wrap > div#mid > section#dekarte > div.dk-body > aside.dk-side > div.dk-hint"
+   },
+   {
+    "c": 2.91,
+    "fs": 11.2,
+    "needed": 4.5,
+    "t": "Modell-Raster ~0,2° · Stand Di 1",
+    "col": "rgb(85, 102, 115)",
+    "sel": "body > div.wrap > div#mid > section#dekarte > div.dk-foot"
+   }
+  ],
+  "abgeschnitten": [
+   {
+    "what": "senkrecht",
+    "sh": 613,
+    "ch": 384,
+    "t": "Warnung vor starker Rauchentwick",
+    "sel": "body > div.wrap > div#mid > section#dekarte > details.bbk-panel > ul.bbk-list"
+   }
+  ],
+  "kleine_taps": [
+   {
+    "w": 120,
+    "h": 34,
+    "t": "groß ansehen →",
+    "sel": "body > div.wrap > div#mid > section#dekarte > div.dk-top > a.dk-link"
+   },
+   {
+    "w": 796,
+    "h": 28,
+    "t": "Bevölkerungsschutz (BBK) —",
+    "sel": "body > div.wrap > div#mid > section#dekarte > details.bbk-panel > summary"
+   },
+   {
+    "w": 13,
+    "h": 13,
+    "t": "",
+    "sel": "body > div.wrap > div#mid > section#dekarte > details.bbk-panel > label > input"
+   },
+   {
+    "w": 334,
+    "h": 21,
+    "t": "Originalmeldung und Handlu",
+    "sel": "body > div.wrap > div#mid > section#dekarte > details.bbk-panel > ul.bbk-list > li.bbk-item > a"
+   },
+   {
+    "w": 334,
+    "h": 21,
+    "t": "Originalmeldung und Handlu",
+    "sel": "body > div.wrap > div#mid > section#dekarte > details.bbk-panel > ul.bbk-list > li.bbk-item > a"
+   },
+   {
+    "w": 334,
+    "h": 21,
+    "t": "Originalmeldung und Handlu",
+    "sel": "body > div.wrap > div#mid > section#dekarte > details.bbk-panel > ul.bbk-list > li.bbk-item > a"
+   },
+   {
+    "w": 334,
+    "h": 21,
+    "t": "Originalmeldung und Handlu",
+    "sel": "body > div.wrap > div#mid > section#dekarte > details.bbk-panel > ul.bbk-list > li.bbk-item > a"
+   },
+   {
+    "w": 58,
+    "h": 18,
+    "t": "Self-Reihe",
+    "sel": "body > div.wrap > footer > a"
+   },
+   {
+    "w": 64,
+    "h": 18,
+    "t": "Impressum",
+    "sel": "body > div.wrap > footer > a"
+   },
+   {
+    "w": 71,
+    "h": 18,
+    "t": "Datenschutz",
+    "sel": "body > div.wrap > footer > a"
+   }
+  ],
+  "kollisionen": [],
+  "oben_sichtbar": [
+   {
+    "sel": "div.wrap",
+    "y": 0,
+    "h": 1890,
+    "t": "SelfStorm Deine Unwetter-Ampel. Grün, gelb, orange oder rot "
+   },
+   {
+    "sel": "header",
+    "y": 44,
+    "h": 46,
+    "t": "SelfStorm Deine Unwetter-Ampel. Grün, gelb, orange oder rot "
+   },
+   {
+    "sel": "section.search",
+    "y": 116,
+    "h": 120,
+    "t": "📍 Suchen Tipp: Du kannst mehrere Orte hinzufügen. Beispiele"
+   },
+   {
+    "sel": "section#dekarte",
+    "y": 262,
+    "h": 942,
+    "t": "Deutschland-Karte Vorhersage aller Gefahren · amtliche DWD-W"
+   }
+  ],
+  "text_groessen": "11.2px:8 11.5px:30 11.8px:7 12px:3 12.8px:2 13.1px:5 13.6px:3 14.1px:11 14.4px:43 15.2px:9 16px:24 16.3px:1 17.3px:1 25.6px:1",
+  "filled": false,
+  "key": "laptop-1280"
+ },
+ {
+  "viewport": "1024x768",
+  "dok_hoehe": 3223,
+  "horizontaler_Scroll": "nein",
+  "band": {
+   "w": 864,
+   "h": 60,
+   "text": "BEOBACHTEN in Oberstdorf Frost ab Fr 05 Uhr 1 BEOBACHTEN · 2 ruhig zur Karte",
+   "kinder": [
+    {
+     "sel": "span.band-lamp",
+     "w": 13,
+     "h": 13,
+     "oben": 24
+    },
+    {
+     "sel": "span.band-main",
+     "w": 713,
+     "h": 22,
+     "oben": 19
+    },
+    {
+     "sel": "button.band-go",
+     "w": 82,
+     "h": 34,
+     "oben": 13
+    }
+   ]
+  },
+  "karte": {
+   "w": 864,
+   "h": 403,
+   "y": 371,
+   "stufe": {
+    "w": 862,
+    "h": 63,
+    "fs": "16px",
+    "col": "rgb(238, 244, 247)",
+    "t": "RUHIG BerlinBerlin, Deutschland ✕"
+   },
+   "name": null,
+   "toggles": 1
+  },
+  "leerzustand": "emptyState versteckt | Karte y=1838 | Karte UNTER Text",
+  "kleine_Schrift": [],
+  "farben": [],
+  "kontrast": [
+   {
+    "c": 2.81,
+    "fs": 17.6,
+    "needed": 4.5,
+    "t": "✕",
+    "col": "rgb(95, 111, 133)",
+    "sel": "body > div.wrap > div#mid > main#list > div#card-52_520_13_405 > div.status > button.remove"
+   },
+   {
+    "c": 2.81,
+    "fs": 17.6,
+    "needed": 4.5,
+    "t": "✕",
+    "col": "rgb(95, 111, 133)",
+    "sel": "body > div.wrap > div#mid > main#list > div#card-53_550_9_990 > div.status > button.remove"
+   },
+   {
+    "c": 2.62,
+    "fs": 17.6,
+    "needed": 4.5,
+    "t": "✕",
+    "col": "rgb(95, 111, 133)",
+    "sel": "body > div.wrap > div#mid > main#list > div#card-47_400_10_270 > div.status > button.remove"
+   },
+   {
+    "c": 3.03,
+    "fs": 11.5,
+    "needed": 4.5,
+    "t": "Tipp: Auf die Karte tippen, um e",
+    "col": "rgb(85, 102, 115)",
+    "sel": "body > div.wrap > div#mid > section#dekarte > div.dk-body > aside.dk-side > div.dk-hint"
+   },
+   {
+    "c": 2.91,
+    "fs": 11.2,
+    "needed": 4.5,
+    "t": "Modell-Raster ~0,2° · Stand Di 1",
+    "col": "rgb(85, 102, 115)",
+    "sel": "body > div.wrap > div#mid > section#dekarte > div.dk-foot"
+   }
+  ],
+  "abgeschnitten": [
+   {
+    "what": "senkrecht",
+    "sh": 613,
+    "ch": 384,
+    "t": "Warnung vor starker Rauchentwick",
+    "sel": "body > div.wrap > div#mid > section#dekarte > details.bbk-panel > ul.bbk-list"
+   }
+  ],
+  "kleine_taps": [
+   {
+    "w": 120,
+    "h": 34,
+    "t": "groß ansehen →",
+    "sel": "body > div.wrap > div#mid > section#dekarte > div.dk-top > a.dk-link"
+   },
+   {
+    "w": 796,
+    "h": 28,
+    "t": "Bevölkerungsschutz (BBK) —",
+    "sel": "body > div.wrap > div#mid > section#dekarte > details.bbk-panel > summary"
+   },
+   {
+    "w": 13,
+    "h": 13,
+    "t": "",
+    "sel": "body > div.wrap > div#mid > section#dekarte > details.bbk-panel > label > input"
+   },
+   {
+    "w": 334,
+    "h": 21,
+    "t": "Originalmeldung und Handlu",
+    "sel": "body > div.wrap > div#mid > section#dekarte > details.bbk-panel > ul.bbk-list > li.bbk-item > a"
+   },
+   {
+    "w": 334,
+    "h": 21,
+    "t": "Originalmeldung und Handlu",
+    "sel": "body > div.wrap > div#mid > section#dekarte > details.bbk-panel > ul.bbk-list > li.bbk-item > a"
+   },
+   {
+    "w": 334,
+    "h": 21,
+    "t": "Originalmeldung und Handlu",
+    "sel": "body > div.wrap > div#mid > section#dekarte > details.bbk-panel > ul.bbk-list > li.bbk-item > a"
+   },
+   {
+    "w": 334,
+    "h": 21,
+    "t": "Originalmeldung und Handlu",
+    "sel": "body > div.wrap > div#mid > section#dekarte > details.bbk-panel > ul.bbk-list > li.bbk-item > a"
+   },
+   {
+    "w": 58,
+    "h": 18,
+    "t": "Self-Reihe",
+    "sel": "body > div.wrap > footer > a"
+   },
+   {
+    "w": 64,
+    "h": 18,
+    "t": "Impressum",
+    "sel": "body > div.wrap > footer > a"
+   },
+   {
+    "w": 71,
+    "h": 18,
+    "t": "Datenschutz",
+    "sel": "body > div.wrap > footer > a"
+   }
+  ],
+  "kollisionen": [
+   {
+    "was": "tb-thr vs svg",
+    "deckung_x_px": 0,
+    "rel_svg": "label x 0..0 von 0px"
+   }
+  ],
+  "oben_sichtbar": [
+   {
+    "sel": "div.wrap",
+    "y": 0,
+    "h": 3223,
+    "t": "SelfStorm Deine Unwetter-Ampel. Grün, gelb, orange oder rot "
+   },
+   {
+    "sel": "header",
+    "y": 41,
+    "h": 46,
+    "t": "SelfStorm Deine Unwetter-Ampel. Grün, gelb, orange oder rot "
+   },
+   {
+    "sel": "section.search",
+    "y": 113,
+    "h": 86,
+    "t": "📍 Suchen Weitere Orte? Einfach oben suchen."
+   },
+   {
+    "sel": "main#list",
+    "y": 371,
+    "h": 1440,
+    "t": "RUHIG BerlinBerlin, Deutschland ✕ 10° 🌧 Regen gefühlt 8° 🌬"
+   }
+  ],
+  "text_groessen": "11.2px:12 11.5px:30 11.8px:25 12.2px:4 12.5px:5 12.8px:4 13.1px:13 13.3px:3 13.6px:5 14.1px:11 14.4px:43 14.7px:2 15.2px:16 16px:37 16.3px:4 17.3px:1 17.6px:3 25.6px:4",
+  "filled": true,
+  "key": "ipad-quer-1024"
+ },
+ {
+  "viewport": "1024x768",
+  "dok_hoehe": 1887,
+  "horizontaler_Scroll": "nein",
+  "band": {
+   "versteckt": true
+  },
+  "karte": null,
+  "leerzustand": "emptyState y=1260 | Karte y=259 | Karte UEBER Text (order -1 wirkt)",
+  "kleine_Schrift": [],
+  "farben": [],
+  "kontrast": [
+   {
+    "c": 3.03,
+    "fs": 11.5,
+    "needed": 4.5,
+    "t": "Tipp: Auf die Karte tippen, um e",
+    "col": "rgb(85, 102, 115)",
+    "sel": "body > div.wrap > div#mid > section#dekarte > div.dk-body > aside.dk-side > div.dk-hint"
+   },
+   {
+    "c": 2.91,
+    "fs": 11.2,
+    "needed": 4.5,
+    "t": "Modell-Raster ~0,2° · Stand Di 1",
+    "col": "rgb(85, 102, 115)",
+    "sel": "body > div.wrap > div#mid > section#dekarte > div.dk-foot"
+   }
+  ],
+  "abgeschnitten": [
+   {
+    "what": "senkrecht",
+    "sh": 613,
+    "ch": 384,
+    "t": "Warnung vor starker Rauchentwick",
+    "sel": "body > div.wrap > div#mid > section#dekarte > details.bbk-panel > ul.bbk-list"
+   }
+  ],
+  "kleine_taps": [
+   {
+    "w": 120,
+    "h": 34,
+    "t": "groß ansehen →",
+    "sel": "body > div.wrap > div#mid > section#dekarte > div.dk-top > a.dk-link"
+   },
+   {
+    "w": 796,
+    "h": 28,
+    "t": "Bevölkerungsschutz (BBK) —",
+    "sel": "body > div.wrap > div#mid > section#dekarte > details.bbk-panel > summary"
+   },
+   {
+    "w": 13,
+    "h": 13,
+    "t": "",
+    "sel": "body > div.wrap > div#mid > section#dekarte > details.bbk-panel > label > input"
+   },
+   {
+    "w": 334,
+    "h": 21,
+    "t": "Originalmeldung und Handlu",
+    "sel": "body > div.wrap > div#mid > section#dekarte > details.bbk-panel > ul.bbk-list > li.bbk-item > a"
+   },
+   {
+    "w": 334,
+    "h": 21,
+    "t": "Originalmeldung und Handlu",
+    "sel": "body > div.wrap > div#mid > section#dekarte > details.bbk-panel > ul.bbk-list > li.bbk-item > a"
+   },
+   {
+    "w": 334,
+    "h": 21,
+    "t": "Originalmeldung und Handlu",
+    "sel": "body > div.wrap > div#mid > section#dekarte > details.bbk-panel > ul.bbk-list > li.bbk-item > a"
+   },
+   {
+    "w": 334,
+    "h": 21,
+    "t": "Originalmeldung und Handlu",
+    "sel": "body > div.wrap > div#mid > section#dekarte > details.bbk-panel > ul.bbk-list > li.bbk-item > a"
+   },
+   {
+    "w": 58,
+    "h": 18,
+    "t": "Self-Reihe",
+    "sel": "body > div.wrap > footer > a"
+   },
+   {
+    "w": 64,
+    "h": 18,
+    "t": "Impressum",
+    "sel": "body > div.wrap > footer > a"
+   },
+   {
+    "w": 71,
+    "h": 18,
+    "t": "Datenschutz",
+    "sel": "body > div.wrap > footer > a"
+   }
+  ],
+  "kollisionen": [],
+  "oben_sichtbar": [
+   {
+    "sel": "div.wrap",
+    "y": 0,
+    "h": 1887,
+    "t": "SelfStorm Deine Unwetter-Ampel. Grün, gelb, orange oder rot "
+   },
+   {
+    "sel": "header",
+    "y": 41,
+    "h": 46,
+    "t": "SelfStorm Deine Unwetter-Ampel. Grün, gelb, orange oder rot "
+   },
+   {
+    "sel": "section.search",
+    "y": 113,
+    "h": 120,
+    "t": "📍 Suchen Tipp: Du kannst mehrere Orte hinzufügen. Beispiele"
+   },
+   {
+    "sel": "section#dekarte",
+    "y": 259,
+    "h": 942,
+    "t": "Deutschland-Karte Vorhersage aller Gefahren · amtliche DWD-W"
+   }
+  ],
+  "text_groessen": "11.2px:8 11.5px:30 11.8px:7 12px:3 12.8px:2 13.1px:5 13.6px:3 14.1px:11 14.4px:43 15.2px:9 16px:24 16.3px:1 17.3px:1 25.6px:1",
+  "filled": false,
+  "key": "ipad-quer-1024"
+ },
+ {
+  "viewport": "834x1112",
+  "dok_hoehe": 3236,
+  "horizontaler_Scroll": "nein",
+  "band": {
+   "w": 778,
+   "h": 60,
+   "text": "BEOBACHTEN in Oberstdorf Frost ab Fr 05 Uhr 1 BEOBACHTEN · 2 ruhig zur Karte",
+   "kinder": [
+    {
+     "sel": "span.band-lamp",
+     "w": 13,
+     "h": 13,
+     "oben": 24
+    },
+    {
+     "sel": "span.band-main",
+     "w": 627,
+     "h": 22,
+     "oben": 19
+    },
+    {
+     "sel": "button.band-go",
+     "w": 82,
+     "h": 34,
+     "oben": 13
+    }
+   ]
+  },
+  "karte": {
+   "w": 778,
+   "h": 403,
+   "y": 364,
+   "stufe": {
+    "w": 776,
+    "h": 63,
+    "fs": "16px",
+    "col": "rgb(238, 244, 247)",
+    "t": "RUHIG BerlinBerlin, Deutschland ✕"
+   },
+   "name": null,
+   "toggles": 1
+  },
+  "leerzustand": "emptyState versteckt | Karte y=1830 | Karte UNTER Text",
+  "kleine_Schrift": [],
+  "farben": [],
+  "kontrast": [
+   {
+    "c": 2.81,
+    "fs": 17.6,
+    "needed": 4.5,
+    "t": "✕",
+    "col": "rgb(95, 111, 133)",
+    "sel": "body > div.wrap > div#mid > main#list > div#card-52_520_13_405 > div.status > button.remove"
+   },
+   {
+    "c": 2.81,
+    "fs": 17.6,
+    "needed": 4.5,
+    "t": "✕",
+    "col": "rgb(95, 111, 133)",
+    "sel": "body > div.wrap > div#mid > main#list > div#card-53_550_9_990 > div.status > button.remove"
+   },
+   {
+    "c": 2.62,
+    "fs": 17.6,
+    "needed": 4.5,
+    "t": "✕",
+    "col": "rgb(95, 111, 133)",
+    "sel": "body > div.wrap > div#mid > main#list > div#card-47_400_10_270 > div.status > button.remove"
+   },
+   {
+    "c": 3.03,
+    "fs": 11.5,
+    "needed": 4.5,
+    "t": "Tipp: Auf die Karte tippen, um e",
+    "col": "rgb(85, 102, 115)",
+    "sel": "body > div.wrap > div#mid > section#dekarte > div.dk-body > aside.dk-side > div.dk-hint"
+   },
+   {
+    "c": 2.91,
+    "fs": 11.2,
+    "needed": 4.5,
+    "t": "Modell-Raster ~0,2° · Stand Di 1",
+    "col": "rgb(85, 102, 115)",
+    "sel": "body > div.wrap > div#mid > section#dekarte > div.dk-foot"
+   }
+  ],
+  "abgeschnitten": [
+   {
+    "what": "senkrecht",
+    "sh": 613,
+    "ch": 384,
+    "t": "Warnung vor starker Rauchentwick",
+    "sel": "body > div.wrap > div#mid > section#dekarte > details.bbk-panel > ul.bbk-list"
+   }
+  ],
+  "kleine_taps": [
+   {
+    "w": 120,
+    "h": 34,
+    "t": "groß ansehen →",
+    "sel": "body > div.wrap > div#mid > section#dekarte > div.dk-top > a.dk-link"
+   },
+   {
+    "w": 710,
+    "h": 28,
+    "t": "Bevölkerungsschutz (BBK) —",
+    "sel": "body > div.wrap > div#mid > section#dekarte > details.bbk-panel > summary"
+   },
+   {
+    "w": 13,
+    "h": 13,
+    "t": "",
+    "sel": "body > div.wrap > div#mid > section#dekarte > details.bbk-panel > label > input"
+   },
+   {
+    "w": 334,
+    "h": 21,
+    "t": "Originalmeldung und Handlu",
+    "sel": "body > div.wrap > div#mid > section#dekarte > details.bbk-panel > ul.bbk-list > li.bbk-item > a"
+   },
+   {
+    "w": 334,
+    "h": 21,
+    "t": "Originalmeldung und Handlu",
+    "sel": "body > div.wrap > div#mid > section#dekarte > details.bbk-panel > ul.bbk-list > li.bbk-item > a"
+   },
+   {
+    "w": 334,
+    "h": 21,
+    "t": "Originalmeldung und Handlu",
+    "sel": "body > div.wrap > div#mid > section#dekarte > details.bbk-panel > ul.bbk-list > li.bbk-item > a"
+   },
+   {
+    "w": 334,
+    "h": 21,
+    "t": "Originalmeldung und Handlu",
+    "sel": "body > div.wrap > div#mid > section#dekarte > details.bbk-panel > ul.bbk-list > li.bbk-item > a"
+   },
+   {
+    "w": 58,
+    "h": 18,
+    "t": "Self-Reihe",
+    "sel": "body > div.wrap > footer > a"
+   },
+   {
+    "w": 64,
+    "h": 18,
+    "t": "Impressum",
+    "sel": "body > div.wrap > footer > a"
+   },
+   {
+    "w": 71,
+    "h": 18,
+    "t": "Datenschutz",
+    "sel": "body > div.wrap > footer > a"
+   }
+  ],
+  "kollisionen": [
+   {
+    "was": "tb-thr vs svg",
+    "deckung_x_px": 0,
+    "rel_svg": "label x 0..0 von 0px"
+   }
+  ],
+  "oben_sichtbar": [
+   {
+    "sel": "div.wrap",
+    "y": 0,
+    "h": 3236,
+    "t": "SelfStorm Deine Unwetter-Ampel. Grün, gelb, orange oder rot "
+   },
+   {
+    "sel": "header",
+    "y": 33,
+    "h": 46,
+    "t": "SelfStorm Deine Unwetter-Ampel. Grün, gelb, orange oder rot "
+   },
+   {
+    "sel": "section.search",
+    "y": 105,
+    "h": 86,
+    "t": "📍 Suchen Weitere Orte? Einfach oben suchen."
+   },
+   {
+    "sel": "main#list",
+    "y": 364,
+    "h": 1440,
+    "t": "RUHIG BerlinBerlin, Deutschland ✕ 10° 🌧 Regen gefühlt 8° 🌬"
+   }
+  ],
+  "text_groessen": "11.2px:12 11.5px:30 11.8px:25 12.2px:4 12.5px:5 12.8px:4 13.1px:13 13.3px:3 13.6px:5 14.1px:11 14.4px:43 14.7px:2 15.2px:16 16px:37 16.3px:4 17.3px:1 17.6px:3 25.6px:4",
+  "filled": true,
+  "key": "ipad-hoch-834"
+ },
+ {
+  "viewport": "834x1112",
+  "dok_hoehe": 1900,
+  "horizontaler_Scroll": "nein",
+  "band": {
+   "versteckt": true
+  },
+  "karte": null,
+  "leerzustand": "emptyState y=1252 | Karte y=252 | Karte UEBER Text (order -1 wirkt)",
+  "kleine_Schrift": [],
+  "farben": [],
+  "kontrast": [
+   {
+    "c": 3.03,
+    "fs": 11.5,
+    "needed": 4.5,
+    "t": "Tipp: Auf die Karte tippen, um e",
+    "col": "rgb(85, 102, 115)",
+    "sel": "body > div.wrap > div#mid > section#dekarte > div.dk-body > aside.dk-side > div.dk-hint"
+   },
+   {
+    "c": 2.91,
+    "fs": 11.2,
+    "needed": 4.5,
+    "t": "Modell-Raster ~0,2° · Stand Di 1",
+    "col": "rgb(85, 102, 115)",
+    "sel": "body > div.wrap > div#mid > section#dekarte > div.dk-foot"
+   }
+  ],
+  "abgeschnitten": [
+   {
+    "what": "senkrecht",
+    "sh": 613,
+    "ch": 384,
+    "t": "Warnung vor starker Rauchentwick",
+    "sel": "body > div.wrap > div#mid > section#dekarte > details.bbk-panel > ul.bbk-list"
+   }
+  ],
+  "kleine_taps": [
+   {
+    "w": 120,
+    "h": 34,
+    "t": "groß ansehen →",
+    "sel": "body > div.wrap > div#mid > section#dekarte > div.dk-top > a.dk-link"
+   },
+   {
+    "w": 710,
+    "h": 28,
+    "t": "Bevölkerungsschutz (BBK) —",
+    "sel": "body > div.wrap > div#mid > section#dekarte > details.bbk-panel > summary"
+   },
+   {
+    "w": 13,
+    "h": 13,
+    "t": "",
+    "sel": "body > div.wrap > div#mid > section#dekarte > details.bbk-panel > label > input"
+   },
+   {
+    "w": 334,
+    "h": 21,
+    "t": "Originalmeldung und Handlu",
+    "sel": "body > div.wrap > div#mid > section#dekarte > details.bbk-panel > ul.bbk-list > li.bbk-item > a"
+   },
+   {
+    "w": 334,
+    "h": 21,
+    "t": "Originalmeldung und Handlu",
+    "sel": "body > div.wrap > div#mid > section#dekarte > details.bbk-panel > ul.bbk-list > li.bbk-item > a"
+   },
+   {
+    "w": 334,
+    "h": 21,
+    "t": "Originalmeldung und Handlu",
+    "sel": "body > div.wrap > div#mid > section#dekarte > details.bbk-panel > ul.bbk-list > li.bbk-item > a"
+   },
+   {
+    "w": 334,
+    "h": 21,
+    "t": "Originalmeldung und Handlu",
+    "sel": "body > div.wrap > div#mid > section#dekarte > details.bbk-panel > ul.bbk-list > li.bbk-item > a"
+   },
+   {
+    "w": 58,
+    "h": 18,
+    "t": "Self-Reihe",
+    "sel": "body > div.wrap > footer > a"
+   },
+   {
+    "w": 64,
+    "h": 18,
+    "t": "Impressum",
+    "sel": "body > div.wrap > footer > a"
+   },
+   {
+    "w": 71,
+    "h": 18,
+    "t": "Datenschutz",
+    "sel": "body > div.wrap > footer > a"
+   }
+  ],
+  "kollisionen": [],
+  "oben_sichtbar": [
+   {
+    "sel": "div.wrap",
+    "y": 0,
+    "h": 1900,
+    "t": "SelfStorm Deine Unwetter-Ampel. Grün, gelb, orange oder rot "
+   },
+   {
+    "sel": "header",
+    "y": 33,
+    "h": 46,
+    "t": "SelfStorm Deine Unwetter-Ampel. Grün, gelb, orange oder rot "
+   },
+   {
+    "sel": "section.search",
+    "y": 105,
+    "h": 120,
+    "t": "📍 Suchen Tipp: Du kannst mehrere Orte hinzufügen. Beispiele"
+   },
+   {
+    "sel": "section#dekarte",
+    "y": 252,
+    "h": 942,
+    "t": "Deutschland-Karte Vorhersage aller Gefahren · amtliche DWD-W"
+   }
+  ],
+  "text_groessen": "11.2px:8 11.5px:30 11.8px:7 12px:3 12.8px:2 13.1px:5 13.6px:3 14.1px:11 14.4px:43 15.2px:9 16px:24 16.3px:1 17.3px:1 25.6px:1",
+  "filled": false,
+  "key": "ipad-hoch-834"
+ },
+ {
+  "viewport": "412x892",
+  "dok_hoehe": 4406,
+  "horizontaler_Scroll": "nein",
+  "band": {
+   "w": 379,
+   "h": 77,
+   "text": "BEOBACHTEN in Oberstdorf Frost ab Fr 05 Uhr zur Karte",
+   "kinder": [
+    {
+     "sel": "span.band-lamp",
+     "w": 13,
+     "h": 13,
+     "oben": 32
+    },
+    {
+     "sel": "span.band-main",
+     "w": 228,
+     "h": 51,
+     "oben": 13
+    },
+    {
+     "sel": "button.band-go",
+     "w": 82,
+     "h": 34,
+     "oben": 22
+    }
+   ]
+  },
+  "karte": {
+   "w": 379,
+   "h": 463,
+   "y": 499,
+   "stufe": {
+    "w": 377,
+    "h": 63,
+    "fs": "16px",
+    "col": "rgb(238, 244, 247)",
+    "t": "RUHIG BerlinBerlin, Deutschland ✕"
+   },
+   "name": null,
+   "toggles": 1
+  },
+  "leerzustand": "emptyState versteckt | Karte y=2189 | Karte UNTER Text",
+  "kleine_Schrift": [],
+  "farben": [],
+  "kontrast": [
+   {
+    "c": 2.81,
+    "fs": 17.6,
+    "needed": 4.5,
+    "t": "✕",
+    "col": "rgb(95, 111, 133)",
+    "sel": "body > div.wrap > div#mid > main#list > div#card-52_520_13_405 > div.status > button.remove"
+   },
+   {
+    "c": 2.81,
+    "fs": 17.6,
+    "needed": 4.5,
+    "t": "✕",
+    "col": "rgb(95, 111, 133)",
+    "sel": "body > div.wrap > div#mid > main#list > div#card-53_550_9_990 > div.status > button.remove"
+   },
+   {
+    "c": 2.62,
+    "fs": 17.6,
+    "needed": 4.5,
+    "t": "✕",
+    "col": "rgb(95, 111, 133)",
+    "sel": "body > div.wrap > div#mid > main#list > div#card-47_400_10_270 > div.status > button.remove"
+   },
+   {
+    "c": 3.03,
+    "fs": 11.5,
+    "needed": 4.5,
+    "t": "Tipp: Auf die Karte tippen, um e",
+    "col": "rgb(85, 102, 115)",
+    "sel": "body > div.wrap > div#mid > section#dekarte > div.dk-body > aside.dk-side > div.dk-hint"
+   },
+   {
+    "c": 2.91,
+    "fs": 11.2,
+    "needed": 4.5,
+    "t": "Modell-Raster ~0,2° · Stand Di 1",
+    "col": "rgb(85, 102, 115)",
+    "sel": "body > div.wrap > div#mid > section#dekarte > div.dk-foot"
+   }
+  ],
+  "abgeschnitten": [
+   {
+    "what": "waagerecht",
+    "sw": 210,
+    "cw": 200,
+    "t": "HamburgHamburg, Deutschland",
+    "sel": "body > div.wrap > div#mid > main#list > div#card-53_550_9_990 > div.status > span.status-loc"
+   },
+   {
+    "what": "waagerecht",
+    "sw": 385,
+    "cw": 377,
+    "t": "Beobachten\n        OberstdorfBay",
+    "sel": "body > div.wrap > div#mid > main#list > div#card-47_400_10_270"
+   },
+   {
+    "what": "waagerecht",
+    "sw": 205,
+    "cw": 139,
+    "t": "OberstdorfBayern, Deutschland",
+    "sel": "body > div.wrap > div#mid > main#list > div#card-47_400_10_270 > div.status > span.status-loc"
+   },
+   {
+    "what": "senkrecht",
+    "sh": 901,
+    "ch": 384,
+    "t": "Warnung vor starker Rauchentwick",
+    "sel": "body > div.wrap > div#mid > section#dekarte > details.bbk-panel > ul.bbk-list"
+   }
+  ],
+  "kleine_taps": [
+   {
+    "w": 120,
+    "h": 34,
+    "t": "groß ansehen →",
+    "sel": "body > div.wrap > div#mid > section#dekarte > div.dk-top > a.dk-link"
+   },
+   {
+    "w": 13,
+    "h": 13,
+    "t": "",
+    "sel": "body > div.wrap > div#mid > section#dekarte > details.bbk-panel > label > input"
+   },
+   {
+    "w": 58,
+    "h": 18,
+    "t": "Self-Reihe",
+    "sel": "body > div.wrap > footer > a"
+   },
+   {
+    "w": 64,
+    "h": 18,
+    "t": "Impressum",
+    "sel": "body > div.wrap > footer > a"
+   },
+   {
+    "w": 71,
+    "h": 18,
+    "t": "Datenschutz",
+    "sel": "body > div.wrap > footer > a"
+   }
+  ],
+  "kollisionen": [
+   {
+    "was": "tb-thr vs svg",
+    "deckung_x_px": 0,
+    "rel_svg": "label x 0..0 von 0px"
+   }
+  ],
+  "oben_sichtbar": [
+   {
+    "sel": "div.wrap",
+    "y": 0,
+    "h": 4406,
+    "t": "SelfStorm Deine Unwetter-Ampel. Grün, gelb, orange oder rot "
+   },
+   {
+    "sel": "header",
+    "y": 20,
+    "h": 100,
+    "t": "SelfStorm Deine Unwetter-Ampel. Grün, gelb, orange oder rot "
+   },
+   {
+    "sel": "section.search",
+    "y": 146,
+    "h": 86,
+    "t": "📍 Suchen Weitere Orte? Einfach oben suchen."
+   },
+   {
+    "sel": "main#list",
+    "y": 499,
+    "h": 1663,
+    "t": "RUHIG BerlinBerlin, Deutschland ✕ 10° 🌧 Regen gefühlt 8° 🌬"
+   }
+  ],
+  "text_groessen": "11.2px:21 11.5px:30 11.8px:16 12.2px:4 12.5px:5 12.8px:2 13.1px:13 13.3px:3 13.6px:5 14.1px:20 14.4px:44 14.7px:2 15.2px:14 16px:28 16.3px:4 17.3px:1 17.6px:3 25.6px:4",
+  "filled": true,
+  "key": "pixel-412"
+ },
+ {
+  "viewport": "412x892",
+  "dok_hoehe": 2817,
+  "horizontaler_Scroll": "nein",
+  "band": {
+   "versteckt": true
+  },
+  "karte": null,
+  "leerzustand": "emptyState y=2037 | Karte y=334 | Karte UEBER Text (order -1 wirkt)",
+  "kleine_Schrift": [],
+  "farben": [],
+  "kontrast": [
+   {
+    "c": 3.03,
+    "fs": 11.5,
+    "needed": 4.5,
+    "t": "Tipp: Auf die Karte tippen, um e",
+    "col": "rgb(85, 102, 115)",
+    "sel": "body > div.wrap > div#mid > section#dekarte > div.dk-body > aside.dk-side > div.dk-hint"
+   },
+   {
+    "c": 2.91,
+    "fs": 11.2,
+    "needed": 4.5,
+    "t": "Modell-Raster ~0,2° · Stand Di 1",
+    "col": "rgb(85, 102, 115)",
+    "sel": "body > div.wrap > div#mid > section#dekarte > div.dk-foot"
+   }
+  ],
+  "abgeschnitten": [
+   {
+    "what": "senkrecht",
+    "sh": 901,
+    "ch": 384,
+    "t": "Warnung vor starker Rauchentwick",
+    "sel": "body > div.wrap > div#mid > section#dekarte > details.bbk-panel > ul.bbk-list"
+   }
+  ],
+  "kleine_taps": [
+   {
+    "w": 120,
+    "h": 34,
+    "t": "groß ansehen →",
+    "sel": "body > div.wrap > div#mid > section#dekarte > div.dk-top > a.dk-link"
+   },
+   {
+    "w": 13,
+    "h": 13,
+    "t": "",
+    "sel": "body > div.wrap > div#mid > section#dekarte > details.bbk-panel > label > input"
+   },
+   {
+    "w": 58,
+    "h": 18,
+    "t": "Self-Reihe",
+    "sel": "body > div.wrap > footer > a"
+   },
+   {
+    "w": 64,
+    "h": 18,
+    "t": "Impressum",
+    "sel": "body > div.wrap > footer > a"
+   },
+   {
+    "w": 71,
+    "h": 18,
+    "t": "Datenschutz",
+    "sel": "body > div.wrap > footer > a"
+   }
+  ],
+  "kollisionen": [],
+  "oben_sichtbar": [
+   {
+    "sel": "div.wrap",
+    "y": 0,
+    "h": 2817,
+    "t": "SelfStorm Deine Unwetter-Ampel. Grün, gelb, orange oder rot "
+   },
+   {
+    "sel": "header",
+    "y": 20,
+    "h": 100,
+    "t": "SelfStorm Deine Unwetter-Ampel. Grün, gelb, orange oder rot "
+   },
+   {
+    "sel": "section.search",
+    "y": 146,
+    "h": 162,
+    "t": "📍 Suchen Tipp: Du kannst mehrere Orte hinzufügen. Beispiele"
+   },
+   {
+    "sel": "section#dekarte",
+    "y": 334,
+    "h": 1645,
+    "t": "Deutschland-Karte Vorhersage aller Gefahren · amtliche DWD-W"
+   }
+  ],
+  "text_groessen": "11.2px:8 11.5px:30 11.8px:7 12px:3 12.8px:2 13.1px:5 13.6px:3 14.1px:11 14.4px:44 15.2px:7 16px:24 16.3px:1 17.3px:1 25.6px:1",
+  "filled": false,
+  "key": "pixel-412"
+ },
+ {
+  "viewport": "390x844",
+  "dok_hoehe": 4436,
+  "horizontaler_Scroll": "nein",
+  "band": {
+   "w": 358,
+   "h": 77,
+   "text": "BEOBACHTEN in Oberstdorf Frost ab Fr 05 Uhr zur Karte",
+   "kinder": [
+    {
+     "sel": "span.band-lamp",
+     "w": 13,
+     "h": 13,
+     "oben": 32
+    },
+    {
+     "sel": "span.band-main",
+     "w": 207,
+     "h": 51,
+     "oben": 13
+    },
+    {
+     "sel": "button.band-go",
+     "w": 82,
+     "h": 34,
+     "oben": 22
+    }
+   ]
+  },
+  "karte": {
+   "w": 358,
+   "h": 463,
+   "y": 499,
+   "stufe": {
+    "w": 356,
+    "h": 63,
+    "fs": "16px",
+    "col": "rgb(238, 244, 247)",
+    "t": "RUHIG BerlinBerlin, Deutschland ✕"
+   },
+   "name": null,
+   "toggles": 1
+  },
+  "leerzustand": "emptyState versteckt | Karte y=2207 | Karte UNTER Text",
+  "kleine_Schrift": [],
+  "farben": [],
+  "kontrast": [
+   {
+    "c": 2.81,
+    "fs": 17.6,
+    "needed": 4.5,
+    "t": "✕",
+    "col": "rgb(95, 111, 133)",
+    "sel": "body > div.wrap > div#mid > main#list > div#card-52_520_13_405 > div.status > button.remove"
+   },
+   {
+    "c": 2.81,
+    "fs": 17.6,
+    "needed": 4.5,
+    "t": "✕",
+    "col": "rgb(95, 111, 133)",
+    "sel": "body > div.wrap > div#mid > main#list > div#card-53_550_9_990 > div.status > button.remove"
+   },
+   {
+    "c": 2.62,
+    "fs": 17.6,
+    "needed": 4.5,
+    "t": "✕",
+    "col": "rgb(95, 111, 133)",
+    "sel": "body > div.wrap > div#mid > main#list > div#card-47_400_10_270 > div.status > button.remove"
+   },
+   {
+    "c": 3.03,
+    "fs": 11.5,
+    "needed": 4.5,
+    "t": "Tipp: Auf die Karte tippen, um e",
+    "col": "rgb(85, 102, 115)",
+    "sel": "body > div.wrap > div#mid > section#dekarte > div.dk-body > aside.dk-side > div.dk-hint"
+   },
+   {
+    "c": 2.91,
+    "fs": 11.2,
+    "needed": 4.5,
+    "t": "Modell-Raster ~0,2° · Stand Di 1",
+    "col": "rgb(85, 102, 115)",
+    "sel": "body > div.wrap > div#mid > section#dekarte > div.dk-foot"
+   }
+  ],
+  "abgeschnitten": [
+   {
+    "what": "waagerecht",
+    "sw": 210,
+    "cw": 179,
+    "t": "HamburgHamburg, Deutschland",
+    "sel": "body > div.wrap > div#mid > main#list > div#card-53_550_9_990 > div.status > span.status-loc"
+   },
+   {
+    "what": "waagerecht",
+    "sw": 371,
+    "cw": 356,
+    "t": "Beobachten\n        OberstdorfBay",
+    "sel": "body > div.wrap > div#mid > main#list > div#card-47_400_10_270"
+   },
+   {
+    "what": "waagerecht",
+    "sw": 205,
+    "cw": 118,
+    "t": "OberstdorfBayern, Deutschland",
+    "sel": "body > div.wrap > div#mid > main#list > div#card-47_400_10_270 > div.status > span.status-loc"
+   },
+   {
+    "what": "senkrecht",
+    "sh": 925,
+    "ch": 384,
+    "t": "Warnung vor starker Rauchentwick",
+    "sel": "body > div.wrap > div#mid > section#dekarte > details.bbk-panel > ul.bbk-list"
+   }
+  ],
+  "kleine_taps": [
+   {
+    "w": 120,
+    "h": 34,
+    "t": "groß ansehen →",
+    "sel": "body > div.wrap > div#mid > section#dekarte > div.dk-top > a.dk-link"
+   },
+   {
+    "w": 13,
+    "h": 13,
+    "t": "",
+    "sel": "body > div.wrap > div#mid > section#dekarte > details.bbk-panel > label > input"
+   },
+   {
+    "w": 58,
+    "h": 18,
+    "t": "Self-Reihe",
+    "sel": "body > div.wrap > footer > a"
+   },
+   {
+    "w": 64,
+    "h": 18,
+    "t": "Impressum",
+    "sel": "body > div.wrap > footer > a"
+   },
+   {
+    "w": 71,
+    "h": 18,
+    "t": "Datenschutz",
+    "sel": "body > div.wrap > footer > a"
+   }
+  ],
+  "kollisionen": [
+   {
+    "was": "tb-thr vs svg",
+    "deckung_x_px": 0,
+    "rel_svg": "label x 0..0 von 0px"
+   }
+  ],
+  "oben_sichtbar": [
+   {
+    "sel": "div.wrap",
+    "y": 0,
+    "h": 4436,
+    "t": "SelfStorm Deine Unwetter-Ampel. Grün, gelb, orange oder rot "
+   },
+   {
+    "sel": "header",
+    "y": 20,
+    "h": 100,
+    "t": "SelfStorm Deine Unwetter-Ampel. Grün, gelb, orange oder rot "
+   },
+   {
+    "sel": "section.search",
+    "y": 146,
+    "h": 86,
+    "t": "📍 Suchen Weitere Orte? Einfach oben suchen."
+   },
+   {
+    "sel": "main#list",
+    "y": 499,
+    "h": 1682,
+    "t": "RUHIG BerlinBerlin, Deutschland ✕ 10° 🌧 Regen gefühlt 8° 🌬"
+   }
+  ],
+  "text_groessen": "11.2px:21 11.5px:30 11.8px:16 12.2px:4 12.5px:5 12.8px:2 13.1px:13 13.3px:3 13.6px:5 14.1px:20 14.4px:44 14.7px:2 15.2px:14 16px:28 16.3px:4 17.3px:1 17.6px:3 25.6px:4",
+  "filled": true,
+  "key": "iphone-390"
+ },
+ {
+  "viewport": "390x844",
+  "dok_hoehe": 2830,
+  "horizontaler_Scroll": "nein",
+  "band": {
+   "versteckt": true
+  },
+  "karte": null,
+  "leerzustand": "emptyState y=2050 | Karte y=334 | Karte UEBER Text (order -1 wirkt)",
+  "kleine_Schrift": [],
+  "farben": [],
+  "kontrast": [
+   {
+    "c": 3.03,
+    "fs": 11.5,
+    "needed": 4.5,
+    "t": "Tipp: Auf die Karte tippen, um e",
+    "col": "rgb(85, 102, 115)",
+    "sel": "body > div.wrap > div#mid > section#dekarte > div.dk-body > aside.dk-side > div.dk-hint"
+   },
+   {
+    "c": 2.91,
+    "fs": 11.2,
+    "needed": 4.5,
+    "t": "Modell-Raster ~0,2° · Stand Di 1",
+    "col": "rgb(85, 102, 115)",
+    "sel": "body > div.wrap > div#mid > section#dekarte > div.dk-foot"
+   }
+  ],
+  "abgeschnitten": [
+   {
+    "what": "senkrecht",
+    "sh": 925,
+    "ch": 384,
+    "t": "Warnung vor starker Rauchentwick",
+    "sel": "body > div.wrap > div#mid > section#dekarte > details.bbk-panel > ul.bbk-list"
+   }
+  ],
+  "kleine_taps": [
+   {
+    "w": 120,
+    "h": 34,
+    "t": "groß ansehen →",
+    "sel": "body > div.wrap > div#mid > section#dekarte > div.dk-top > a.dk-link"
+   },
+   {
+    "w": 13,
+    "h": 13,
+    "t": "",
+    "sel": "body > div.wrap > div#mid > section#dekarte > details.bbk-panel > label > input"
+   },
+   {
+    "w": 58,
+    "h": 18,
+    "t": "Self-Reihe",
+    "sel": "body > div.wrap > footer > a"
+   },
+   {
+    "w": 64,
+    "h": 18,
+    "t": "Impressum",
+    "sel": "body > div.wrap > footer > a"
+   },
+   {
+    "w": 71,
+    "h": 18,
+    "t": "Datenschutz",
+    "sel": "body > div.wrap > footer > a"
+   }
+  ],
+  "kollisionen": [],
+  "oben_sichtbar": [
+   {
+    "sel": "div.wrap",
+    "y": 0,
+    "h": 2830,
+    "t": "SelfStorm Deine Unwetter-Ampel. Grün, gelb, orange oder rot "
+   },
+   {
+    "sel": "header",
+    "y": 20,
+    "h": 100,
+    "t": "SelfStorm Deine Unwetter-Ampel. Grün, gelb, orange oder rot "
+   },
+   {
+    "sel": "section.search",
+    "y": 146,
+    "h": 162,
+    "t": "📍 Suchen Tipp: Du kannst mehrere Orte hinzufügen. Beispiele"
+   },
+   {
+    "sel": "section#dekarte",
+    "y": 334,
+    "h": 1658,
+    "t": "Deutschland-Karte Vorhersage aller Gefahren · amtliche DWD-W"
+   }
+  ],
+  "text_groessen": "11.2px:8 11.5px:30 11.8px:7 12px:3 12.8px:2 13.1px:5 13.6px:3 14.1px:11 14.4px:44 15.2px:7 16px:24 16.3px:1 17.3px:1 25.6px:1",
+  "filled": false,
+  "key": "iphone-390"
+ },
+ {
+  "viewport": "360x740",
+  "dok_hoehe": 4491,
+  "horizontaler_Scroll": "nein",
+  "band": {
+   "w": 328,
+   "h": 109,
+   "text": "BEOBACHTEN in Oberstdorf Frost ab Fr 05 Uhr zur Karte",
+   "kinder": [
+    {
+     "sel": "span.band-lamp",
+     "w": 13,
+     "h": 13,
+     "oben": 48
+    },
+    {
+     "sel": "span.band-main",
+     "w": 177,
+     "h": 83,
+     "oben": 13
+    },
+    {
+     "sel": "button.band-go",
+     "w": 82,
+     "h": 34,
+     "oben": 37
+    }
+   ]
+  },
+  "karte": {
+   "w": 328,
+   "h": 463,
+   "y": 530,
+   "stufe": {
+    "w": 326,
+    "h": 63,
+    "fs": "16px",
+    "col": "rgb(238, 244, 247)",
+    "t": "RUHIG BerlinBerlin, Deutschland ✕"
+   },
+   "name": null,
+   "toggles": 1
+  },
+  "leerzustand": "emptyState versteckt | Karte y=2238 | Karte UNTER Text",
+  "kleine_Schrift": [],
+  "farben": [],
+  "kontrast": [
+   {
+    "c": 2.81,
+    "fs": 17.6,
+    "needed": 4.5,
+    "t": "✕",
+    "col": "rgb(95, 111, 133)",
+    "sel": "body > div.wrap > div#mid > main#list > div#card-52_520_13_405 > div.status > button.remove"
+   },
+   {
+    "c": 2.81,
+    "fs": 17.6,
+    "needed": 4.5,
+    "t": "✕",
+    "col": "rgb(95, 111, 133)",
+    "sel": "body > div.wrap > div#mid > main#list > div#card-53_550_9_990 > div.status > button.remove"
+   },
+   {
+    "c": 2.62,
+    "fs": 17.6,
+    "needed": 4.5,
+    "t": "✕",
+    "col": "rgb(95, 111, 133)",
+    "sel": "body > div.wrap > div#mid > main#list > div#card-47_400_10_270 > div.status > button.remove"
+   },
+   {
+    "c": 3.03,
+    "fs": 11.5,
+    "needed": 4.5,
+    "t": "Tipp: Auf die Karte tippen, um e",
+    "col": "rgb(85, 102, 115)",
+    "sel": "body > div.wrap > div#mid > section#dekarte > div.dk-body > aside.dk-side > div.dk-hint"
+   },
+   {
+    "c": 2.91,
+    "fs": 11.2,
+    "needed": 4.5,
+    "t": "Modell-Raster ~0,2° · Stand Di 1",
+    "col": "rgb(85, 102, 115)",
+    "sel": "body > div.wrap > div#mid > section#dekarte > div.dk-foot"
+   }
+  ],
+  "abgeschnitten": [
+   {
+    "what": "waagerecht",
+    "sw": 161,
+    "cw": 149,
+    "t": "BerlinBerlin, Deutschland",
+    "sel": "body > div.wrap > div#mid > main#list > div#card-52_520_13_405 > div.status > span.status-loc"
+   },
+   {
+    "what": "waagerecht",
+    "sw": 210,
+    "cw": 149,
+    "t": "HamburgHamburg, Deutschland",
+    "sel": "body > div.wrap > div#mid > main#list > div#card-53_550_9_990 > div.status > span.status-loc"
+   },
+   {
+    "what": "waagerecht",
+    "sw": 351,
+    "cw": 326,
+    "t": "Beobachten\n        OberstdorfBay",
+    "sel": "body > div.wrap > div#mid > main#list > div#card-47_400_10_270"
+   },
+   {
+    "what": "waagerecht",
+    "sw": 205,
+    "cw": 88,
+    "t": "OberstdorfBayern, Deutschland",
+    "sel": "body > div.wrap > div#mid > main#list > div#card-47_400_10_270 > div.status > span.status-loc"
+   },
+   {
+    "what": "senkrecht",
+    "sh": 1069,
+    "ch": 384,
+    "t": "Warnung vor starker Rauchentwick",
+    "sel": "body > div.wrap > div#mid > section#dekarte > details.bbk-panel > ul.bbk-list"
+   }
+  ],
+  "kleine_taps": [
+   {
+    "w": 120,
+    "h": 34,
+    "t": "groß ansehen →",
+    "sel": "body > div.wrap > div#mid > section#dekarte > div.dk-top > a.dk-link"
+   },
+   {
+    "w": 13,
+    "h": 13,
+    "t": "",
+    "sel": "body > div.wrap > div#mid > section#dekarte > details.bbk-panel > label > input"
+   },
+   {
+    "w": 58,
+    "h": 18,
+    "t": "Self-Reihe",
+    "sel": "body > div.wrap > footer > a"
+   },
+   {
+    "w": 64,
+    "h": 18,
+    "t": "Impressum",
+    "sel": "body > div.wrap > footer > a"
+   },
+   {
+    "w": 71,
+    "h": 18,
+    "t": "Datenschutz",
+    "sel": "body > div.wrap > footer > a"
+   }
+  ],
+  "kollisionen": [
+   {
+    "was": "tb-thr vs svg",
+    "deckung_x_px": 0,
+    "rel_svg": "label x 0..0 von 0px"
+   }
+  ],
+  "oben_sichtbar": [
+   {
+    "sel": "div.wrap",
+    "y": 0,
+    "h": 4491,
+    "t": "SelfStorm Deine Unwetter-Ampel. Grün, gelb, orange oder rot "
+   },
+   {
+    "sel": "header",
+    "y": 20,
+    "h": 100,
+    "t": "SelfStorm Deine Unwetter-Ampel. Grün, gelb, orange oder rot "
+   },
+   {
+    "sel": "section.search",
+    "y": 146,
+    "h": 86,
+    "t": "📍 Suchen Weitere Orte? Einfach oben suchen."
+   },
+   {
+    "sel": "main#list",
+    "y": 530,
+    "h": 1682,
+    "t": "RUHIG BerlinBerlin, Deutschland ✕ 10° 🌧 Regen gefühlt 8° 🌬"
+   }
+  ],
+  "text_groessen": "11.2px:21 11.5px:30 11.8px:16 12.2px:4 12.5px:5 12.8px:2 13.1px:13 13.3px:3 13.6px:5 14.1px:20 14.4px:44 14.7px:2 15.2px:14 16px:28 16.3px:4 17.3px:1 17.6px:3 25.6px:4",
+  "filled": true,
+  "key": "klein-360"
+ },
+ {
+  "viewport": "360x740",
+  "dok_hoehe": 2853,
+  "horizontaler_Scroll": "nein",
+  "band": {
+   "versteckt": true
+  },
+  "karte": null,
+  "leerzustand": "emptyState y=2032 | Karte y=334 | Karte UEBER Text (order -1 wirkt)",
+  "kleine_Schrift": [],
+  "farben": [],
+  "kontrast": [
+   {
+    "c": 3.03,
+    "fs": 11.5,
+    "needed": 4.5,
+    "t": "Tipp: Auf die Karte tippen, um e",
+    "col": "rgb(85, 102, 115)",
+    "sel": "body > div.wrap > div#mid > section#dekarte > div.dk-body > aside.dk-side > div.dk-hint"
+   },
+   {
+    "c": 2.91,
+    "fs": 11.2,
+    "needed": 4.5,
+    "t": "Modell-Raster ~0,2° · Stand Di 1",
+    "col": "rgb(85, 102, 115)",
+    "sel": "body > div.wrap > div#mid > section#dekarte > div.dk-foot"
+   }
+  ],
+  "abgeschnitten": [
+   {
+    "what": "senkrecht",
+    "sh": 1069,
+    "ch": 384,
+    "t": "Warnung vor starker Rauchentwick",
+    "sel": "body > div.wrap > div#mid > section#dekarte > details.bbk-panel > ul.bbk-list"
+   }
+  ],
+  "kleine_taps": [
+   {
+    "w": 120,
+    "h": 34,
+    "t": "groß ansehen →",
+    "sel": "body > div.wrap > div#mid > section#dekarte > div.dk-top > a.dk-link"
+   },
+   {
+    "w": 13,
+    "h": 13,
+    "t": "",
+    "sel": "body > div.wrap > div#mid > section#dekarte > details.bbk-panel > label > input"
+   },
+   {
+    "w": 58,
+    "h": 18,
+    "t": "Self-Reihe",
+    "sel": "body > div.wrap > footer > a"
+   },
+   {
+    "w": 64,
+    "h": 18,
+    "t": "Impressum",
+    "sel": "body > div.wrap > footer > a"
+   },
+   {
+    "w": 71,
+    "h": 18,
+    "t": "Datenschutz",
+    "sel": "body > div.wrap > footer > a"
+   }
+  ],
+  "kollisionen": [],
+  "oben_sichtbar": [
+   {
+    "sel": "div.wrap",
+    "y": 0,
+    "h": 2853,
+    "t": "SelfStorm Deine Unwetter-Ampel. Grün, gelb, orange oder rot "
+   },
+   {
+    "sel": "header",
+    "y": 20,
+    "h": 100,
+    "t": "SelfStorm Deine Unwetter-Ampel. Grün, gelb, orange oder rot "
+   },
+   {
+    "sel": "section.search",
+    "y": 146,
+    "h": 162,
+    "t": "📍 Suchen Tipp: Du kannst mehrere Orte hinzufügen. Beispiele"
+   },
+   {
+    "sel": "section#dekarte",
+    "y": 334,
+    "h": 1640,
+    "t": "Deutschland-Karte Vorhersage aller Gefahren · amtliche DWD-W"
+   }
+  ],
+  "text_groessen": "11.2px:8 11.5px:30 11.8px:7 12px:3 12.8px:2 13.1px:5 13.6px:3 14.1px:11 14.4px:44 15.2px:7 16px:24 16.3px:1 17.3px:1 25.6px:1",
+  "filled": false,
+  "key": "klein-360"
+ }
+]

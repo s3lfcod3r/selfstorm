@@ -85,7 +85,7 @@
 .dk-rt b{font-size:.88rem;font-weight:600}
 .dk-rt small,.dk-when-s small{color:var(--self-text-2);font-size:.72rem}
 .dk-when-s{text-align:right;font-size:.74rem;font-weight:600;line-height:1.25;white-space:nowrap}
-.dk-hint{margin-top:12px;padding-top:9px;border-top:1px solid var(--self-line);font-size:.72rem;color:var(--self-text-3)}
+.dk-hint{margin-top:12px;padding-top:9px;border-top:1px solid var(--self-line);font-size:.72rem;color:var(--self-text-2)}
 
 .dk-selhead{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
 .dk-selname{font-size:1.08rem;font-weight:700}
@@ -106,7 +106,7 @@
 .dk-cells button.cur{box-shadow:0 0 0 1.5px var(--self-text);position:relative;z-index:1}
 .dk-cells-ax{display:flex;justify-content:space-between;font-size:.7rem;color:var(--self-text-2);margin-top:4px}
 .dk-verdict{font-size:.84rem;margin:10px 0 0;line-height:1.5}
-.dk-foot{margin-top:12px;font-size:.7rem;color:var(--self-text-3);text-align:center}
+.dk-foot{margin-top:12px;font-size:.7rem;color:var(--self-text-2);text-align:center}
 .dk-instr{margin-top:4px;font-size:.76rem;color:var(--self-text-2);white-space:pre-line}
 .dk-instr summary{cursor:pointer;color:var(--self-teal);font-weight:600;white-space:normal}
 .dk-zoomout{position:absolute;top:10px;right:10px;z-index:3;cursor:pointer;font:inherit;font-size:.76rem;font-weight:600;

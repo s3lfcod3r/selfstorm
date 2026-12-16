@@ -1,0 +1,188 @@
+{
+  "_hinweis": [
+    "Fallarchiv der SelfStorm-Kalibrierung. Ground Truth ist die amtliche DWD-Warnung",
+    "(Kategorie 1-5, Eventtyp) — die Werte 'dwd' pro Stunde werden NICHT von Open-Meteo",
+    "geliefert, sondern manuell nach dem DWD-Unwetterkataster / warnung.bund.de-Archiv",
+    "eingetragen (tools/calibrate.mjs --truth <fall.json>).",
+    "",
+    "Pro Stunde gilt: dwd = { cat: 1-5 oder null, event: 'hagel'|'gewitter'|'wind'|'starkregen'|'hitze'|'glaette'|'schnee'|'nebel'|'frost'|null }",
+    "cat >= 3 zaehlt als 'amtliche Warnung' fuer die Konfusionsmatrix.",
+    "",
+    "Die historischen Fall-Daten (DWD-Kategorie, exakte Zeitfenster) muessen vor dem ersten",
+    "Lauf gegen das Kataster verifiziert und in 'dwd' eingetragen werden — keine erfundenen Lagen."
+  ],
+  "cases": [
+    {
+      "id": "E1-hagel-berlin-2016",
+      "beschreibung": "Hagelgewitter Berlin/Brandenburg, 30.05.2016",
+      "ort": "Berlin",
+      "lat": 52.52,
+      "lon": 13.405,
+      "start": "2016-05-30",
+      "end": "2016-05-31",
+      "erwartung": "Hagel/Gewitter soll anschlagen (Level >= 3, Label 'Hagel' moeglich)",
+      "dwd": {}
+    },
+    {
+      "id": "E2-hagel-stuttgart-2022",
+      "beschreibung": "Hagelgewitter Suedwest, 24.07.2022",
+      "ort": "Stuttgart",
+      "lat": 48.7758,
+      "lon": 9.1829,
+      "start": "2022-07-24",
+      "end": "2022-07-25",
+      "erwartung": "Hagel/Gewitter soll anschlagen (Level >= 3)",
+      "dwd": {}
+    },
+    {
+      "id": "E3-starkregen-ahrweiler-2021",
+      "beschreibung": "Starkregen Ahrweiler, 14.-15.07.2021",
+      "ort": "Ahrweiler",
+      "lat": 50.5833,
+      "lon": 7.0667,
+      "start": "2021-07-14",
+      "end": "2021-07-15",
+      "erwartung": "Starkregen soll anschlagen (Level >= 3) — pr-Schwelle 5/15 pruefen",
+      "dwd": {}
+    },
+    {
+      "id": "E4-boris-saarland-2024",
+      "beschreibung": "Sturmtief Boris, 01.-03.09.2024",
+      "ort": "Saarbruecken",
+      "lat": 49.2402,
+      "lon": 6.9969,
+      "start": "2024-09-01",
+      "end": "2024-09-03",
+      "erwartung": "Starkregen + Wind kombiniert (Level >= 3)",
+      "dwd": {}
+    },
+    {
+      "id": "E5-orkan-paul-2017",
+      "beschreibung": "Orkan Paul (NW), 13.-14.01.2017",
+      "ort": "Nordseekueste (List/Sylt)",
+      "lat": 55.0167,
+      "lon": 8.4167,
+      "start": "2017-01-13",
+      "end": "2017-01-14",
+      "erwartung": "Boeen-Schwellen 70/90, Kat. >= 4",
+      "dwd": {}
+    },
+    {
+      "id": "E6-fabienne-2023",
+      "beschreibung": "Sturmtief Fabienne, 07.10.2023",
+      "ort": "Hamburg",
+      "lat": 53.5511,
+      "lon": 9.9937,
+      "start": "2023-10-07",
+      "end": "2023-10-08",
+      "erwartung": "Wintersturm, Kat. 3-4",
+      "dwd": {}
+    },
+    {
+      "id": "E7-hitze-berlin-2019",
+      "beschreibung": "Hitzewelle Ende Juli 2019",
+      "ort": "Berlin",
+      "lat": 52.52,
+      "lon": 13.405,
+      "start": "2019-07-25",
+      "end": "2019-07-31",
+      "erwartung": "Temp 30/36, Kat. 3 Hitze",
+      "dwd": {}
+    },
+    {
+      "id": "E8-hitze-brandenburg-2022",
+      "beschreibung": "Hitzewelle 2022, 10.-18.07.2022",
+      "ort": "Potsdam",
+      "lat": 52.3906,
+      "lon": 13.0645,
+      "start": "2022-07-12",
+      "end": "2022-07-16",
+      "erwartung": "Hitze ueber mehrere Tage",
+      "dwd": {}
+    },
+    {
+      "id": "E9-glaette-2022",
+      "beschreibung": "Glaette-/gefrierender Regen-Lage, Dez 2022",
+      "ort": "Leipzig",
+      "lat": 51.3397,
+      "lon": 12.3731,
+      "start": "2022-12-09",
+      "end": "2022-12-12",
+      "erwartung": "Code 66/67 vs. -3..+1 C-Heuristik pruefen",
+      "dwd": {}
+    },
+    {
+      "id": "E10-nebel-2023",
+      "beschreibung": "Nebligkeitsphase, 20.-30.10.2023",
+      "ort": "Muenster",
+      "lat": 51.9607,
+      "lon": 7.6261,
+      "start": "2023-10-22",
+      "end": "2023-10-26",
+      "erwartung": "Sicht-Schwellen 200/1000 m",
+      "dwd": {}
+    },
+    {
+      "id": "N1-schauer-2021",
+      "beschreibung": "Schauerschauer-Tag, CAPE 600-900, Boeen < 50 — soll LEISE bleiben",
+      "ort": "Hamburg",
+      "lat": 53.5511,
+      "lon": 9.9937,
+      "start": "2021-06-10",
+      "end": "2021-06-11",
+      "erwartung": "max. Level 2, kein 'Warnung' (Level 3+)",
+      "dwd": {}
+    },
+    {
+      "id": "N2-gewitter-ohne-hagel",
+      "beschreibung": "Wintrige Gewitterzelle ohne Hagel — synthetischer Fall",
+      "synthetisch": true,
+      "erwartung": "kein Level 4 — Test fuer CAPE>=1200 'Hagel moeglich' vs. 'Gewitter'",
+      "synth": {
+        "time": ["2024-07-01T14:00", "2024-07-01T15:00", "2024-07-01T16:00"],
+        "weather_code": [95, 95, 3],
+        "cape": [1350, 1400, 200],
+        "wind_gusts_10m": [40, 45, 30],
+        "precipitation": [0.2, 0.4, 0.1],
+        "temperature_2m": [22, 23, 21],
+        "snowfall": [0, 0, 0],
+        "visibility": [24000, 24000, 24000]
+      }
+    },
+    {
+      "id": "N3-wind-trocken",
+      "beschreibung": "Windige Trockenlage, Boeen 60-70, pr ~ 0 — synthetischer Fall",
+      "synthetisch": true,
+      "erwartung": "Windboeen allein nicht zu laut (Level 2, nicht 3)",
+      "synth": {
+        "time": ["2024-11-05T08:00", "2024-11-05T09:00", "2024-11-05T10:00"],
+        "weather_code": [3, 3, 2],
+        "cape": [0, 0, 0],
+        "wind_gusts_10m": [62, 68, 71],
+        "precipitation": [0, 0, 0],
+        "temperature_2m": [6, 6, 7],
+        "snowfall": [0, 0, 0],
+        "visibility": [24000, 24000, 24000]
+      }
+    },
+    {
+      "id": "N4-ein-von-vier",
+      "beschreibung": "1-von-4-Modellen Gewitter — Konsens darf Score nicht uebersteuern",
+      "synthetisch": true,
+      "erwartung": "stormVotes: warn=1, total=4 — Score bleibt unter Level 3",
+      "synth": {
+        "consensus": {
+          "i0": 12,
+          "models": ["icon", "gfs", "ecmwf", "gem"],
+          "hourly": {
+            "time": ["2024-08-01T12:00", "2024-08-01T13:00", "2024-08-01T14:00", "2024-08-01T15:00"],
+            "weather_code_icon": [3, 3, 3, 95],
+            "weather_code_gfs": [2, 3, 3, 3],
+            "weather_code_ecmwf": [1, 2, 3, 3],
+            "weather_code_gem": [2, 2, 3, 2]
+          }
+        }
+      }
+    }
+  ]
+}

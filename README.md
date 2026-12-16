@@ -5,7 +5,7 @@
 **Your severe-weather & hail traffic light — multiple weather models, honestly cross-checked.**<br>
 *Deine Unwetter- und Hagel-Ampel — mehrere Wettermodelle, ehrlich gegeneinander gerechnet.*
 
-![Version](https://img.shields.io/badge/version-0.8.4-33A78C)
+![Version](https://img.shields.io/badge/version-0.8.5-33A78C)
 [![License](https://img.shields.io/badge/license-All%20rights%20reserved-8A9CAA)](LICENSE)
 ![Web](https://img.shields.io/badge/web-HTML%20%2B%20JS-43D3AD)
 [![Live](https://img.shields.io/badge/live-wetter.selfcoder.de-6F95AD)](https://wetter.selfcoder.de)
@@ -142,7 +142,8 @@ for f in tests/*.cjs; do node "$f"; done
 
 - **One source per traffic-light value.** The four level colours live in `tokens.css` (`--self-lv-calm|watch|warn|severe`), the four words in `forecast.js` (`LVWORD`). `app.js`, the favicon canvas and `map/dekarte.js` read them there, and `tests/forecast.cjs` compares both files — CSS and canvas cannot disagree anymore.
 - **The word before the number.** Lamp, day tiles, today band and trend tooltip say *Ruhig / Beobachten / Warnung / Unwetter*; measurements sit behind „Mehr anzeigen". The trend chart's height is shaded in the four level colours instead of showing an unlabelled 0–100 axis.
-- **Deliberately dark, deliberately legible.** `data-theme="dark"` (warning colours read stronger on dark), no text under 11px, tap targets ≥34px, visible keyboard focus, and `prefers-reduced-motion` turns the animations off.
+- **Deliberately dark, deliberately legible.** `data-theme="dark"` (warning colours read stronger on dark), no text under 11px, tap targets ≥24px, visible keyboard focus, and `prefers-reduced-motion` turns the animations off. Layout is verified in a real browser at 360/390/834/1440px — overflow, contrast and colliding labels are measured, not eyeballed.
+- **The level is visible before you read it.** Every card carries a coloured left edge (`.card.lv-*::before`, colours from `tokens.css`), grey while loading or failed. Search results and example places live in separate containers (`#results` / `#examples`), so a suggestion can never be read as a hit.
 
 <a id="en-roadmap"></a>
 
@@ -280,7 +281,8 @@ Der `tests/forecast.cjs` rechnet die Ampellogik durch (`forecast.js`): Score 0�
 
 - **Pro Ampel-Wert eine Quelle.** Die vier Stufen-Farben stehen in `tokens.css` (`--self-lv-calm|watch|warn|severe`), die vier Wörter in `forecast.js` (`LVWORD`). `app.js`, das Favicon-Canvas und `map/dekarte.js` lesen dort, und `tests/forecast.cjs` vergleicht beide Dateien — CSS und Canvas können nicht mehr auseinanderlaufen.
 - **Das Wort vor der Zahl.** Lampe, Tageskacheln, Heute-Band und Tooltip sagen *Ruhig / Beobachten / Warnung / Unwetter*; Messwerte stehen hinter „Mehr anzeigen". Die Höhe im Verlauf ist in den vier Stufenfarben schattiert statt eine unbeschriftete 0–100-Achse.
-- **Absichtlich dunkel, absichtlich lesbar.** `data-theme="dark"` (Warnfarben wirken auf dunklem Grund stärker), kein Text unter 11px, Tipp-Ziele ≥34px, sichtbarer Tastatur-Fokus, und `prefers-reduced-motion` schaltet die Animationen aus.
+- **Absichtlich dunkel, absichtlich lesbar.** `data-theme="dark"` (Warnfarben wirken auf dunklem Grund stärker), kein Text unter 11px, Tipp-Ziele ≥24px, sichtbarer Tastatur-Fokus, und `prefers-reduced-motion` schaltet die Animationen aus. Das Layout läuft zur Kontrolle in einem echten Browser mit 360/390/834/1440px — Überlauf, Kontrast und sich überschneidende Beschriftungen werden gemessen, nicht angesehen.
+- **Die Stufe ist sichtbar, bevor man liest.** Jede Karte hat links eine Farbkante (`.card.lv-*::before`, Farben aus `tokens.css`), grau beim Laden oder wenn Daten fehlgeschlagen sind. Suchtreffer und Beispielorte stehen in getrennten Behältern (`#results` / `#examples`), damit kein Vorschlag als Treffer gelesen wird.
 
 <a id="de-roadmap"></a>
 

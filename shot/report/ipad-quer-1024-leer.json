@@ -1,0 +1,131 @@
+{
+ "viewport": "1024x768",
+ "dok_hoehe": 1887,
+ "horizontaler_Scroll": "nein",
+ "band": {
+  "versteckt": true
+ },
+ "karte": null,
+ "leerzustand": "emptyState y=1260 | Karte y=259 | Karte UEBER Text (order -1 wirkt)",
+ "kleine_Schrift": [],
+ "farben": [],
+ "kontrast": [
+  {
+   "c": 3.03,
+   "fs": 11.5,
+   "needed": 4.5,
+   "t": "Tipp: Auf die Karte tippen, um e",
+   "col": "rgb(85, 102, 115)",
+   "sel": "body > div.wrap > div#mid > section#dekarte > div.dk-body > aside.dk-side > div.dk-hint"
+  },
+  {
+   "c": 2.91,
+   "fs": 11.2,
+   "needed": 4.5,
+   "t": "Modell-Raster ~0,2° · Stand Di 1",
+   "col": "rgb(85, 102, 115)",
+   "sel": "body > div.wrap > div#mid > section#dekarte > div.dk-foot"
+  }
+ ],
+ "abgeschnitten": [
+  {
+   "what": "senkrecht",
+   "sh": 613,
+   "ch": 384,
+   "t": "Warnung vor starker Rauchentwick",
+   "sel": "body > div.wrap > div#mid > section#dekarte > details.bbk-panel > ul.bbk-list"
+  }
+ ],
+ "kleine_taps": [
+  {
+   "w": 120,
+   "h": 34,
+   "t": "groß ansehen →",
+   "sel": "body > div.wrap > div#mid > section#dekarte > div.dk-top > a.dk-link"
+  },
+  {
+   "w": 796,
+   "h": 28,
+   "t": "Bevölkerungsschutz (BBK) —",
+   "sel": "body > div.wrap > div#mid > section#dekarte > details.bbk-panel > summary"
+  },
+  {
+   "w": 13,
+   "h": 13,
+   "t": "",
+   "sel": "body > div.wrap > div#mid > section#dekarte > details.bbk-panel > label > input"
+  },
+  {
+   "w": 334,
+   "h": 21,
+   "t": "Originalmeldung und Handlu",
+   "sel": "body > div.wrap > div#mid > section#dekarte > details.bbk-panel > ul.bbk-list > li.bbk-item > a"
+  },
+  {
+   "w": 334,
+   "h": 21,
+   "t": "Originalmeldung und Handlu",
+   "sel": "body > div.wrap > div#mid > section#dekarte > details.bbk-panel > ul.bbk-list > li.bbk-item > a"
+  },
+  {
+   "w": 334,
+   "h": 21,
+   "t": "Originalmeldung und Handlu",
+   "sel": "body > div.wrap > div#mid > section#dekarte > details.bbk-panel > ul.bbk-list > li.bbk-item > a"
+  },
+  {
+   "w": 334,
+   "h": 21,
+   "t": "Originalmeldung und Handlu",
+   "sel": "body > div.wrap > div#mid > section#dekarte > details.bbk-panel > ul.bbk-list > li.bbk-item > a"
+  },
+  {
+   "w": 58,
+   "h": 18,
+   "t": "Self-Reihe",
+   "sel": "body > div.wrap > footer > a"
+  },
+  {
+   "w": 64,
+   "h": 18,
+   "t": "Impressum",
+   "sel": "body > div.wrap > footer > a"
+  },
+  {
+   "w": 71,
+   "h": 18,
+   "t": "Datenschutz",
+   "sel": "body > div.wrap > footer > a"
+  }
+ ],
+ "kollisionen": [],
+ "oben_sichtbar": [
+  {
+   "sel": "div.wrap",
+   "y": 0,
+   "h": 1887,
+   "t": "SelfStorm Deine Unwetter-Ampel. Grün, gelb, orange oder rot "
+  },
+  {
+   "sel": "header",
+   "y": 41,
+   "h": 46,
+   "t": "SelfStorm Deine Unwetter-Ampel. Grün, gelb, orange oder rot "
+  },
+  {
+   "sel": "section.search",
+   "y": 113,
+   "h": 120,
+   "t": "📍 Suchen Tipp: Du kannst mehrere Orte hinzufügen. Beispiele"
+  },
+  {
+   "sel": "section#dekarte",
+   "y": 259,
+   "h": 942,
+   "t": "Deutschland-Karte Vorhersage aller Gefahren · amtliche DWD-W"
+  }
+ ],
+ "text_groessen": "11.2px:8 11.5px:30 11.8px:7 12px:3 12.8px:2 13.1px:5 13.6px:3 14.1px:11 14.4px:43 15.2px:9 16px:24 16.3px:1 17.3px:1 25.6px:1",
+ "filled": false,
+ "key": "ipad-quer-1024"
+}

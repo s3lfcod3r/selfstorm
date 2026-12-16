@@ -137,9 +137,20 @@
     color:var(--text);border-radius:999px;padding:6px 13px;min-height:34px;font-size:.78rem;font-weight:600;cursor:pointer;
     transition:border-color .2s var(--ease),background .2s var(--ease)}
   .band-go:hover{border-color:var(--c);background:color-mix(in srgb, var(--c) 12%, transparent)}
-  @media(max-width:520px){.band-sum{display:none}}
+  /* Phones: Ereignis und Zusammenfassung unter die Zeile, statt die Übersicht
+     ganz wegzuwerfen. Das Band bleibt so um drei Zeilen hoch statt vier. */
+  @media(max-width:520px){
+    .band{padding:11px 13px;gap:9px;font-size:.88rem}
+    .band-main{gap:2px 8px}
+    .band-x{flex-basis:100%;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.78rem}
+    .band-sum{display:block;flex-basis:100%;margin-left:0;white-space:normal;font-size:.72rem}
+  }
   .tb-actions{display:flex;gap:8px;flex-wrap:wrap}
   .tb-actions .btn{min-height:38px}
+  /* Sortieren ist ein Umschalter - der aktive Zustand muss sichtbar sein,
+     weil der Knopf auf dem Handy nur "Sortieren" steht (Kurvetitel in title). */
+  .tb-actions .btn[aria-pressed="true"]{border-color:var(--teal);color:var(--self-teal-bright);
+    background:color-mix(in srgb, var(--teal) 12%, var(--surface))}
 
   /* Location cards */
   #list{display:flex;flex-direction:column;gap:16px}
@@ -148,13 +159,22 @@
     box-shadow:var(--shadow);overflow:hidden;position:relative;
     transition:box-shadow .25s var(--ease);
   }
+  /* Farbkante links: die Ampelstufe ist damit auch am Rand der Kartenstapel
+     zu sehen, ohne dass erst eine Karte geoeffnet werden muss. */
+  .card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--green);opacity:.3}
+  .card.lv-2::before{background:var(--yellow);opacity:.85}
+  .card.lv-3::before{background:var(--orange);opacity:1;box-shadow:0 0 14px -3px var(--orange)}
+  .card.lv-4::before{background:var(--red);opacity:1;box-shadow:0 0 16px -3px var(--red)}
+  .card.loading::before,.card.failed::before{background:var(--border);opacity:1;box-shadow:none}
   .card-head{display:flex;align-items:center;gap:16px;padding:12px 18px 14px}
   /* Status-Leiste: Ampel-Symbol + Stufe + Ort — der wichtigste Blickfang je Karte */
   .status{display:flex;align-items:center;gap:11px;padding:13px 18px;border-bottom:1px solid var(--border)}
   .status .lamp{width:16px;height:16px;border-radius:50%;flex:none}
-  .status-word{font-size:1.02rem;font-weight:800;letter-spacing:.03em;text-transform:uppercase;white-space:nowrap}
+  .status-word{font-size:1.16rem;font-weight:800;letter-spacing:.03em;text-transform:uppercase;white-space:nowrap}
   .status-loc{flex:1;min-width:0;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .status-loc small{color:var(--muted);font-weight:400;margin-left:6px}
+  /* Auf dem Handy ist der Ort die Hauptsache, nicht die Region. */
+  @media(max-width:480px){.status-loc small{display:none}}
   .status .remove{position:static;flex:none;margin-left:auto}
   .now-line{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:7px}
   .now-temp{font-size:1.6rem;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
@@ -173,7 +193,7 @@
   .trust .dot{width:7px;height:7px;border-radius:50%;background:var(--teal);flex:none}
   .verdict{margin-top:9px;font-size:.95rem;color:var(--text)}
   .remove{
-    position:absolute;top:12px;right:12px;background:transparent;border:0;color:#5f6f85;
+    position:absolute;top:12px;right:12px;background:transparent;border:0;color:#8b9bb0;
     cursor:pointer;font-size:1.1rem;line-height:1;padding:8px;min-width:36px;min-height:36px;
     border-radius:8px;transition:color .2s,background .2s;
   }
@@ -219,7 +239,10 @@
   .tb-line{position:absolute;left:0;right:0;border-top:1px dashed currentColor;opacity:.42;pointer-events:none}
   .tb-thr{position:absolute;right:0;transform:translateY(-50%);pointer-events:none;
     font-size:.7rem;font-weight:700;line-height:1.4;padding:0 6px;border-radius:5px;letter-spacing:.02em;
-    background:rgba(13,17,23,.88);border:1px solid var(--border)}
+    background:rgba(10,13,18,.97);border:1px solid var(--border)}
+  /* Die beiden Schwellen liegen nur ~10px auseinander - woerter gleiche Seite
+     wuerden sich ueberdecken. Darum: eine links, eine rechts. */
+  .tb-thr.l{left:6px;right:auto}
   @media(max-width:400px){.tb-thr{display:none}}
   .trend-ax{position:relative;height:16px;margin-top:6px;font-size:.7rem;color:var(--muted)}
   .trend-ax span{position:absolute;transform:translateX(-50%);white-space:nowrap}
@@ -231,7 +254,11 @@
   .ol-lamp{width:13px;height:13px;border-radius:50%;flex:none}
   .ol-word{font-size:1rem;font-weight:800;letter-spacing:.02em;text-transform:uppercase;line-height:1}
   .ol-s{font-size:.74rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  @media(max-width:520px){.outlook{gap:10px}.ol-item+.ol-item{padding-left:10px}.ol-word{font-size:.88rem}.ol-s{white-space:normal;font-size:.7rem}}
+  /* Phones: "BEOBACHTEN" passt grossbuchstablich nicht in eine ~110px-Spalte,
+     ohne unter 11px Schrift zu rutschen (gemessen: 14px Uberlauf bei 390px).
+     Kleiner + normale Gross-/Kleinschreibung = passt, Wort bleibt ganz. */
+  @media(max-width:520px){.outlook{gap:10px}.ol-item+.ol-item{padding-left:10px}
+    .ol-word{font-size:.78rem;letter-spacing:0;text-transform:none}.ol-s{white-space:normal;font-size:.7rem}}
 
   /* "Details anzeigen" — Umschalter + zusatzliche Zahlenangaben */
   .det-foot{padding:12px 18px 16px;border-top:1px solid var(--border);background:rgba(0,0,0,.10)}
@@ -301,7 +328,8 @@
   .empty svg{width:44px;height:44px;opacity:.5;margin-bottom:10px}
 
   footer{margin-top:40px;color:var(--self-text-2);font-size:.82rem;line-height:1.7;text-align:center}
-  footer a{color:var(--muted);text-decoration:none;border-bottom:1px solid transparent}
+  footer a{color:var(--muted);text-decoration:none;border-bottom:1px solid transparent;
+    display:inline-block;padding:5px 4px;border-radius:6px}
   footer a:hover{color:var(--teal);border-color:var(--teal)}
   .disclaimer{
     margin-top:22px;
@@ -365,18 +393,19 @@
 
   <section class="search">
     <div class="search-row">
-      <input id="q" type="text" placeholder="Ort oder Postleitzahl eingeben — z. B. Hamburg oder 20095" autocomplete="off" />
+      <input id="q" type="text" placeholder="Ort oder PLZ" aria-label="Ort oder Postleitzahl" autocomplete="off" />
       <button class="btn ghost" id="geo" title="Meinen Standort verwenden" aria-label="Meinen Standort verwenden">📍</button>
       <button class="btn" id="add">Suchen</button>
     </div>
-    <div class="hint" id="hint">Tipp: Du kannst mehrere Orte hinzufügen. Beispiele:</div>
-    <div class="chips" id="results"></div>
+    <div class="hint" id="hint">Tipp: Ort oder Postleitzahl, auch mehrere. Beispiele:</div>
+    <div class="chips" id="examples"></div>
+    <div class="chips" id="results" aria-live="polite"></div>
   </section>
 
   <div class="toolbar" id="toolbar" hidden>
     <span class="updated" id="updated" role="status" aria-live="polite"></span>
     <span class="tb-actions">
-      <button class="btn ghost" id="sort" type="button" aria-pressed="false">Nach Warnstufe sortieren</button>
+      <button class="btn ghost" id="sort" type="button" aria-pressed="false" title="Nach Warnstufe sortieren">Sortieren</button>
       <button class="btn ghost" id="refresh" type="button">Aktualisieren</button>
     </span>
   </div>

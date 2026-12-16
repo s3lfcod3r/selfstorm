@@ -1,0 +1,147 @@
+{
+ "bbk": {
+  "dokHoehe": 4436,
+  "dekarte": {
+   "y": 2207,
+   "h": 1658,
+   "x": 16,
+   "w": 358,
+   "bottom": 3864
+  },
+  "dekarteOverflow": "visible",
+  "footer": {
+   "y": 4283,
+   "h": 89,
+   "x": 16,
+   "w": 358,
+   "bottom": 4372
+  },
+  "liste": {
+   "y": 4167,
+   "h": 384,
+   "x": 46,
+   "w": 298,
+   "bottom": 4551
+  },
+  "listeSichtbar": true,
+  "treffer_im_Listenmittig": "div.det-foot",
+  "kette": [
+   {
+    "el": "ul.bbk-list",
+    "y": 4167,
+    "h": 384,
+    "x": 46,
+    "w": 298,
+    "bottom": 4551,
+    "overflowY": "auto",
+    "display": "block",
+    "pos": "static",
+    "sh": 925,
+    "ch": 384
+   },
+   {
+    "el": "details.bbk-panel",
+    "y": 3765,
+    "h": 86,
+    "x": 29,
+    "w": 332,
+    "bottom": 3851,
+    "overflowY": "visible",
+    "display": "block",
+    "pos": "static",
+    "sh": 84,
+    "ch": 84
+   },
+   {
+    "el": "section#dekarte.dk",
+    "y": 2207,
+    "h": 1658,
+    "x": 16,
+    "w": 358,
+    "bottom": 3864,
+    "overflowY": "visible",
+    "display": "block",
+    "pos": "static",
+    "sh": 1656,
+    "ch": 1656
+   },
+   {
+    "el": "div#mid.mid",
+    "y": 396,
+    "h": 3475,
+    "x": 16,
+    "w": 358,
+    "bottom": 3870,
+    "overflowY": "visible",
+    "display": "flex",
+    "pos": "static",
+    "sh": 3475,
+    "ch": 3475
+   },
+   {
+    "el": "div.wrap",
+    "y": 0,
+    "h": 4436,
+    "x": 0,
+    "w": 390,
+    "bottom": 4436,
+    "overflowY": "visible",
+    "display": "block",
+    "pos": "static",
+    "sh": 4436,
+    "ch": 4436
+   },
+   {
+    "el": "body",
+    "y": 0,
+    "h": 4436,
+    "x": 0,
+    "w": 390,
+    "bottom": 4436,
+    "overflowY": "visible",
+    "display": "block",
+    "pos": "static",
+    "sh": 4436,
+    "ch": 4436
+   }
+  ]
+ },
+ "band": {
+  "band": {
+   "w": 358,
+   "h": 129
+  },
+  "main": {
+   "w": 207,
+   "h": 103
+  },
+  "button": {
+   "w": 82,
+   "h": 34
+  },
+  "sum_sichtbar": false,
+  "sum": null
+ },
+ "ol": {
+  "ist": {
+   "ueber_px": 14,
+   "wo": "Beobachten @14px"
+  },
+  "k1_kleiner": {
+   "ueber_px": 0,
+   "wo": ""
+  },
+  "k2_klein_und_kursivfrei": {
+   "ueber_px": 0,
+   "wo": ""
+  },
+  "k3_nur_klein": {
+   "ueber_px": 0,
+   "wo": ""
+  },
+  "k4_minmax0": {
+   "ueber_px": 0,
+   "wo": ""
+  }
+ }
+}

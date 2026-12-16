@@ -1,0 +1,194 @@
+{
+ "viewport": "360x740",
+ "dok_hoehe": 4491,
+ "horizontaler_Scroll": "nein",
+ "band": {
+  "w": 328,
+  "h": 109,
+  "text": "BEOBACHTEN in Oberstdorf Frost ab Fr 05 Uhr zur Karte",
+  "kinder": [
+   {
+    "sel": "span.band-lamp",
+    "w": 13,
+    "h": 13,
+    "oben": 48
+   },
+   {
+    "sel": "span.band-main",
+    "w": 177,
+    "h": 83,
+    "oben": 13
+   },
+   {
+    "sel": "button.band-go",
+    "w": 82,
+    "h": 34,
+    "oben": 37
+   }
+  ]
+ },
+ "karte": {
+  "w": 328,
+  "h": 463,
+  "y": 530,
+  "stufe": {
+   "w": 326,
+   "h": 63,
+   "fs": "16px",
+   "col": "rgb(238, 244, 247)",
+   "t": "RUHIG BerlinBerlin, Deutschland ✕"
+  },
+  "name": null,
+  "toggles": 1
+ },
+ "leerzustand": "emptyState versteckt | Karte y=2238 | Karte UNTER Text",
+ "kleine_Schrift": [],
+ "farben": [],
+ "kontrast": [
+  {
+   "c": 2.81,
+   "fs": 17.6,
+   "needed": 4.5,
+   "t": "✕",
+   "col": "rgb(95, 111, 133)",
+   "sel": "body > div.wrap > div#mid > main#list > div#card-52_520_13_405 > div.status > button.remove"
+  },
+  {
+   "c": 2.81,
+   "fs": 17.6,
+   "needed": 4.5,
+   "t": "✕",
+   "col": "rgb(95, 111, 133)",
+   "sel": "body > div.wrap > div#mid > main#list > div#card-53_550_9_990 > div.status > button.remove"
+  },
+  {
+   "c": 2.62,
+   "fs": 17.6,
+   "needed": 4.5,
+   "t": "✕",
+   "col": "rgb(95, 111, 133)",
+   "sel": "body > div.wrap > div#mid > main#list > div#card-47_400_10_270 > div.status > button.remove"
+  },
+  {
+   "c": 3.03,
+   "fs": 11.5,
+   "needed": 4.5,
+   "t": "Tipp: Auf die Karte tippen, um e",
+   "col": "rgb(85, 102, 115)",
+   "sel": "body > div.wrap > div#mid > section#dekarte > div.dk-body > aside.dk-side > div.dk-hint"
+  },
+  {
+   "c": 2.91,
+   "fs": 11.2,
+   "needed": 4.5,
+   "t": "Modell-Raster ~0,2° · Stand Di 1",
+   "col": "rgb(85, 102, 115)",
+   "sel": "body > div.wrap > div#mid > section#dekarte > div.dk-foot"
+  }
+ ],
+ "abgeschnitten": [
+  {
+   "what": "waagerecht",
+   "sw": 161,
+   "cw": 149,
+   "t": "BerlinBerlin, Deutschland",
+   "sel": "body > div.wrap > div#mid > main#list > div#card-52_520_13_405 > div.status > span.status-loc"
+  },
+  {
+   "what": "waagerecht",
+   "sw": 210,
+   "cw": 149,
+   "t": "HamburgHamburg, Deutschland",
+   "sel": "body > div.wrap > div#mid > main#list > div#card-53_550_9_990 > div.status > span.status-loc"
+  },
+  {
+   "what": "waagerecht",
+   "sw": 351,
+   "cw": 326,
+   "t": "Beobachten\n        OberstdorfBay",
+   "sel": "body > div.wrap > div#mid > main#list > div#card-47_400_10_270"
+  },
+  {
+   "what": "waagerecht",
+   "sw": 205,
+   "cw": 88,
+   "t": "OberstdorfBayern, Deutschland",
+   "sel": "body > div.wrap > div#mid > main#list > div#card-47_400_10_270 > div.status > span.status-loc"
+  },
+  {
+   "what": "senkrecht",
+   "sh": 1069,
+   "ch": 384,
+   "t": "Warnung vor starker Rauchentwick",
+   "sel": "body > div.wrap > div#mid > section#dekarte > details.bbk-panel > ul.bbk-list"
+  }
+ ],
+ "kleine_taps": [
+  {
+   "w": 120,
+   "h": 34,
+   "t": "groß ansehen →",
+   "sel": "body > div.wrap > div#mid > section#dekarte > div.dk-top > a.dk-link"
+  },
+  {
+   "w": 13,
+   "h": 13,
+   "t": "",
+   "sel": "body > div.wrap > div#mid > section#dekarte > details.bbk-panel > label > input"
+  },
+  {
+   "w": 58,
+   "h": 18,
+   "t": "Self-Reihe",
+   "sel": "body > div.wrap > footer > a"
+  },
+  {
+   "w": 64,
+   "h": 18,
+   "t": "Impressum",
+   "sel": "body > div.wrap > footer > a"
+  },
+  {
+   "w": 71,
+   "h": 18,
+   "t": "Datenschutz",
+   "sel": "body > div.wrap > footer > a"
+  }
+ ],
+ "kollisionen": [
+  {
+   "was": "tb-thr vs svg",
+   "deckung_x_px": 0,
+   "rel_svg": "label x 0..0 von 0px"
+  }
+ ],
+ "oben_sichtbar": [
+  {
+   "sel": "div.wrap",
+   "y": 0,
+   "h": 4491,
+   "t": "SelfStorm Deine Unwetter-Ampel. Grün, gelb, orange oder rot "
+  },
+  {
+   "sel": "header",
+   "y": 20,
+   "h": 100,
+   "t": "SelfStorm Deine Unwetter-Ampel. Grün, gelb, orange oder rot "
+  },
+  {
+   "sel": "section.search",
+   "y": 146,
+   "h": 86,
+   "t": "📍 Suchen Weitere Orte? Einfach oben suchen."
+  },
+  {
+   "sel": "main#list",
+   "y": 530,
+   "h": 1682,
+   "t": "RUHIG BerlinBerlin, Deutschland ✕ 10° 🌧 Regen gefühlt 8° 🌬"
+  }
+ ],
+ "text_groessen": "11.2px:21 11.5px:30 11.8px:16 12.2px:4 12.5px:5 12.8px:2 13.1px:13 13.3px:3 13.6px:5 14.1px:20 14.4px:44 14.7px:2 15.2px:14 16px:28 16.3px:4 17.3px:1 17.6px:3 25.6px:4",
+ "filled": true,
+ "key": "klein-360"
+}

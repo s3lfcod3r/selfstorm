@@ -1,0 +1,68 @@
+PASS  Stufenwort bleibt in der Karte (desktop 1440)  | schlimmster Fall: Beobachten/Unwetter, 0px ueber Rand
+PASS  Placeholder passt ins Feld (desktop 1440)  | "Ort oder PLZ" 92px in 680px
+PASS  Band bleibt kompakt, Uebersicht bleibt da (desktop 1440)  | 60px hoch, Zusammenfassung sichtbar, Ereignis ganz
+PASS  Beide Werkzeug-Knoepfe in einer Zeile (desktop 1440)  | 38px hoch: Sortieren | Aktualisieren
+PASS  Kontrast WCAG-ueall (desktop 1440, zugeklappt)  | keine Unterschriften
+PASS  Schrift und Klickflaechen (desktop 1440, zugeklappt)  | nichts unter 11px / 24px
+PASS  Kein horizontaler Scroll (desktop 1440)
+PASS  Schwell-Woerter im Verlauf ueberdecken sich nicht (desktop 1440)  | 6 Labels, 0px 
+PASS  Kontrast/Klickflaechen aufgeklappt (desktop 1440)  |  sauber
+PASS  Farbkante an jeder Karte (desktop 1440)  | undefined 4px rgb(63, 181, 107)
+PASS  BBK-Liste auf dem Handy kuerzer (desktop 1440)  | Liste 384px, Kartenabschnitt 1592px, Dokument 5985px
+PASS  Kein JavaScript-Fehler (desktop 1440)
+PASS  Stufenwort bleibt in der Karte (tablet 834)  | schlimmster Fall: Beobachten/Unwetter, 0px ueber Rand
+PASS  Placeholder passt ins Feld (tablet 834)  | "Ort oder PLZ" 92px in 594px
+PASS  Band bleibt kompakt, Uebersicht bleibt da (tablet 834)  | 76px hoch, Zusammenfassung sichtbar, Ereignis ganz
+PASS  Beide Werkzeug-Knoepfe in einer Zeile (tablet 834)  | 38px hoch: Sortieren | Aktualisieren
+PASS  Kontrast WCAG-ueall (tablet 834, zugeklappt)  | keine Unterschriften
+PASS  Schrift und Klickflaechen (tablet 834, zugeklappt)  | nichts unter 11px / 24px
+PASS  Kein horizontaler Scroll (tablet 834)
+PASS  Schwell-Woerter im Verlauf ueberdecken sich nicht (tablet 834)  | 6 Labels, 0px 
+PASS  Kontrast/Klickflaechen aufgeklappt (tablet 834)  |  sauber
+PASS  Farbkante an jeder Karte (tablet 834)  | undefined 4px rgb(63, 181, 107)
+PASS  BBK-Liste auf dem Handy kuerzer (tablet 834)  | Liste 384px, Kartenabschnitt 1548px, Dokument 5950px
+PASS  Kein JavaScript-Fehler (tablet 834)
+PASS  Stufenwort bleibt in der Karte (handy 390)  | schlimmster Fall: Beobachten/Unwetter, 0px ueber Rand
+PASS  Placeholder passt ins Feld (handy 390)  | "Ort oder PLZ" 92px in 174px
+PASS  Band bleibt kompakt, Uebersicht bleibt da (handy 390)  | 85px hoch, Zusammenfassung sichtbar, Ereignis mit Ellipse
+PASS  Beide Werkzeug-Knoepfe in einer Zeile (handy 390)  | 38px hoch: Sortieren | Aktualisieren
+PASS  Kontrast WCAG-ueall (handy 390, zugeklappt)  | keine Unterschriften
+PASS  Schrift und Klickflaechen (handy 390, zugeklappt)  | nichts unter 11px / 24px
+PASS  Kein horizontaler Scroll (handy 390)
+PASS  Schwell-Woerter im Verlauf ueberdecken sich nicht (handy 390)  | 0 Labels, 0px 
+PASS  Kontrast/Klickflaechen aufgeklappt (handy 390)  |  sauber
+PASS  Farbkante an jeder Karte (handy 390)  | undefined 4px rgb(63, 181, 107)
+PASS  BBK-Liste auf dem Handy kuerzer (handy 390)  | Liste 240px, Kartenabschnitt 2257px, Dokument 7991px
+PASS  Kein JavaScript-Fehler (handy 390)
+PASS  Stufenwort bleibt in der Karte (handy 360)  | schlimmster Fall: Beobachten/Unwetter, 0px ueber Rand
+PASS  Placeholder passt ins Feld (handy 360)  | "Ort oder PLZ" 92px in 144px
+PASS  Band bleibt kompakt, Uebersicht bleibt da (handy 360)  | 108px hoch, Zusammenfassung sichtbar, Ereignis mit Ellipse
+PASS  Beide Werkzeug-Knoepfe in einer Zeile (handy 360)  | 38px hoch: Sortieren | Aktualisieren
+PASS  Kontrast WCAG-ueall (handy 360, zugeklappt)  | keine Unterschriften
+PASS  Schrift und Klickflaechen (handy 360, zugeklappt)  | nichts unter 11px / 24px
+PASS  Kein horizontaler Scroll (handy 360)
+PASS  Schwell-Woerter im Verlauf ueberdecken sich nicht (handy 360)  | 0 Labels, 0px 
+PASS  Kontrast/Klickflaechen aufgeklappt (handy 360)  |  sauber
+PASS  Farbkante an jeder Karte (handy 360)  | undefined 4px rgb(63, 181, 107)
+PASS  BBK-Liste auf dem Handy kuerzer (handy 360)  | Liste 240px, Kartenabschnitt 2239px, Dokument 8944px
+PASS  Kein JavaScript-Fehler (handy 360)
+PASS  Beispiele und Treffer sind getrennte Behaelter  | Beispiele 3, Treffer 0
+PASS  Live-Suche ohne Enter (handy 390)  | 8 Treffer: Köln Nordrhein-Westfalen, DE | Kolna Uttarakhand, IN | Kolno Woiwodschaft Podlachien, PL
+PASS  Beispiele verschwinden beim Tippen  | ausgeblendet
+PASS  Deutschland steht bei den Treffern vorn  | erster Treffer: Köln Nordrhein-Westfalen, DE
+PASS  Beispiele kommen zurueck, wenn das Feld leer ist
+PASS  Postleitzahl + Enter funktioniert weiter  | 20095 Hamburg Sankt Georg Deutschland | 20095 Hamburg Deutschland
+PASS  Ort wird zur Karte  | Keine Daten / 20095 Hamburg Sankt GeorgDeutschland
+PASS  Kein JavaScript-Fehler bei der Suche
+PASS  Beispiele und Treffer sind getrennte Behaelter  | Beispiele 3, Treffer 0
+PASS  Live-Suche ohne Enter (desktop 1440)  | 8 Treffer: Köln Nordrhein-Westfalen, DE | Kolna Uttarakhand, IN | Kolno Woiwodschaft Podlachien, PL
+PASS  Beispiele verschwinden beim Tippen  | ausgeblendet
+PASS  Deutschland steht bei den Treffern vorn  | erster Treffer: Köln Nordrhein-Westfalen, DE
+PASS  Beispiele kommen zurueck, wenn das Feld leer ist
+PASS  Postleitzahl + Enter funktioniert weiter  | 20095 Hamburg Sankt Georg Deutschland | 20095 Hamburg Deutschland
+PASS  Ort wird zur Karte  | Keine Daten / 20095 Hamburg Sankt GeorgDeutschland
+PASS  Kein JavaScript-Fehler bei der Suche
+PASS  Sortieren nach Warnstufe wirkt  | Beobachten > Ruhig > Ruhig
+PASS  Kurzer Knopf, vollstaendiger Name  | "Sortiert: Warnstufe" / aria-label "Sortiert nach Warnstufe"
+PASS  Sortierung bleibt nach Neuladen
+PASS  Heute-Band unveraendert in Ordnung  | #f4c534 | BEOBACHTEN in Oberstdorf Frost ab Fr 05 Uhr 1 BEOBACHTEN · 2

@@ -1,0 +1,368 @@
+{
+ "k": "handy",
+ "zuvor": {
+  "band_versteckt": false,
+  "band_c": "#f4c534",
+  "band_hintergrund": "color(srgb 0.199451 0.192549 0.14251)",
+  "lamp_farbe": "rgb(244, 197, 52)",
+  "lamp_leuchtet": "rgb(244, 197, 52) 0px 0px 10px 0px",
+  "band_kinder": [
+   "band-lamp=",
+   "band-main=Beobachten in Oberstdorf F",
+   "band-go=zur Karte"
+  ],
+  "streifen": [
+   {
+    "f": "#e5484d",
+    "o": ".1",
+    "h": 22
+   },
+   {
+    "f": "#f5892f",
+    "o": "0.07",
+    "h": 10
+   },
+   {
+    "f": "#f4c534",
+    "o": "0.06",
+    "h": 10
+   }
+  ],
+  "linien": [
+   {
+    "top": "34.38%",
+    "border": "dashed 1px rgb(229, 72, 77)",
+    "h": 0
+   },
+   {
+    "top": "49.38%",
+    "border": "dashed 1px rgb(245, 137, 47)",
+    "h": 0
+   },
+   {
+    "top": "34.38%",
+    "border": "dashed 1px rgb(229, 72, 77)",
+    "h": 0
+   },
+   {
+    "top": "49.38%",
+    "border": "dashed 1px rgb(245, 137, 47)",
+    "h": 0
+   },
+   {
+    "top": "34.38%",
+    "border": "dashed 1px rgb(229, 72, 77)",
+    "h": 0
+   },
+   {
+    "top": "49.38%",
+    "border": "dashed 1px rgb(245, 137, 47)",
+    "h": 0
+   }
+  ],
+  "stufen_woerter": [
+   {
+    "t": "Unwetter",
+    "x": 0,
+    "y": 0,
+    "w": 0,
+    "h": 0,
+    "sichtbar": false
+   },
+   {
+    "t": "Warnung",
+    "x": 0,
+    "y": 0,
+    "w": 0,
+    "h": 0,
+    "sichtbar": false
+   },
+   {
+    "t": "Unwetter",
+    "x": 0,
+    "y": 0,
+    "w": 0,
+    "h": 0,
+    "sichtbar": false
+   },
+   {
+    "t": "Warnung",
+    "x": 0,
+    "y": 0,
+    "w": 0,
+    "h": 0,
+    "sichtbar": false
+   },
+   {
+    "t": "Unwetter",
+    "x": 0,
+    "y": 0,
+    "w": 0,
+    "h": 0,
+    "sichtbar": false
+   },
+   {
+    "t": "Warnung",
+    "x": 0,
+    "y": 0,
+    "w": 0,
+    "h": 0,
+    "sichtbar": false
+   }
+  ],
+  "karten_reihenfolge": [
+   "52_520_13_405:Ruhig",
+   "53_550_9_990:Ruhig",
+   "47_400_10_270:Beobachten"
+  ],
+  "sort_label": "Nach Warnstufe sortieren",
+  "sort_gedrueckt": "false"
+ },
+ "nach_sortierung": {
+  "band_versteckt": false,
+  "band_c": "#f4c534",
+  "band_hintergrund": "color(srgb 0.199451 0.192549 0.14251)",
+  "lamp_farbe": "rgb(244, 197, 52)",
+  "lamp_leuchtet": "rgb(244, 197, 52) 0px 0px 10px 0px",
+  "band_kinder": [
+   "band-lamp=",
+   "band-main=Beobachten in Oberstdorf F",
+   "band-go=zur Karte"
+  ],
+  "streifen": [
+   {
+    "f": "#e5484d",
+    "o": ".1",
+    "h": 22
+   },
+   {
+    "f": "#f5892f",
+    "o": "0.07",
+    "h": 10
+   },
+   {
+    "f": "#f4c534",
+    "o": "0.06",
+    "h": 10
+   }
+  ],
+  "linien": [
+   {
+    "top": "34.38%",
+    "border": "dashed 1px rgb(229, 72, 77)",
+    "h": 0
+   },
+   {
+    "top": "49.38%",
+    "border": "dashed 1px rgb(245, 137, 47)",
+    "h": 0
+   },
+   {
+    "top": "34.38%",
+    "border": "dashed 1px rgb(229, 72, 77)",
+    "h": 0
+   },
+   {
+    "top": "49.38%",
+    "border": "dashed 1px rgb(245, 137, 47)",
+    "h": 0
+   },
+   {
+    "top": "34.38%",
+    "border": "dashed 1px rgb(229, 72, 77)",
+    "h": 0
+   },
+   {
+    "top": "49.38%",
+    "border": "dashed 1px rgb(245, 137, 47)",
+    "h": 0
+   }
+  ],
+  "stufen_woerter": [
+   {
+    "t": "Unwetter",
+    "x": 0,
+    "y": 0,
+    "w": 0,
+    "h": 0,
+    "sichtbar": false
+   },
+   {
+    "t": "Warnung",
+    "x": 0,
+    "y": 0,
+    "w": 0,
+    "h": 0,
+    "sichtbar": false
+   },
+   {
+    "t": "Unwetter",
+    "x": 0,
+    "y": 0,
+    "w": 0,
+    "h": 0,
+    "sichtbar": false
+   },
+   {
+    "t": "Warnung",
+    "x": 0,
+    "y": 0,
+    "w": 0,
+    "h": 0,
+    "sichtbar": false
+   },
+   {
+    "t": "Unwetter",
+    "x": 0,
+    "y": 0,
+    "w": 0,
+    "h": 0,
+    "sichtbar": false
+   },
+   {
+    "t": "Warnung",
+    "x": 0,
+    "y": 0,
+    "w": 0,
+    "h": 0,
+    "sichtbar": false
+   }
+  ],
+  "karten_reihenfolge": [
+   "47_400_10_270:Beobachten",
+   "52_520_13_405:Ruhig",
+   "53_550_9_990:Ruhig"
+  ],
+  "sort_label": "Sortiert nach Warnstufe",
+  "sort_gedrueckt": "true"
+ },
+ "nach_neuladen": {
+  "band_versteckt": false,
+  "band_c": "#f4c534",
+  "band_hintergrund": "color(srgb 0.199451 0.192549 0.14251)",
+  "lamp_farbe": "rgb(244, 197, 52)",
+  "lamp_leuchtet": "rgb(244, 197, 52) 0px 0px 10px 0px",
+  "band_kinder": [
+   "band-lamp=",
+   "band-main=Beobachten in Oberstdorf F",
+   "band-go=zur Karte"
+  ],
+  "streifen": [
+   {
+    "f": "#e5484d",
+    "o": ".1",
+    "h": 22
+   },
+   {
+    "f": "#f5892f",
+    "o": "0.07",
+    "h": 10
+   },
+   {
+    "f": "#f4c534",
+    "o": "0.06",
+    "h": 10
+   }
+  ],
+  "linien": [
+   {
+    "top": "34.38%",
+    "border": "dashed 1px rgb(229, 72, 77)",
+    "h": 0
+   },
+   {
+    "top": "49.38%",
+    "border": "dashed 1px rgb(245, 137, 47)",
+    "h": 0
+   },
+   {
+    "top": "34.38%",
+    "border": "dashed 1px rgb(229, 72, 77)",
+    "h": 0
+   },
+   {
+    "top": "49.38%",
+    "border": "dashed 1px rgb(245, 137, 47)",
+    "h": 0
+   },
+   {
+    "top": "34.38%",
+    "border": "dashed 1px rgb(229, 72, 77)",
+    "h": 0
+   },
+   {
+    "top": "49.38%",
+    "border": "dashed 1px rgb(245, 137, 47)",
+    "h": 0
+   }
+  ],
+  "stufen_woerter": [
+   {
+    "t": "Unwetter",
+    "x": 0,
+    "y": 0,
+    "w": 0,
+    "h": 0,
+    "sichtbar": false
+   },
+   {
+    "t": "Warnung",
+    "x": 0,
+    "y": 0,
+    "w": 0,
+    "h": 0,
+    "sichtbar": false
+   },
+   {
+    "t": "Unwetter",
+    "x": 0,
+    "y": 0,
+    "w": 0,
+    "h": 0,
+    "sichtbar": false
+   },
+   {
+    "t": "Warnung",
+    "x": 0,
+    "y": 0,
+    "w": 0,
+    "h": 0,
+    "sichtbar": false
+   },
+   {
+    "t": "Unwetter",
+    "x": 0,
+    "y": 0,
+    "w": 0,
+    "h": 0,
+    "sichtbar": false
+   },
+   {
+    "t": "Warnung",
+    "x": 0,
+    "y": 0,
+    "w": 0,
+    "h": 0,
+    "sichtbar": false
+   }
+  ],
+  "karten_reihenfolge": [
+   "47_400_10_270:Beobachten",
+   "52_520_13_405:Ruhig",
+   "53_550_9_990:Ruhig"
+  ],
+  "sort_label": "Sortiert nach Warnstufe",
+  "sort_gedrueckt": "true"
+ },
+ "sprung": {
+  "geklickt": true,
+  "zielkarte": "card-47_400_10_270",
+  "oben_im_screen": 499
+ },
+ "fokus": {
+  "element": "button.remove",
+  "outline": "2px solid rgb(51, 167, 140)",
+  "offset": "2px"
+ },
+ "reduced_motion": "1e-05s"
+}

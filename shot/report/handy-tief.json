@@ -1,0 +1,818 @@
+{
+ "key": "handy",
+ "zugeschlagen": {
+  "viewport": "390x844",
+  "suender": [
+   {
+    "karte": "card-47_400_10_270",
+    "el": "small",
+    "rechts_ueber": 22,
+    "sw": 0,
+    "cw": 0,
+    "ow": "visible",
+    "t": "Bayern, Deutschland"
+   },
+   {
+    "karte": "card-47_400_10_270",
+    "el": "span.ol-word",
+    "rechts_ueber": 14,
+    "sw": 100,
+    "cw": 100,
+    "ow": "visible",
+    "t": "Beobachten"
+   }
+  ],
+  "toolbar": {
+   "box": {
+    "x": 16,
+    "y": 254,
+    "w": 358,
+    "h": 116,
+    "right": 374
+   },
+   "kinder": [
+    {
+     "el": "span#updated",
+     "x": 16,
+     "y": 254,
+     "w": 117,
+     "h": 20,
+     "right": 133,
+     "text": "Stand: Di., 20:22 Uhr"
+    },
+    {
+     "el": "span.tb-actions",
+     "x": 16,
+     "y": 286,
+     "w": 358,
+     "h": 84,
+     "right": 374,
+     "text": "Nach Warnstufe sortieren Aktua"
+    }
+   ]
+  },
+  "bandTest": {
+   "w": 614,
+   "h": 60,
+   "main_h": 22,
+   "text": "UNWETTER in Sankt Augustin Schwere Gewitter, moglicherweise Orkan zur Karte"
+  },
+  "hier": [
+   {
+    "y": 519,
+    "x": 62,
+    "fs": "16.3",
+    "fw": "800",
+    "c": "63, 181, 107",
+    "e": "b.status-word",
+    "t": "Ruhig"
+   },
+   {
+    "y": 519,
+    "x": 129,
+    "fs": "16.0",
+    "fw": "600",
+    "c": "238, 244, 247",
+    "e": "span.status-loc",
+    "t": "Berlin"
+   },
+   {
+    "y": 523,
+    "x": 177,
+    "fs": "13.3",
+    "fw": "400",
+    "c": "138, 156, 170",
+    "e": "small",
+    "t": "Berlin, Deutschland"
+   },
+   {
+    "y": 513,
+    "x": 319,
+    "fs": "17.6",
+    "fw": "400",
+    "c": "95, 111, 133",
+    "e": "button.remove",
+    "t": "✕"
+   },
+   {
+    "y": 582,
+    "x": 35,
+    "fs": "25.6",
+    "fw": "800",
+    "c": "238, 244, 247",
+    "e": "span.now-temp",
+    "t": "10°"
+   },
+   {
+    "y": 588,
+    "x": 83,
+    "fs": "15.2",
+    "fw": "600",
+    "c": "238, 244, 247",
+    "e": "span.now-wx",
+    "t": "🌧 Regen"
+   },
+   {
+    "y": 590,
+    "x": 155,
+    "fs": "13.1",
+    "fw": "400",
+    "c": "138, 156, 170",
+    "e": "span.now-x",
+    "t": "gefühlt 8°"
+   },
+   {
+    "y": 590,
+    "x": 222,
+    "fs": "13.1",
+    "fw": "400",
+    "c": "138, 156, 170",
+    "e": "span.now-x",
+    "t": "🌬 26 km/h"
+   },
+   {
+    "y": 620,
+    "x": 35,
+    "fs": "15.2",
+    "fw": "400",
+    "c": "238, 244, 247",
+    "e": "div.verdict",
+    "t": "Ruhig — aktuell keine Wetterwarnung in den"
+   },
+   {
+    "y": 680,
+    "x": 17,
+    "fs": "14.4",
+    "fw": "400",
+    "c": "138, 156, 170",
+    "e": "div.nowcast",
+    "t": "🌤 Kein Regen in der nächsten Stunde"
+   },
+   {
+    "y": 739,
+    "x": 35,
+    "fs": "11.2",
+    "fw": "400",
+    "c": "138, 156, 170",
+    "e": "span",
+    "t": "Die nächsten 3 Tage"
+   },
+   {
+    "y": 766,
+    "x": 35,
+    "fs": "11.8",
+    "fw": "600",
+    "c": "138, 156, 170",
+    "e": "div.ol-h",
+    "t": "Nächste 24 Std"
+   },
+   {
+    "y": 790,
+    "x": 57,
+    "fs": "14.1",
+    "fw": "800",
+    "c": "63, 181, 107",
+    "e": "span.ol-word",
+    "t": "Ruhig"
+   },
+   {
+    "y": 808,
+    "x": 35,
+    "fs": "11.2",
+    "fw": "400",
+    "c": "138, 156, 170",
+    "e": "div.ol-s",
+    "t": "keine Gefahr in Sicht"
+   },
+   {
+    "y": 766,
+    "x": 156,
+    "fs": "11.8",
+    "fw": "600",
+    "c": "138, 156, 170",
+    "e": "div.ol-h",
+    "t": "In 24–48 Std"
+   },
+   {
+    "y": 790,
+    "x": 178,
+    "fs": "14.1",
+    "fw": "800",
+    "c": "63, 181, 107",
+    "e": "span.ol-word",
+    "t": "Ruhig"
+   },
+   {
+    "y": 808,
+    "x": 156,
+    "fs": "11.2",
+    "fw": "400",
+    "c": "138, 156, 170",
+    "e": "div.ol-s",
+    "t": "keine Gefahr in Sicht"
+   },
+   {
+    "y": 766,
+    "x": 266,
+    "fs": "11.8",
+    "fw": "600",
+    "c": "138, 156, 170",
+    "e": "div.ol-h",
+    "t": "In 48–72 Std"
+   },
+   {
+    "y": 790,
+    "x": 288,
+    "fs": "14.1",
+    "fw": "800",
+    "c": "63, 181, 107",
+    "e": "span.ol-word",
+    "t": "Ruhig"
+   },
+   {
+    "y": 808,
+    "x": 266,
+    "fs": "11.2",
+    "fw": "400",
+    "c": "138, 156, 170",
+    "e": "div.ol-s",
+    "t": "keine Gefahr in Sicht"
+   },
+   {
+    "y": 897,
+    "x": 84,
+    "fs": "12.5",
+    "fw": "600",
+    "c": "138, 156, 170",
+    "e": "span",
+    "t": "Mehr anzeigen"
+   },
+   {
+    "y": 899,
+    "x": 35,
+    "fs": "12.2",
+    "fw": "400",
+    "c": "138, 156, 170",
+    "e": "span.det-hint",
+    "t": "Verlauf, Temperatur, Wind & Zahlen"
+   }
+  ],
+  "trend": {
+   "box": {
+    "x": 0,
+    "y": 0,
+    "w": 0,
+    "h": 0,
+    "right": 0
+   },
+   "svg": {
+    "x": 0,
+    "y": 0,
+    "w": 0,
+    "h": 0,
+    "right": 0
+   },
+   "kurve": {
+    "bbox": {
+     "x": 0,
+     "w": 0
+    }
+   },
+   "thr": [
+    {
+     "t": "Unwetter",
+     "x": 0,
+     "y": null,
+     "w": 0,
+     "h": 0
+    },
+    {
+     "t": "Warnung",
+     "x": 0,
+     "y": null,
+     "w": 0,
+     "h": 0
+    }
+   ]
+  },
+  "karte": {
+   "box": {
+    "x": 16,
+    "y": 2207,
+    "w": 358,
+    "h": 1658,
+    "right": 374
+   },
+   "teile": {
+    ".dk-top": {
+     "x": 29,
+     "y": 2220,
+     "w": 332,
+     "h": 108,
+     "right": 361
+    },
+    "canvas": {
+     "x": 30,
+     "y": 2343,
+     "w": 330,
+     "h": 448,
+     "right": 360
+    },
+    ".dk-body": {
+     "x": 29,
+     "y": 2342,
+     "w": 332,
+     "h": 1360,
+     "right": 361
+    },
+    ".dk-side": {
+     "x": 29,
+     "y": 2964,
+     "w": 332,
+     "h": 738,
+     "right": 361
+    },
+    ".dk-strip": {
+     "x": 79,
+     "y": 2812,
+     "w": 233,
+     "h": 40,
+     "right": 312
+    },
+    ".dk-days": {
+     "x": 79,
+     "y": 2856,
+     "w": 233,
+     "h": 16,
+     "right": 312
+    },
+    ".bbk-panel": {
+     "x": 29,
+     "y": 3765,
+     "w": 332,
+     "h": 86,
+     "right": 361
+    },
+    ".bbk-list": {
+     "x": 46,
+     "y": 4167,
+     "w": 298,
+     "h": 384,
+     "right": 344
+    },
+    ".dk-foot": {
+     "x": 29,
+     "y": 3714,
+     "w": 332,
+     "h": 34,
+     "right": 361
+    },
+    ".dk-speed": {
+     "x": 322,
+     "y": 2819,
+     "w": 39,
+     "h": 34,
+     "right": 361
+    }
+   }
+  },
+  "reihenfolge": [
+   "div#band y=396",
+   "main#list y=499",
+   "div#emptyState y=0 (versteckt)",
+   "section#dekarte y=2207"
+  ],
+  "horizontal": false
+ },
+ "aufgeklappt": {
+  "viewport": "390x844",
+  "suender": [
+   {
+    "karte": "card-47_400_10_270",
+    "el": "small",
+    "rechts_ueber": 22,
+    "sw": 0,
+    "cw": 0,
+    "ow": "visible",
+    "t": "Bayern, Deutschland"
+   },
+   {
+    "karte": "card-47_400_10_270",
+    "el": "span.ol-word",
+    "rechts_ueber": 14,
+    "sw": 100,
+    "cw": 100,
+    "ow": "visible",
+    "t": "Beobachten"
+   }
+  ],
+  "toolbar": {
+   "box": {
+    "x": 16,
+    "y": 254,
+    "w": 358,
+    "h": 116,
+    "right": 374
+   },
+   "kinder": [
+    {
+     "el": "span#updated",
+     "x": 16,
+     "y": 254,
+     "w": 117,
+     "h": 20,
+     "right": 133,
+     "text": "Stand: Di., 20:22 Uhr"
+    },
+    {
+     "el": "span.tb-actions",
+     "x": 16,
+     "y": 286,
+     "w": 358,
+     "h": 84,
+     "right": 374,
+     "text": "Nach Warnstufe sortieren Aktua"
+    }
+   ]
+  },
+  "bandTest": {
+   "w": 614,
+   "h": 60,
+   "main_h": 22,
+   "text": "UNWETTER in Sankt Augustin Schwere Gewitter, moglicherweise Orkan zur Karte"
+  },
+  "hier": [
+   {
+    "y": 519,
+    "x": 62,
+    "fs": "16.3",
+    "fw": "800",
+    "c": "63, 181, 107",
+    "e": "b.status-word",
+    "t": "Ruhig"
+   },
+   {
+    "y": 519,
+    "x": 129,
+    "fs": "16.0",
+    "fw": "600",
+    "c": "238, 244, 247",
+    "e": "span.status-loc",
+    "t": "Berlin"
+   },
+   {
+    "y": 523,
+    "x": 177,
+    "fs": "13.3",
+    "fw": "400",
+    "c": "138, 156, 170",
+    "e": "small",
+    "t": "Berlin, Deutschland"
+   },
+   {
+    "y": 513,
+    "x": 319,
+    "fs": "17.6",
+    "fw": "400",
+    "c": "95, 111, 133",
+    "e": "button.remove",
+    "t": "✕"
+   },
+   {
+    "y": 582,
+    "x": 35,
+    "fs": "25.6",
+    "fw": "800",
+    "c": "238, 244, 247",
+    "e": "span.now-temp",
+    "t": "10°"
+   },
+   {
+    "y": 588,
+    "x": 83,
+    "fs": "15.2",
+    "fw": "600",
+    "c": "238, 244, 247",
+    "e": "span.now-wx",
+    "t": "🌧 Regen"
+   },
+   {
+    "y": 590,
+    "x": 155,
+    "fs": "13.1",
+    "fw": "400",
+    "c": "138, 156, 170",
+    "e": "span.now-x",
+    "t": "gefühlt 8°"
+   },
+   {
+    "y": 590,
+    "x": 222,
+    "fs": "13.1",
+    "fw": "400",
+    "c": "138, 156, 170",
+    "e": "span.now-x",
+    "t": "🌬 26 km/h"
+   },
+   {
+    "y": 620,
+    "x": 35,
+    "fs": "15.2",
+    "fw": "400",
+    "c": "238, 244, 247",
+    "e": "div.verdict",
+    "t": "Ruhig — aktuell keine Wetterwarnung in den"
+   },
+   {
+    "y": 680,
+    "x": 17,
+    "fs": "14.4",
+    "fw": "400",
+    "c": "138, 156, 170",
+    "e": "div.nowcast",
+    "t": "🌤 Kein Regen in der nächsten Stunde"
+   },
+   {
+    "y": 739,
+    "x": 35,
+    "fs": "11.2",
+    "fw": "400",
+    "c": "138, 156, 170",
+    "e": "span",
+    "t": "Die nächsten 3 Tage"
+   },
+   {
+    "y": 766,
+    "x": 35,
+    "fs": "11.8",
+    "fw": "600",
+    "c": "138, 156, 170",
+    "e": "div.ol-h",
+    "t": "Nächste 24 Std"
+   },
+   {
+    "y": 790,
+    "x": 57,
+    "fs": "14.1",
+    "fw": "800",
+    "c": "63, 181, 107",
+    "e": "span.ol-word",
+    "t": "Ruhig"
+   },
+   {
+    "y": 808,
+    "x": 35,
+    "fs": "11.2",
+    "fw": "400",
+    "c": "138, 156, 170",
+    "e": "div.ol-s",
+    "t": "keine Gefahr in Sicht"
+   },
+   {
+    "y": 766,
+    "x": 156,
+    "fs": "11.8",
+    "fw": "600",
+    "c": "138, 156, 170",
+    "e": "div.ol-h",
+    "t": "In 24–48 Std"
+   },
+   {
+    "y": 790,
+    "x": 178,
+    "fs": "14.1",
+    "fw": "800",
+    "c": "63, 181, 107",
+    "e": "span.ol-word",
+    "t": "Ruhig"
+   },
+   {
+    "y": 808,
+    "x": 156,
+    "fs": "11.2",
+    "fw": "400",
+    "c": "138, 156, 170",
+    "e": "div.ol-s",
+    "t": "keine Gefahr in Sicht"
+   },
+   {
+    "y": 766,
+    "x": 266,
+    "fs": "11.8",
+    "fw": "600",
+    "c": "138, 156, 170",
+    "e": "div.ol-h",
+    "t": "In 48–72 Std"
+   },
+   {
+    "y": 790,
+    "x": 288,
+    "fs": "14.1",
+    "fw": "800",
+    "c": "63, 181, 107",
+    "e": "span.ol-word",
+    "t": "Ruhig"
+   },
+   {
+    "y": 808,
+    "x": 266,
+    "fs": "11.2",
+    "fw": "400",
+    "c": "138, 156, 170",
+    "e": "div.ol-s",
+    "t": "keine Gefahr in Sicht"
+   },
+   {
+    "y": 890,
+    "x": 35,
+    "fs": "11.2",
+    "fw": "400",
+    "c": "138, 156, 170",
+    "e": "span",
+    "t": "Risiko-Verlauf · 3 Tage"
+   },
+   {
+    "y": 889,
+    "x": 257,
+    "fs": "11.5",
+    "fw": "400",
+    "c": "138, 156, 170",
+    "e": "span",
+    "t": "durchgehend ruhig"
+   },
+   {
+    "y": 986,
+    "x": 35,
+    "fs": "11.2",
+    "fw": "400",
+    "c": "138, 156, 170",
+    "e": "span",
+    "t": "jetzt"
+   },
+   {
+    "y": 986,
+    "x": 124,
+    "fs": "11.2",
+    "fw": "400",
+    "c": "138, 156, 170",
+    "e": "span",
+    "t": "+24 Std"
+   },
+   {
+    "y": 986,
+    "x": 232,
+    "fs": "11.2",
+    "fw": "400",
+    "c": "138, 156, 170",
+    "e": "span",
+    "t": "+48 Std"
+   },
+   {
+    "y": 986,
+    "x": 310,
+    "fs": "11.2",
+    "fw": "400",
+    "c": "138, 156, 170",
+    "e": "span",
+    "t": "Fr 19 Uhr"
+   }
+  ],
+  "trend": {
+   "box": {
+    "x": 35,
+    "y": 916,
+    "w": 320,
+    "h": 64,
+    "right": 355
+   },
+   "svg": {
+    "x": 35,
+    "y": 916,
+    "w": 320,
+    "h": 64,
+    "right": 355
+   },
+   "kurve": {
+    "bbox": {
+     "x": 0,
+     "w": 400
+    }
+   },
+   "thr": [
+    {
+     "t": "Unwetter",
+     "x": -35,
+     "y": null,
+     "w": 0,
+     "h": 0
+    },
+    {
+     "t": "Warnung",
+     "x": -35,
+     "y": null,
+     "w": 0,
+     "h": 0
+    }
+   ]
+  },
+  "karte": {
+   "box": {
+    "x": 16,
+    "y": 5182,
+    "w": 358,
+    "h": 1658,
+    "right": 374
+   },
+   "teile": {
+    ".dk-top": {
+     "x": 29,
+     "y": 5195,
+     "w": 332,
+     "h": 108,
+     "right": 361
+    },
+    "canvas": {
+     "x": 30,
+     "y": 5318,
+     "w": 330,
+     "h": 448,
+     "right": 360
+    },
+    ".dk-body": {
+     "x": 29,
+     "y": 5317,
+     "w": 332,
+     "h": 1360,
+     "right": 361
+    },
+    ".dk-side": {
+     "x": 29,
+     "y": 5939,
+     "w": 332,
+     "h": 738,
+     "right": 361
+    },
+    ".dk-strip": {
+     "x": 79,
+     "y": 5787,
+     "w": 233,
+     "h": 40,
+     "right": 312
+    },
+    ".dk-days": {
+     "x": 79,
+     "y": 5831,
+     "w": 233,
+     "h": 16,
+     "right": 312
+    },
+    ".bbk-panel": {
+     "x": 29,
+     "y": 6741,
+     "w": 332,
+     "h": 86,
+     "right": 361
+    },
+    ".bbk-list": {
+     "x": 46,
+     "y": 7143,
+     "w": 298,
+     "h": 384,
+     "right": 344
+    },
+    ".dk-foot": {
+     "x": 29,
+     "y": 6689,
+     "w": 332,
+     "h": 34,
+     "right": 361
+    },
+    ".dk-speed": {
+     "x": 322,
+     "y": 5794,
+     "w": 39,
+     "h": 34,
+     "right": 361
+    }
+   }
+  },
+  "reihenfolge": [
+   "div#band y=396",
+   "main#list y=499",
+   "div#emptyState y=0 (versteckt)",
+   "section#dekarte y=5182"
+  ],
+  "horizontal": false
+ },
+ "getappt": 3,
+ "suche": {
+  "box": {
+   "x": 16,
+   "y": 232,
+   "w": 358,
+   "h": 0
+  },
+  "eintrag": [],
+  "zeilen": 0
+ }
+}

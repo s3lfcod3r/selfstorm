@@ -2,6 +2,8 @@ name: SelfStorm Tests
 
 # Laeuft bei jedem Push und Pull Request: die Tests sind reine Node-Logik
 # (kein Browser, kein Netzwerk — fetch wird gemockt), dauern nur ein paar Sekunden.
+# Die Kalibrierungs-Tests laufen nur mit synthetischen Faellen (kein Netz noetig);
+# echte Fixtures (tests/fixtures/*.json) liegen nicht im Repo, bis die DWD-Werte eingetragen sind.
 
 on:
   push:
@@ -29,14 +31,15 @@ jobs:
         run: |
           for f in app.js forecast.js hazards.js bbk.js bbk-geo.js bbk-view.js legal.js \
                    map/dekarte.js map/build-grid.mjs map/build-orte.mjs map/build-gemeinden.mjs \
-                   warner/bbk-sync.mjs; do
+                   warner/bbk-sync.mjs tools/calibrate.js tools/calibrate-run.js; do
             node --check "$f" || exit 1
           done
 
       - name: Tests
         run: |
           fail=0
-          for f in tests/*.cjs; do
+          for f in tests/*.cjs tests/calibration.js; do
+            [ -f "$f" ] || continue
             printf '::group::%s\n' "$f"
             node "$f" || fail=1
             printf '::endgroup::\n'

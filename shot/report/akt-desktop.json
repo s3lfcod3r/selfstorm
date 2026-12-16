@@ -1,0 +1,63 @@
+{
+ "k": "desktop",
+ "placeholder": {
+  "platz": "Ort oder Postleitzahl eingeben — z. B. Hamburg oder 20095",
+  "text_breite": 428,
+  "input_breit": 680,
+  "passt": true
+ },
+ "beispiele": [
+  {
+   "t": "Hamburg HH, DE",
+   "w": 132,
+   "h": 34
+  },
+  {
+   "t": "München BY, DE",
+   "w": 129,
+   "h": 34
+  },
+  {
+   "t": "Köln NRW, DE",
+   "w": 112,
+   "h": 34
+  }
+ ],
+ "nach_tippen": {
+  "hoehe": 34,
+  "texte": [
+   "Hamburg HH, DE",
+   "München BY, DE",
+   "Köln NRW, DE"
+  ]
+ },
+ "treffer_nach_ms": 6,
+ "treffer": [
+  {
+   "t": "Suche…",
+   "w": 77,
+   "h": 40,
+   "x": 288,
+   "y": 202
+  }
+ ],
+ "laden": {
+  "dauer_ms": 12000,
+  "erster": {
+   "karte": false
+  },
+  "letzte": {
+   "karte": false
+  },
+  "zwischen": [
+   "keine:undefined",
+   "keine:undefined",
+   "keine:undefined",
+   "keine:undefined",
+   "keine:undefined",
+   "keine:undefined"
+  ]
+ },
+ "standort_ohne_erlaubnis": "Köln Nordrhein-Westfalen, DE Kolna Uttarakhand, IN Kolno Woiwodschaft Podlachien, PL Kolno",
+ "erster_screen": []
+}

@@ -8,7 +8,7 @@
   const WD=["So","Mo","Di","Mi","Do","Fr","Sa"];
 
   const $=s=>document.querySelector(s);
-  const q=$("#q"), results=$("#results"), list=$("#list"),
+  const q=$("#q"), results=$("#results"), examples=$("#examples"), list=$("#list"),
         emptyState=$("#emptyState"), toolbar=$("#toolbar"), updated=$("#updated"),
         mid=$("#mid");
 
@@ -39,12 +39,18 @@
     }
   }
   async function searchName(term){
-    const r=await fetch(`${GEO}?name=${encodeURIComponent(term)}&count=6&language=de&format=json`);
+    const r=await fetch(`${GEO}?name=${encodeURIComponent(term)}&count=8&language=de&format=json`);
     const j=await r.json();
-    return (j.results||[]).map(x=>({
+    return deErst((j.results||[]).map(x=>({
       name:x.name, lat:x.latitude, lon:x.longitude,
       sub:[x.admin1, x.country_code].filter(Boolean).join(", ")
-    }));
+    })));
+  }
+  // Deutschland zuerst: die Seite rechnet mit DWD- und BBK-Daten, auslaendische
+  // Treffer bleiben erreichbar, stehen aber hinten. Reihenfolge bleibt stabil.
+  function deErst(hits){
+    const imLand=h=>/(^|, )DE$/.test(h.sub||"")?0:1;
+    return hits.map((h,i)=>[imLand(h),i,h]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).map(x=>x[2]);
   }
   async function searchZip(plz){
     const r=await fetch(ZIP+plz);
@@ -67,15 +73,18 @@
       results.appendChild(c);
     });
   }
+  // Beispielorte liegen in ihrem eigenen Behaelter (#examples) - sonst verwechselt
+  // man sie mit den echten Treffern, weil beim Tippen beide unter der Suche stehen.
   function exampleChips(){
     const ex=[{name:"Hamburg",lat:53.55,lon:9.99,sub:"HH, DE"},
               {name:"München",lat:48.14,lon:11.58,sub:"BY, DE"},
               {name:"Köln",lat:50.94,lon:6.96,sub:"NRW, DE"}];
-    results.innerHTML="";
+    if(!examples) return;
+    examples.innerHTML="";
     ex.forEach(h=>{
       const c=document.createElement("button");
       c.className="chip"; c.innerHTML=`${h.name} <small>${h.sub}</small>`;
-      c.onclick=()=>addLocation(h); results.appendChild(c);
+      c.onclick=()=>addLocation(h); examples.appendChild(c);
     });
   }
 
@@ -232,7 +241,7 @@
       stampUpdate();
     }catch(e){
       console.error("SelfStorm:",e);
-      el.className="card lv-0";
+      el.className="card lv-0 failed";
       cardLevels.set(id(loc),0); cardPeak.delete(id(loc)); setAlertStatus(); applySort();
       el.innerHTML=statusHtml(loc,0,null,false)+cardHeadHtml("Daten nicht abrufbar",null,null,false)+
         `<div class="err">Konnte die Wetterdaten gerade nicht laden. Später erneut „Aktualisieren".</div>`;
@@ -372,9 +381,11 @@
       +zone(75,55,lvCol(3),.07)+zone(55,35,lvCol(2),.06);
     // Farbe der Zone oberhalb der Schwelle: 75 -> Unwetter, 55 -> Warnung
     const tc=s=>lvCol(scoreLevel?scoreLevel(s):(s>=75?4:3));
-    const thr=(s,w)=>`<span class="tb-line" style="top:${(by(s)/H*100).toFixed(2)}%;border-color:${tc(s)}"></span>`
-      +`<span class="tb-thr" style="top:${(by(s)/H*100).toFixed(2)}%;color:${tc(s)}">${w}</span>`;
-    const thrs=thr(75,escapeHtml(lvWord(4)))+thr(55,escapeHtml(lvWord(3)));
+    const thr=(s,w,seite)=>`<span class="tb-line" style="top:${(by(s)/H*100).toFixed(2)}%;border-color:${tc(s)}"></span>`
+      +`<span class="tb-thr${seite?' '+seite:''}" style="top:${(by(s)/H*100).toFixed(2)}%;color:${tc(s)}">${w}</span>`;
+    // Die zwei Schwellen sind im 64px-Diagramm nur ~10px auseinander: ohne
+    // Seitentausch (75 links, 55 rechts) stuenden sich die Woerter im Weg.
+    const thrs=thr(75,escapeHtml(lvWord(4)),"l")+thr(55,escapeHtml(lvWord(3)));
     const gm="tg-"+cssId(loc), maxS=Math.max(...hs.map(x=>x.score));
     // Linienfarbe folgt dem Wert der jeweiligen Stunde
     const stops=hs.map((x,k)=>`<stop offset="${(k/(n-1)).toFixed(4)}" stop-color="${col(x.score)}"/>`).join("");
@@ -641,7 +652,11 @@
   function syncSortBtn(){
     const b=$("#sort"); if(!b) return;
     b.setAttribute("aria-pressed",String(sortLevel));
-    b.textContent=sortLevel?"Sortiert nach Warnstufe":"Nach Warnstufe sortieren";
+    // Kurz, damit der Knopf neben "Aktualisieren" in eine Zeile passt (Handy: 328px).
+    // Vollstaendig steht es in aria-label und title.
+    b.textContent=sortLevel?"Sortiert: Warnstufe":"Sortieren";
+    const voll=sortLevel?"Sortiert nach Warnstufe":"Nach Warnstufe sortieren";
+    b.setAttribute("aria-label",voll); b.title=voll;
   }
 
   function render(){
@@ -649,7 +664,8 @@
     emptyState.hidden=has; toolbar.hidden=!has;
     if(mid) mid.classList.toggle("state-empty",!has);
     const hint=$("#hint");
-    if(hint) hint.textContent=has?"Weitere Orte? Einfach oben suchen.":"Tipp: Du kannst mehrere Orte hinzufügen. Beispiele:";
+    if(hint) hint.textContent=has?"Weitere Orte? Einfach oben suchen.":"Tipp: Ort oder Postleitzahl, auch mehrere. Beispiele:";
+    if(examples) examples.hidden=has||(q.value||"").trim().length>0;
     if(!has){ list.innerHTML=""; exampleChips(); setAlertStatus(); return; }
     list.innerHTML=locations.map(loc=>
       `<div class="card lv-0 loading" id="card-${cssId(loc)}" data-key="${id(loc)}">
@@ -748,6 +764,16 @@
   // ---------- Events ----------
   $("#add").onclick=()=>search(q.value);
   q.addEventListener("keydown",e=>{ if(e.key==="Enter") search(q.value); });
+  // Live-Suche: waehrend des Tippens, nach kurzer Pause - Enter und der
+  // "Suchen"-Knopf gehen weiterhin auch.
+  let tipp=null;
+  q.addEventListener("input",()=>{
+    clearTimeout(tipp);
+    const t=(q.value||"").trim();
+    if(examples) examples.hidden=locations.length>0||t.length>0;
+    if(t.length<2){ results.innerHTML=""; return; }
+    tipp=setTimeout(()=>search(t),350);
+  });
   $("#refresh").onclick=refreshAll;
   const sortBtn=$("#sort");
   if(sortBtn) sortBtn.onclick=()=>{

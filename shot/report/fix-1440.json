@@ -1,0 +1,150 @@
+{
+ "bbk": {
+  "dokHoehe": 3271,
+  "dekarte": {
+   "y": 1841,
+   "h": 986,
+   "x": 288,
+   "w": 864,
+   "bottom": 2827
+  },
+  "dekarteOverflow": "visible",
+  "footer": {
+   "y": 3140,
+   "h": 67,
+   "x": 288,
+   "w": 864,
+   "bottom": 3207
+  },
+  "liste": {
+   "y": 2995,
+   "h": 384,
+   "x": 322,
+   "w": 796,
+   "bottom": 3379
+  },
+  "listeSichtbar": true,
+  "treffer_im_Listenmittig": "div.now-line",
+  "kette": [
+   {
+    "el": "ul.bbk-list",
+    "y": 2995,
+    "h": 384,
+    "x": 322,
+    "w": 796,
+    "bottom": 3379,
+    "overflowY": "auto",
+    "display": "block",
+    "pos": "static",
+    "sh": 613,
+    "ch": 384
+   },
+   {
+    "el": "details.bbk-panel",
+    "y": 2748,
+    "h": 62,
+    "x": 305,
+    "w": 830,
+    "bottom": 2810,
+    "overflowY": "visible",
+    "display": "block",
+    "pos": "static",
+    "sh": 60,
+    "ch": 60
+   },
+   {
+    "el": "section#dekarte.dk",
+    "y": 1841,
+    "h": 986,
+    "x": 288,
+    "w": 864,
+    "bottom": 2827,
+    "overflowY": "visible",
+    "display": "block",
+    "pos": "static",
+    "sh": 984,
+    "ch": 984
+   },
+   {
+    "el": "div#mid.mid",
+    "y": 288,
+    "h": 2545,
+    "x": 288,
+    "w": 864,
+    "bottom": 2833,
+    "overflowY": "visible",
+    "display": "flex",
+    "pos": "static",
+    "sh": 2545,
+    "ch": 2545
+   },
+   {
+    "el": "div.wrap",
+    "y": 0,
+    "h": 3271,
+    "x": 260,
+    "w": 920,
+    "bottom": 3271,
+    "overflowY": "visible",
+    "display": "block",
+    "pos": "static",
+    "sh": 3271,
+    "ch": 3271
+   },
+   {
+    "el": "body",
+    "y": 0,
+    "h": 3271,
+    "x": 0,
+    "w": 1440,
+    "bottom": 3271,
+    "overflowY": "visible",
+    "display": "block",
+    "pos": "static",
+    "sh": 3271,
+    "ch": 3271
+   }
+  ]
+ },
+ "band": {
+  "band": {
+   "w": 864,
+   "h": 76
+  },
+  "main": {
+   "w": 713,
+   "h": 50
+  },
+  "button": {
+   "w": 82,
+   "h": 34
+  },
+  "sum_sichtbar": true,
+  "sum": {
+   "w": 283,
+   "h": 19
+  }
+ },
+ "ol": {
+  "ist": {
+   "ueber_px": 0,
+   "wo": ""
+  },
+  "k1_kleiner": {
+   "ueber_px": 0,
+   "wo": ""
+  },
+  "k2_klein_und_kursivfrei": {
+   "ueber_px": 0,
+   "wo": ""
+  },
+  "k3_nur_klein": {
+   "ueber_px": 0,
+   "wo": ""
+  },
+  "k4_minmax0": {
+   "ueber_px": 0,
+   "wo": ""
+  }
+ }
+}
