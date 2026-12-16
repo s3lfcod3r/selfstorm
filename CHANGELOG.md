@@ -5,6 +5,10 @@ Neueste Version zuerst. Die Versionsnummern wurden nachträglich aus der Git-His
 
 ---
 
+## 0.9.1 · Dezember 2026
+- 🇬🇧 **Forces the old app shell out**: the service worker version went from v1 to v2, so every open tab picks up the new worker on its next load, and the activate handler deletes the outdated shell cache. GitHub Pages was already serving the 0.9.0 files — the "no data" screen was the old cached shell; this release retires it.
+- 🇩🇪 **Zwingt die alte App-Hülle raus**: Die Service-Worker-Version ging von v1 auf v2, jeder offene Tab holt sich beim nächsten Laden den neuen Worker, und der Activate-Handler löscht den veralteten Shell-Cache. GitHub Pages lieferte die 0.9.0-Dateien bereits aus — der „Daten nicht abrufbar"-Schirm war die alte gecachte Hülle; dieses Release zieht sie aus dem Verkehr.
+
 ## 0.9.0 · Dezember 2026
 - 🇬🇧 **Hotfix completed — traffic light verified in a browser simulation**: 0.8.9 fixed the model-column shape, but the renderer still received the un-normalised response, so cards stayed on "no data". The normalised object is now passed through the whole card pipeline (analysis, nowcast, trend, details), and the hazard-API lookup in the core also accepts the browser's `window` binding. Verified with a full simulated browser (script order, real API response): the card renders the traffic light again — "Ruhig · Hamburg · 10°" — with zero JS errors.
 - 🇩🇪 **Hotfix komplett — Ampel in der Browser-Simulation verifiziert**: 0.8.9 hat die Modell-Spalten-Form repariert, aber die Renderer bekommen weiterhin die nicht-normalisierte Antwort, darum blieb die Karte bei „Daten nicht abrufbar". Das normalisierte Objekt läuft jetzt durch die ganze Karten-Pipeline (Analyse, Nowcast, Verlauf, Details), und die Gefahren-API-Suche im Kern akzeptiert auch die `window)-bindung des Browsers. Verifiziert mit einer voll simulierten Browser-Umgebung (Skript-Reihenfolge, echte API-Antwort): Die Karte rechnet die Ampel wieder — „Ruhig · Hamburg · 10°" — ohne einen einzigen JS-Fehler.

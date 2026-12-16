@@ -10,7 +10,7 @@
 // Bei einem neuen Deploy CACHE_NAME (VERSION) hochsaetzen; der activate-
 // Handler unten raumt alte Caches beim naechsten Oeffnen auf.
 
-const VERSION = "selfstorm-v1";
+const VERSION = "selfstorm-v2";
 const SHELL_CACHE = VERSION + "-shell";
 const RUNTIME_CACHE = VERSION + "-runtime";
 

@@ -34,7 +34,7 @@ function makeSelf() {
       open: store,
       keys: () => Promise.resolve(Object.keys(stores)),
       delete: k => { delete stores[k]; return Promise.resolve(); },
-      match: r => (stores['selfstorm-v1-shell'] && stores['selfstorm-v1-shell'].match(r)) || Promise.resolve(undefined)
+      match: r => (stores['selfstorm-v2-shell'] && stores['selfstorm-v2-shell'].match(r)) || Promise.resolve(undefined)
     }
   };
   return { self, handlers, stores };
@@ -53,19 +53,19 @@ function makeSelf() {
   let installed = null;
   handlers.install({ waitUntil: p => { installed = p; } });
   await installed;
-  const shellStore = await self.caches.open('selfstorm-v1-shell');
+  const shellStore = await self.caches.open('selfstorm-v2-shell');
   const precached = await shellStore.match('./index.html');
   assert.ok(precached, 'install precacht index.html');
 
   // ---- 3) activate raeumt fremde Caches auf ----
   await self.caches.open('selfstorm-alte-version');
-  await self.caches.open('selfstorm-v1-runtime');
+  await self.caches.open('selfstorm-v2-runtime');
   let activated = null;
   handlers.activate({ waitUntil: p => { activated = p; } });
   await activated;
   const keys = await self.caches.keys();
   assert.ok(!keys.includes('selfstorm-alte-version'), 'alter Cache geloescht');
-  assert.ok(keys.includes('selfstorm-v1-runtime'), 'runtime bleibt');
+  assert.ok(keys.includes('selfstorm-v2-runtime'), 'runtime bleibt');
 
   // ---- 4) Wetter-APIs werden NIE gecacht ----
   for (const host of ['api.open-meteo.com', 'api.brightsky.dev', 'warnung.bund.de']) {
