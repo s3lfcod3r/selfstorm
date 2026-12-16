@@ -1,0 +1,162 @@
+{
+  "hagel": {
+    "amtlich": 0,
+    "treffer": 0,
+    "fehlalarm": 0,
+    "verpasst": 0,
+    "stufen": [
+      0,
+      0,
+      0
+    ],
+    "deltaSum": 0,
+    "deltaN": 0,
+    "faelle": [],
+    "bewerteFaelle": []
+  },
+  "gewitter": {
+    "amtlich": 0,
+    "treffer": 0,
+    "fehlalarm": 0,
+    "verpasst": 0,
+    "stufen": [
+      0,
+      0,
+      0
+    ],
+    "deltaSum": 0,
+    "deltaN": 0,
+    "faelle": [],
+    "bewerteFaelle": []
+  },
+  "wind": {
+    "amtlich": 41,
+    "treffer": 15,
+    "fehlalarm": 1,
+    "verpasst": 26,
+    "stufen": [
+      1,
+      2,
+      38
+    ],
+    "deltaSum": -69,
+    "deltaN": 41,
+    "faelle": [
+      {
+        "id": "E5-orkan-paul-2017",
+        "amtlich": 28,
+        "treffer": 15,
+        "fehlalarm": 1,
+        "verpasst": 13,
+        "delta": -1.3928571428571428
+      },
+      {
+        "id": "E6-fabienne-2023",
+        "amtlich": 13,
+        "treffer": 0,
+        "fehlalarm": 0,
+        "verpasst": 13,
+        "delta": -2.3076923076923075
+      }
+    ],
+    "bewerteFaelle": [
+      "E5-orkan-paul-2017",
+      "E6-fabienne-2023"
+    ]
+  },
+  "starkregen": {
+    "amtlich": 0,
+    "treffer": 0,
+    "fehlalarm": 0,
+    "verpasst": 0,
+    "stufen": [
+      0,
+      0,
+      0
+    ],
+    "deltaSum": 0,
+    "deltaN": 0,
+    "faelle": [],
+    "bewerteFaelle": []
+  },
+  "hitze": {
+    "amtlich": 10,
+    "treffer": 9,
+    "fehlalarm": 18,
+    "verpasst": 1,
+    "stufen": [
+      0,
+      9,
+      1
+    ],
+    "deltaSum": -2,
+    "deltaN": 10,
+    "faelle": [
+      {
+        "id": "E7-hitze-berlin-2019",
+        "amtlich": 10,
+        "treffer": 9,
+        "fehlalarm": 18,
+        "verpasst": 1,
+        "delta": -0.2
+      }
+    ],
+    "bewerteFaelle": [
+      "E7-hitze-berlin-2019"
+    ]
+  },
+  "glaette": {
+    "amtlich": 0,
+    "treffer": 0,
+    "fehlalarm": 0,
+    "verpasst": 0,
+    "stufen": [
+      0,
+      0,
+      0
+    ],
+    "deltaSum": 0,
+    "deltaN": 0,
+    "faelle": [],
+    "bewerteFaelle": []
+  },
+  "schnee": {
+    "amtlich": 0,
+    "treffer": 0,
+    "fehlalarm": 4,
+    "verpasst": 0,
+    "stufen": [
+      0,
+      0,
+      0
+    ],
+    "deltaSum": 0,
+    "deltaN": 0,
+    "faelle": [
+      {
+        "id": "E5-orkan-paul-2017",
+        "amtlich": 0,
+        "treffer": 0,
+        "fehlalarm": 4,
+        "verpasst": 0,
+        "delta": null
+      }
+    ],
+    "bewerteFaelle": []
+  },
+  "nebel": {
+    "amtlich": 0,
+    "treffer": 0,
+    "fehlalarm": 0,
+    "verpasst": 0,
+    "stufen": [
+      0,
+      0,
+      0
+    ],
+    "deltaSum": 0,
+    "deltaN": 0,
+    "faelle": [],
+    "bewerteFaelle": []
+  }
+}

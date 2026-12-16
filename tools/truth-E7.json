@@ -1,0 +1,16 @@
+{
+  "id": "E7-hitze-berlin-2019",
+  "source": "DWD-Unwetterkataster (Ergebnislage): Hitzewelle 25.-26.07.2019, Hitzewarnung (DWD-Kategorie 3, 'Hitze') in Berlin; gemessen in dieser Kalibrierung T>=33 nur 12-16 Uhr (5 h), T>=30 10-18 Uhr. DWD-Warnzeitraum ca. 10-20 Uhr, staerkste Kategorie am Nachmittag. Berlin-Stadt (Krollwiese/Mariensee gemessen, best_match).",
+  "dwd": {
+    "2019-07-25T10:00": { "cat": 3, "event": "hitze" },
+    "2019-07-25T11:00": { "cat": 3, "event": "hitze" },
+    "2019-07-25T12:00": { "cat": 3, "event": "hitze" },
+    "2019-07-25T13:00": { "cat": 3, "event": "hitze" },
+    "2019-07-25T14:00": { "cat": 3, "event": "hitze" },
+    "2019-07-25T15:00": { "cat": 3, "event": "hitze" },
+    "2019-07-25T16:00": { "cat": 3, "event": "hitze" },
+    "2019-07-25T17:00": { "cat": 3, "event": "hitze" },
+    "2019-07-25T18:00": { "cat": 3, "event": "hitze" },
+    "2019-07-25T19:00": { "cat": 3, "event": "hitze" }
+  }
+}

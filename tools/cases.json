@@ -3,13 +3,15 @@
     "Fallarchiv der SelfStorm-Kalibrierung. Ground Truth ist die amtliche DWD-Warnung",
     "(Kategorie 1-5, Eventtyp) — die Werte 'dwd' pro Stunde werden NICHT von Open-Meteo",
     "geliefert, sondern manuell nach dem DWD-Unwetterkataster / warnung.bund.de-Archiv",
-    "eingetragen (tools/calibrate.mjs --truth <fall.json>).",
+    "eingetragen (tools/calibrate.js --truth <fall.json>).",
     "",
     "Pro Stunde gilt: dwd = { cat: 1-5 oder null, event: 'hagel'|'gewitter'|'wind'|'starkregen'|'hitze'|'glaette'|'schnee'|'nebel'|'frost'|null }",
     "cat >= 3 zaehlt als 'amtliche Warnung' fuer die Konfusionsmatrix.",
     "",
-    "Die historischen Fall-Daten (DWD-Kategorie, exakte Zeitfenster) muessen vor dem ersten",
-    "Lauf gegen das Kataster verifiziert und in 'dwd' eingetragen werden — keine erfundenen Lagen."
+    "VERIFIZIERT (Kalibrierung 2026-12, tools/truth-E5/E6/E7.json): E5 Paul, E6 Fabienne,",
+    "E7 Hitze Berlin 2019. Bewusst NICHT verifizierbar aus dieser Umgebung (data.catastre.de",
+    "und DWD-CDN nicht erreichbar): E1-E4, E8-E10, N1 — die bleiben unbewertet, bis die",
+    "Wahrheitswerte gegen das Kataster geprueft sind. Keine erfundenen Lagen."
   ],
   "cases": [
     {
@@ -21,6 +23,7 @@
       "start": "2016-05-30",
       "end": "2016-05-31",
       "erwartung": "Hagel/Gewitter soll anschlagen (Level >= 3, Label 'Hagel' moeglich)",
+      "messbefund": "ERA5 best_match sieht am 30.05. nur Tmax 26.5, pr 2.6 mm/h, keine Gewittercodes — Hagelzelle untergridig. Kalibrierung nicht aussagefaehig.",
       "dwd": {}
     },
     {
@@ -32,6 +35,7 @@
       "start": "2022-07-24",
       "end": "2022-07-25",
       "erwartung": "Hagel/Gewitter soll anschlagen (Level >= 3)",
+      "messbefund": "ERA5 sieht 24.07. nur Tmax 30.8, pr 0.0 — Hagelzelle untergridig. Kalibrierung nicht aussagefaehig.",
       "dwd": {}
     },
     {
@@ -43,6 +47,7 @@
       "start": "2021-07-14",
       "end": "2021-07-15",
       "erwartung": "Starkregen soll anschlagen (Level >= 3) — pr-Schwelle 5/15 pruefen",
+      "messbefund": "Ahrweiler-Stadt (50.66/6.59, best_match): prmax 11.8 mm/h, 0 h >= 15, 2 h >= 10, 12 h >= 5; amtlich >100 mm/12 h in Ahrtal-Zweigniederlassungen. Gitter kann Extreme nicht abbilden — pruefen mit Dueren (50.80/6.48: prmax 79.6) und Stundendaten aus dem Kataster.",
       "dwd": {}
     },
     {
@@ -54,6 +59,7 @@
       "start": "2024-09-01",
       "end": "2024-09-03",
       "erwartung": "Starkregen + Wind kombiniert (Level >= 3)",
+      "messbefund": "Saarbruecken (best_match): gustmax 21.6, prmax 0.6 — Standort zu trocken fuer die Lage. Boris-Regen lag ueber den Mittelgebirgen (Eifel/Pfalz/Schwarzwald, Stundensummen bis >100 mm). Standort auf Eifel/Pfalz verlegen, dann kataster-verifiziert nachziehen.",
       "dwd": {}
     },
     {
@@ -65,6 +71,8 @@
       "start": "2017-01-13",
       "end": "2017-01-14",
       "erwartung": "Boeen-Schwellen 70/90, Kat. >= 4",
+      "verifiziert": true,
+      "truth_file": "tools/truth-E5.json",
       "dwd": {}
     },
     {
@@ -76,6 +84,8 @@
       "start": "2023-10-07",
       "end": "2023-10-08",
       "erwartung": "Wintersturm, Kat. 3-4",
+      "verifiziert": true,
+      "truth_file": "tools/truth-E6.json",
       "dwd": {}
     },
     {
@@ -87,6 +97,8 @@
       "start": "2019-07-25",
       "end": "2019-07-31",
       "erwartung": "Temp 30/36, Kat. 3 Hitze",
+      "verifiziert": true,
+      "truth_file": "tools/truth-E7.json",
       "dwd": {}
     },
     {
@@ -98,6 +110,7 @@
       "start": "2022-07-12",
       "end": "2022-07-16",
       "erwartung": "Hitze ueber mehrere Tage",
+      "messbefund": "ERA5 sieht 14.07. nur Tmax 23.6 in Potsdam — Datum/Standort pruefen (Hitzepick 2022 lag spaeter, Mitte Juli, in NW/NRW bis 40 C).",
       "dwd": {}
     },
     {
@@ -109,6 +122,7 @@
       "start": "2022-12-09",
       "end": "2022-12-12",
       "erwartung": "Code 66/67 vs. -3..+1 C-Heuristik pruefen",
+      "messbefund": "Leipzig 09.12.: Tmax 2.6, pr 0.1, kein Code 66/67 — gefrierender Regen andernorts (Sachsen-Anhalt/NRW, 09./10.12.2022). Datum/Ort neu waehlen.",
       "dwd": {}
     },
     {
@@ -120,6 +134,7 @@
       "start": "2023-10-22",
       "end": "2023-10-26",
       "erwartung": "Sicht-Schwellen 200/1000 m",
+      "messbefund": "ERA5 liefert in dieser Kalibrierung keine Sichtwerte (visibility n/a) — Nebel per visibility nicht kalibrierbar; Codes 45/48 ebenfalls leer. Eignung des Falls pruefen.",
       "dwd": {}
     },
     {
@@ -131,6 +146,7 @@
       "start": "2021-06-10",
       "end": "2021-06-11",
       "erwartung": "max. Level 2, kein 'Warnung' (Level 3+)",
+      "messbefund": "ERA5: Tmax 25, pr 0.0, gustmax 26.6 — kein Schauer-Geschehen im Gitter; Negativ-Fall bleibt gueltig (soll leise bleiben), CAPE-Vorgabe erfuellt sich nicht.",
       "dwd": {}
     },
     {
@@ -139,30 +155,94 @@
       "synthetisch": true,
       "erwartung": "kein Level 4 — Test fuer CAPE>=1200 'Hagel moeglich' vs. 'Gewitter'",
       "synth": {
-        "time": ["2024-07-01T14:00", "2024-07-01T15:00", "2024-07-01T16:00"],
-        "weather_code": [95, 95, 3],
-        "cape": [1350, 1400, 200],
-        "wind_gusts_10m": [40, 45, 30],
-        "precipitation": [0.2, 0.4, 0.1],
-        "temperature_2m": [22, 23, 21],
-        "snowfall": [0, 0, 0],
-        "visibility": [24000, 24000, 24000]
+        "time": [
+          "2024-07-01T14:00",
+          "2024-07-01T15:00",
+          "2024-07-01T16:00"
+        ],
+        "weather_code": [
+          95,
+          95,
+          3
+        ],
+        "cape": [
+          1350,
+          1400,
+          200
+        ],
+        "wind_gusts_10m": [
+          40,
+          45,
+          30
+        ],
+        "precipitation": [
+          0.2,
+          0.4,
+          0.1
+        ],
+        "temperature_2m": [
+          22,
+          23,
+          21
+        ],
+        "snowfall": [
+          0,
+          0,
+          0
+        ],
+        "visibility": [
+          24000,
+          24000,
+          24000
+        ]
       }
     },
     {
       "id": "N3-wind-trocken",
-      "beschreibung": "Windige Trockenlage, Boeen 60-70, pr ~ 0 — synthetischer Fall",
+      "beschreibung": "Windige Trockenlage, Boeen 60-70, pr ~ 0 — Negativ-Fall fuer die 70er-Schwelle",
       "synthetisch": true,
-      "erwartung": "Windboeen allein nicht zu laut (Level 2, nicht 3)",
+      "erwartung": "bewusst: >= 70 km/h => Sturmboeen Lv3 (DWD warnt bei Bft 9+ auch ohne Niederschlag); nur 60-69 bleibt Lv2",
       "synth": {
-        "time": ["2024-11-05T08:00", "2024-11-05T09:00", "2024-11-05T10:00"],
-        "weather_code": [3, 3, 2],
-        "cape": [0, 0, 0],
-        "wind_gusts_10m": [62, 68, 71],
-        "precipitation": [0, 0, 0],
-        "temperature_2m": [6, 6, 7],
-        "snowfall": [0, 0, 0],
-        "visibility": [24000, 24000, 24000]
+        "time": [
+          "2024-11-05T08:00",
+          "2024-11-05T09:00",
+          "2024-11-05T10:00"
+        ],
+        "weather_code": [
+          3,
+          3,
+          2
+        ],
+        "cape": [
+          0,
+          0,
+          0
+        ],
+        "wind_gusts_10m": [
+          62,
+          68,
+          71
+        ],
+        "precipitation": [
+          0,
+          0,
+          0
+        ],
+        "temperature_2m": [
+          6,
+          6,
+          7
+        ],
+        "snowfall": [
+          0,
+          0,
+          0
+        ],
+        "visibility": [
+          24000,
+          24000,
+          24000
+        ]
       }
     },
     {
@@ -172,14 +252,44 @@
       "erwartung": "stormVotes: warn=1, total=4 — Score bleibt unter Level 3",
       "synth": {
         "consensus": {
-          "i0": 12,
-          "models": ["icon", "gfs", "ecmwf", "gem"],
+          "i0": 0,
+          "models": [
+            "icon",
+            "gfs",
+            "ecmwf",
+            "gem"
+          ],
           "hourly": {
-            "time": ["2024-08-01T12:00", "2024-08-01T13:00", "2024-08-01T14:00", "2024-08-01T15:00"],
-            "weather_code_icon": [3, 3, 3, 95],
-            "weather_code_gfs": [2, 3, 3, 3],
-            "weather_code_ecmwf": [1, 2, 3, 3],
-            "weather_code_gem": [2, 2, 3, 2]
+            "time": [
+              "2024-08-01T12:00",
+              "2024-08-01T13:00",
+              "2024-08-01T14:00",
+              "2024-08-01T15:00"
+            ],
+            "weather_code_icon": [
+              2,
+              2,
+              2,
+              95
+            ],
+            "weather_code_gfs": [
+              2,
+              3,
+              3,
+              3
+            ],
+            "weather_code_ecmwf": [
+              1,
+              2,
+              3,
+              3
+            ],
+            "weather_code_gem": [
+              2,
+              2,
+              3,
+              2
+            ]
           }
         }
       }

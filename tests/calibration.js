@@ -7,7 +7,7 @@
 // Laeuft in CI wie die anderen Tests (Node, kein Framework, kein Netzwerk).
 "use strict";
 const assert = require("node:assert");
-const { loadCases, evalCase, confusion } = require("../tools/calibrate-run.js");
+const { loadCases, evalCase, confusion, caseHours } = require("../tools/calibrate-run.js");
 const H = require("../hazards.js");
 const FS = require("../forecast.js");
 
@@ -17,6 +17,13 @@ function ok(name, cond) { assert.ok(cond, "FEHLER: " + name); passed++; }
 const cases = loadCases();
 const byId = {};
 for (const c of cases) byId[c.id] = c;
+
+// --- caseHours: reale Fixtures (.hourly) UND synthetische (.synth) finden ---
+(function testCaseHours() {
+  ok("caseHours N2 findet synth", Array.isArray(caseHours(byId["N2-gewitter-ohne-hagel"])?.time));
+  ok("caseHours N3 findet synth", Array.isArray(caseHours(byId["N3-wind-trocken"])?.time));
+  ok("caseHours ohne Daten -> null", caseHours({ id: "x" }) === null);
+})();
 
 // --- N2: wintrige Gewitterzelle ohne Hagel -> darf kein Hagel-Lv4 geben ---
 (function testN2() {
@@ -30,14 +37,17 @@ for (const c of cases) byId[c.id] = c;
 })();
 
 // --- N3: windige Trockenlage -> kein Treffer Lv>=3 ---
+// Bewusste Design-Entscheidung: Boeen >= 70 km/h = Sturmboeen Lv3, auch ohne
+// Niederschlag (DWD warnt vor Stuermeinwirkung bei Boeen Bft 9+). Die fruehere
+// Erwartung "60-70 bleibt Lv2" war mit dem 70er-Schwellen-Design unvereinbar.
 (function testN3() {
   const c = byId["N3-wind-trocken"];
   assert.ok(c && c.synth, "N3 fehlt");
   const rows = evalCase(c);
   ok("N3 hat Stunden", rows.length === 3);
-  for (const r of rows) {
-    ok("N3 kein Treffer Lv>=3 (" + r.time + ")", r.top.lv < 3);
-  }
+  ok("N3 08:00 (62 km/h) bleibt unter Lv3", rows[0].top.lv < 3);
+  ok("N3 09:00 (68 km/h) bleibt unter Lv3", rows[1].top.lv < 3);
+  ok("N3 10:00 (71 km/h) => Sturmboeen Lv3 (bewusst)", rows[2].top.lv === 3 && rows[2].top.label === "Sturmböen");
 })();
 
 // --- N4: 1-von-4-Gewitter -> stormVotes zaehlt nur 1 Modell ---

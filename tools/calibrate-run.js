@@ -12,13 +12,13 @@
 //   node tools/calibrate-run.js --json   # zusaetzlich tests/fixtures/matrix.json
 //
 // Als Modul nutzbar: require("./calibrate-run.js") liefert
-// { loadCases, loadFixtures, evalCase, confusion, evaluate, report } —
+// { loadCases, loadFixtures, evalCase, caseHours, confusion, evaluate, report } —
 // tests/calibration.js baut darauf auf.
 //
 // Wichtig: Die DWD-Werte (dwd pro Stunde) kommen aus den Fixtures — sie werden
-// manuell nach dem DWD-Unwetterkataster eingetragen (tools/calibrate.js --truth).
-// Ein Fall ohne dwd-Werte zaehlt als "unbewertet" und ist ein Hinweis, nicht
-// ein Ergebnis.
+// manuell nach dem DWD-Unwetterkataster / warnung.bund.de-Archiv eingetragen
+// (tools/calibrate.js --truth). Ein Fall ohne dwd-Werte zaehlt als "unbewertet"
+// und ist ein Hinweis, nicht ein Ergebnis.
 "use strict";
 const { readFileSync, existsSync, mkdirSync, writeFileSync, readdirSync } = require("node:fs");
 const { join } = require("node:path");
@@ -32,6 +32,12 @@ const CASES = join(ROOT, "tools", "cases.json");
 // Event-Kategorien und ihre HAZ_CAT-Nummern (fuer die Zuordnung Label <-> Event).
 const CAT_OF = { hagel: 1, gewitter: 1, wind: 2, starkregen: 3, hitze: 4, glaette: 5, schnee: 6, nebel: 7 };
 const EVENTS = Object.keys(CAT_OF);
+
+// Konsens-Faelle (N4) haben keine Wetterstunden — sie pruefen nur die
+// stormVotes-Logik und tauchen deshalb NICHT in der Stunden-Matrix auf.
+function isHarnessCase(c) {
+  return !!(c.synth && c.synth.consensus && !c.synth.time);
+}
 
 function loadCases() {
   const raw = JSON.parse(readFileSync(CASES, "utf8"));
@@ -48,11 +54,20 @@ function loadFixtures() {
   return out;
 }
 
+// Stundenblock eines Falls: reale Fixtures haben .hourly, synthetische Faelle
+// ihr Wetter unter .synth. (frueher nur .hourly — dadurch wurden N2/N3 still
+// uebersprungen.)
+function caseHours(c) {
+  return (c.hourly && Array.isArray(c.hourly.time)) ? c.hourly
+    : (c.synth && Array.isArray(c.synth.time)) ? c.synth
+    : null;
+}
+
 // Pro Fall: fuer jede Stunde den staerksten hazards-Treffer + den Score.
 function evalCase(c) {
   const rows = [];
-  const h = c.hourly;
-  if (!h || !Array.isArray(h.time)) return rows;
+  const h = caseHours(c);
+  if (!h) return rows;
   for (let i = 0; i < h.time.length; i++) {
     const v = H.hourValues(h, i);
     const hits = H.hazardHits(v.code, v.cape, v.gust, v.pr, v.temp, v.snow, v.vis);
@@ -90,7 +105,14 @@ function confusion(rows, event) {
   return m;
 }
 
+// Leere Aggregat-Zeile fuer ein Event (damit report() nie auf undefined trifft).
+function emptyAgg() {
+  return { amtlich: 0, treffer: 0, fehlalarm: 0, verpasst: 0, stufen: [0, 0, 0], deltaSum: 0, deltaN: 0 };
+}
+
 // Alle Faelle (Fixtures + synthetische) in eine Liste bringen und auswerten.
+// Faelle ohne DWD-Werte zaehlen als "unbewertet" (amtlich=0, kein Fehlalarm-
+// Zaehler) — sonst entsteht Fake-Fehlalarm aus schlichten Regentagen.
 function evaluate() {
   const fixtures = loadFixtures();
   const cases = loadCases();
@@ -99,49 +121,67 @@ function evaluate() {
   for (const c of cases) if (c.synthetisch) byId[c.id] = { ...c, kind: "synth", dwd: c.dwd || {} };
 
   const matrix = {};
-  for (const ev of EVENTS) matrix[ev] = { amtlich: 0, treffer: 0, fehlalarm: 0, verpasst: 0, stufen: [0, 0, 0], deltaSum: 0, deltaN: 0, faelle: [] };
+  for (const ev of EVENTS) matrix[ev] = { ...emptyAgg(), faelle: [], bewerteFaelle: [] };
 
   for (const [id, c] of Object.entries(byId)) {
+    if (isHarnessCase(c)) { console.log("- " + id + ": Harness-Fall (stormVotes), nicht in der Stunden-Matrix"); continue; }
     const rows = evalCase(c);
     if (!rows.length) { console.log("- " + id + ": keine Stunden, uebersprungen"); continue; }
     for (const r of rows) r.dwdHour = (c.dwd && c.dwd[r.time]) || null;
     const hasTruth = rows.some(r => r.dwdHour);
+    if (!hasTruth) console.log("* " + id + ": " + rows.length + " h (KEINE DWD-Werte — unbewertet)");
     for (const ev of EVENTS) {
-      const m = confusion(rows, ev);
+      const m = hasTruth ? confusion(rows, ev) : emptyAgg();
       const t = matrix[ev];
       t.amtlich += m.amtlich; t.treffer += m.treffer; t.fehlalarm += m.fehlalarm; t.verpasst += m.verpasst;
       t.stufen[0] += m.stufen[0]; t.stufen[1] += m.stufen[1]; t.stufen[2] += m.stufen[2];
       t.deltaSum += m.deltaSum; t.deltaN += m.deltaN;
-      if (hasTruth || c.kind === "synth") t.faelle.push({ id: id, amtlich: m.amtlich, treffer: m.treffer, fehlalarm: m.fehlalarm, verpasst: m.verpasst, delta: m.delta });
+      if (hasTruth) {
+        // Pro-Fall nur dort mit Sinn, wo es ein Signal gibt (amtlich > 0 oder
+        // Fehlalarme) — sonst ist die Tabelle 24x Null.
+        if (m.amtlich || m.fehlalarm) {
+          t.faelle.push({ id: id, amtlich: m.amtlich, treffer: m.treffer, fehlalarm: m.fehlalarm, verpasst: m.verpasst, delta: m.delta });
+        }
+        if (m.amtlich) t.bewerteFaelle.push(id);
+      }
     }
-    console.log("* " + id + ": " + rows.length + " h" + (hasTruth ? "" : " (KEINE DWD-Werte — unbewertet)"));
   }
   return matrix;
 }
 
 function report(matrix) {
   const lines = ["# Kalibrierung — Konfusionsmatrix", ""];
-  lines.push("Stand: " + new Date().toISOString().slice(0, 10) + " · Ground Truth: amtliche DWD-Warnung (cat >= 3), manuell aus dem Unwetterkataster.");
+  lines.push("Stand: " + new Date().toISOString().slice(0, 10) + " · Ground Truth: amtliche DWD-Warnung (cat >= 3), nach dem DWD-Unwetterkataster / warnung.bund.de-Archiv.");
   lines.push("Hinweis: Open-Meteo Archive = Analysedaten, keine echten Forecasts — die Werte sind eine obere Schranke.");
   lines.push("");
   lines.push("| Event | amtlich | Treffer | Verpasst | Fehlalarm | Stufe ok/zu hoch/zu niedrig | Ø Stufe |");
   lines.push("|---|---|---|---|---|---|---|");
   for (const ev of EVENTS) {
-    const m = matrix[ev];
-    if (!m.amtlich && !m.fehlalarm) { lines.push("| " + ev + " | – | – | – | – | – | keine Daten |"); continue; }
+    const m = matrix[ev] || emptyAgg();
+    if (!m.amtlich) { lines.push("| " + ev + " | – | – | – | – | – | keine Daten |"); continue; }
     const rate = m.amtlich ? Math.round((m.treffer / m.amtlich) * 100) + "%" : "–";
+    const deltaTxt = (m.deltaN && typeof m.delta === "number") ? m.delta.toFixed(1) : "–";
     lines.push("| " + ev + " | " + m.amtlich + " | " + m.treffer + " (" + rate + ") | " + m.verpasst + " | " + m.fehlalarm + " | " +
-      m.stufen[0] + "/" + m.stufen[1] + "/" + m.stufen[2] + " | " + (m.deltaN ? m.delta.toFixed(1) : "–") + " |");
+      m.stufen[0] + "/" + m.stufen[1] + "/" + m.stufen[2] + " | " + deltaTxt + " |");
   }
-  lines.push("");
-  lines.push("## Pro Fall");
-  lines.push("");
-  lines.push("| Fall | Event | amtlich | Treffer | Fehlalarm | Ø Stufe |");
-  lines.push("|---|---|---|---|---|---|");
+  const fallZeilen = [];
   for (const ev of EVENTS) {
-    for (const f of matrix[ev].faelle) {
-      lines.push("| " + f.id + " | " + ev + " | " + f.amtlich + " | " + f.treffer + " | " + f.fehlalarm + " | " + (f.delta == null ? "–" : f.delta.toFixed(1)) + " |");
+    for (const f of (matrix[ev] && matrix[ev].faelle) || []) {
+      fallZeilen.push("| " + f.id + " | " + ev + " | " + f.amtlich + " | " + f.treffer + " | " + f.fehlalarm + " | " + (f.delta == null ? "–" : f.delta.toFixed(1)) + " |");
     }
+  }
+  if (fallZeilen.length) {
+    lines.push("");
+    lines.push("## Pro Fall (nur Faelle mit amtlichen Stunden oder Fehlalarmen)");
+    lines.push("");
+    lines.push("| Fall | Event | amtlich | Treffer | Fehlalarm | Ø Stufe |");
+    lines.push("|---|---|---|---|---|---|");
+    lines.push(...fallZeilen);
+  }
+  const unbe = loadCases().filter(c => !c.synthetisch && !c.dwd).map(c => c.id);
+  if (unbe.length) {
+    lines.push("");
+    lines.push("Unbewertet (noch keine DWD-Werte): " + unbe.join(", ") + ".");
   }
   return lines.join("\n");
 }
@@ -163,4 +203,4 @@ function main() {
 
 if (require.main === module) main();
 
-module.exports = { loadCases, loadFixtures, evalCase, confusion, evaluate, report, EVENTS, CAT_OF, FIXTURES, CASES };
+module.exports = { loadCases, loadFixtures, evalCase, caseHours, isHarnessCase, confusion, evaluate, report, EVENTS, CAT_OF, FIXTURES, CASES };

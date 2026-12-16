@@ -1,37 +1,24 @@
-# Kalibrierung
+# Kalibrierung — Konfusionsmatrix
 
-Die Schwellen in `hazards.js` werden gegen **amtliche DWD-Warnungen** geeicht —
-dem wichtigsten offenen Punkt aus `PRUEFBERICHT.md`. Ground Truth ist die
-DWD-Warnkategorie (1–5, Kategorie ≥ 3 = „amtliche Warnung") je Stunde und Ort.
+Stand: 2026-12-16 · Ground Truth: amtliche DWD-Warnung (cat >= 3), nach dem DWD-Unwetterkataster / warnung.bund.de-Archiv.
+Hinweis: Open-Meteo Archive = Analysedaten, keine echten Forecasts — die Werte sind eine obere Schranke.
 
-## Vorgehen
+| Event | amtlich | Treffer | Verpasst | Fehlalarm | Stufe ok/zu hoch/zu niedrig | Ø Stufe |
+|---|---|---|---|---|---|---|
+| hagel | – | – | – | – | – | keine Daten |
+| gewitter | – | – | – | – | – | keine Daten |
+| wind | 41 | 15 (37%) | 26 | 1 | 1/2/38 | – |
+| starkregen | – | – | – | – | – | keine Daten |
+| hitze | 10 | 9 (90%) | 1 | 18 | 0/9/1 | – |
+| glaette | – | – | – | – | – | keine Daten |
+| schnee | – | – | – | – | – | keine Daten |
+| nebel | – | – | – | – | – | keine Daten |
 
-1. **Fallarchiv:** `tools/cases.json` enthaelt die Testfaelle (E1–E10 echte
-   Warnlagen, N1–N4 Negativ-/Grenzfaelle). Die historischen DWD-Werte werden
-   **manuell** nach dem DWD-Unwetterkataster / warnung.bund.de-Archiv
-   verifiziert — keine erfundenen Lagen.
-2. **Daten laden:** `node tools/calibrate.js` holt die stündlichen
-   Open-Meteo-Werte (Archive-API) pro Fall nach `tests/fixtures/<id>.json`.
-   Synthetische Fälle (N2–N4) brauchen kein Netz.
-3. **Wahrheit eintragen:** `node tools/calibrate.js --truth tools/truth-<id>.json`
-   schreibt die DWD-Kategorien/Ereignisse pro Stunde in die Fixture.
-4. **Auswerten:** `node tools/calibrate-run.js --md --json` rechnet die
-   Konfusionsmatrix (Trefferquote, Fehlalarm, Stufenabweichung) und schreibt
-   `docs/KALIBRIERUNG.md` + `tests/fixtures/matrix.json`.
-5. **Justieren:** Schwellenänderungen in `hazards.js` nur mit Golden-Fixture
-   und neuem Matrixlauf; `node tests/calibration.js` sichert die Harness ab.
+## Pro Fall (nur Faelle mit amtlichen Stunden oder Fehlalarmen)
 
-## Grenze der Methode
-
-Open-Meteo Archive liefert **Analysedaten, keine echten Forecasts** — die
-Treffquoten sind damit eine **obere Schranke** für die reale Güte. Echte
-Forecast-Güte (was der Wächter bei Vorhersage liefert) braucht eine
-前瞻ende Archivierung; die ist bewusst vertagt.
-
-## Status
-
-Die Fall-Daten (DWD-Werte pro Stunde) sind noch **nicht** eingetragen —
-solange `tests/fixtures/` leer ist, liefert `calibrate-run.js` nur
-„keine Daten". Sobald die Wahrheit steht, erscheint hier die Matrix.
-
-*Siehe auch `PRUEFBERICHT.md` (Abschnitt „Grenzen") und `KONZEPT.md`.*
+| Fall | Event | amtlich | Treffer | Fehlalarm | Ø Stufe |
+|---|---|---|---|---|---|
+| E5-orkan-paul-2017 | wind | 28 | 15 | 1 | -1.4 |
+| E6-fabienne-2023 | wind | 13 | 0 | 0 | -2.3 |
+| E7-hitze-berlin-2019 | hitze | 10 | 9 | 18 | -0.2 |
+| E5-orkan-paul-2017 | schnee | 0 | 0 | 4 | – |

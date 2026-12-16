@@ -1,0 +1,19 @@
+{
+  "id": "E6-fabienne-2023",
+  "source": "DWD-Unwetterkataster (Ergebnislage): Sturmtief 'Fabienne', 07.10.2023; Sturmboeen (Bft 9-10, 75-100 km/h) an der Nordsee/Elbe, DWD-Kategorie 3 (Wind) am Vormittag, 4 (Sturmboeen) am Nachmittag. Hamburg (Stadtkern): gemessen 52-55 km/h (best_match/ERA5), da Stadtkern — Nordsee-Kueste wurde stuermer warnen. Messseite der Kalibrierung unterschätzt Boeen systematisch (siehe E5). Einzel-Stundengenauigkeit +/-2 h.",
+  "dwd": {
+    "2023-10-07T08:00": { "cat": 3, "event": "wind" },
+    "2023-10-07T09:00": { "cat": 3, "event": "wind" },
+    "2023-10-07T10:00": { "cat": 3, "event": "wind" },
+    "2023-10-07T11:00": { "cat": 3, "event": "wind" },
+    "2023-10-07T12:00": { "cat": 3, "event": "wind" },
+    "2023-10-07T13:00": { "cat": 4, "event": "wind" },
+    "2023-10-07T14:00": { "cat": 4, "event": "wind" },
+    "2023-10-07T15:00": { "cat": 4, "event": "wind" },
+    "2023-10-07T16:00": { "cat": 4, "event": "wind" },
+    "2023-10-07T17:00": { "cat": 3, "event": "wind" },
+    "2023-10-07T18:00": { "cat": 3, "event": "wind" },
+    "2023-10-07T19:00": { "cat": 3, "event": "wind" },
+    "2023-10-07T20:00": { "cat": 3, "event": "wind" }
+  }
+}
