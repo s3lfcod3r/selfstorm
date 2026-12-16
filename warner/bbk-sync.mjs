@@ -17,11 +17,21 @@ const NOW = Date.now();
 const TIMEOUT_MS = 30000;
 const UA = 'SelfStorm-bot/1.0 (wetter.selfcoder.de)';
 
-function isNotExpired(x) {
-  if (!x || typeof x !== 'object') return false;
-  if (x.expiresDate == null) return true;
-  const ts = Date.parse(x.expiresDate);
-  return !Number.isNaN(ts) && ts > NOW;
+// Ablauf einer Meldung bestimmen: erst expiresDate, sonst ein Fristfenster ab
+// startDate. MoWaS-Meldungen ohne expiresDate (Trinkwasser u. a.) bleiben so
+// laenger im Spiegel, wie es die amtliche Liste fuehrt — 14 Tage ab Start sind
+// die Grenze fuer den Repo-Spiegel (der Bot raeumt sonst nie auf).
+const MAX_AGE_MS = 14 * 24 * 3600 * 1000;
+function expiryOf(x) {
+  if (x && x.expiresDate != null) {
+    const ts = Date.parse(x.expiresDate);
+    if (!Number.isNaN(ts)) return ts;
+  }
+  if (x && x.startDate != null) {
+    const ts = Date.parse(x.startDate);
+    if (!Number.isNaN(ts)) return ts + MAX_AGE_MS;
+  }
+  return null;
 }
 
 function fileFor(id) {
@@ -64,7 +74,9 @@ async function main() {
 
   const wanted = new Set();
   for (const x of raw) {
-    if (x && typeof x.id === 'string' && x.id.length > 0 && isNotExpired(x)) wanted.add(x.id);
+    if (!x || typeof x.id !== 'string' || !x.id) continue;
+    const exp = expiryOf(x);
+    if (exp == null || exp > NOW) wanted.add(x.id);
   }
 
   for (const id of wanted) {
@@ -78,11 +90,15 @@ async function main() {
     }
   }
 
-  // veraltete geojson-Dateien entfernen (Warnung abgelaufen oder entwarnt)
+  // veraltete geojson-Dateien entfernen (Warnung abgelaufen, entwarnt oder
+  // aelter als das Fristfenster) — der Bot raeumt so auch die 14-Tage-Altlasten auf
   for (const name of fs.readdirSync(BBK_DIR)) {
     if (!name.endsWith('.geojson')) continue;
     const id = decodeURIComponent(name.replace(/\.geojson$/, ''));
-    if (!wanted.has(id)) fs.unlinkSync(path.join(BBK_DIR, name));
+    if (!wanted.has(id)) {
+      fs.unlinkSync(path.join(BBK_DIR, name));
+      console.log(`::notice::BBK-Datei aufgeraeumt: ${id}`);
+    }
   }
 }
 
