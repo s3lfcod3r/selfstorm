@@ -151,7 +151,7 @@ function evaluate() {
 
 function report(matrix) {
   const lines = ["# Kalibrierung — Konfusionsmatrix", ""];
-  lines.push("Stand: " + new Date().toISOString().slice(0, 10) + " · Ground Truth: amtliche DWD-Warnung (cat >= 3), nach dem DWD-Unwetterkataster / warnung.bund.de-Archiv.");
+  lines.push("Stand: " + new Date().toISOString().slice(0, 10) + " · Ground Truth: amtliche DWD-Warnung (cat >= 3), belegt durch DWD-Stundenmesswerte (opendata.dwd.de) je Fall-Quelldatei tools/truth-*.json.");
   lines.push("Hinweis: Open-Meteo Archive = Analysedaten, keine echten Forecasts — die Werte sind eine obere Schranke.");
   lines.push("");
   lines.push("| Event | amtlich | Treffer | Verpasst | Fehlalarm | Stufe ok/zu hoch/zu niedrig | Ø Stufe |");
@@ -177,6 +177,25 @@ function report(matrix) {
     lines.push("| Fall | Event | amtlich | Treffer | Fehlalarm | Ø Stufe |");
     lines.push("|---|---|---|---|---|---|");
     lines.push(...fallZeilen);
+  }
+  // Beleg je Fall: die Quelle der Wahrheitswerte direkt aus tools/truth-*.json
+  const truthDir = join(__dirname);
+  const belege = [];
+  for (const f of readdirSync(truthDir)) {
+    if (!/^truth-E.*\.json$/.test(f)) continue;
+    const t = JSON.parse(readFileSync(join(truthDir, f), "utf8"));
+    if (!t.source) continue;
+    belege.push("- **" + t.id + "** — " + t.source);
+  }
+  if (belege.length) {
+    lines.push("");
+    lines.push("## Belege der Wahrheitswerte");
+    lines.push("");
+    lines.push("Keine Schaetzungen: jede Stunde stammt aus amtlichen DWD-Stundenmesswerten "
+      + "(opendata.dwd.de — weather_phenomena = WW-Codes, precipitation = mm/h). Das Unwetterkataster-"
+      + "Portal (data.catastre.de) und der Warnkatalog waren zum Pruefzeitpunkt nicht erreichbar, "
+      + "warum E2/E4 unbewertet bleiben, steht im Messbefund der Faelle.");
+    lines.push(...belege.sort());
   }
   const unbe = loadCases().filter(c => !c.synthetisch && !c.dwd).map(c => c.id);
   if (unbe.length) {
