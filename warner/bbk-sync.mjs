@@ -70,7 +70,6 @@ async function main() {
 
   const raw = await getJson(`${API}/mowas/mapData.json`);
   if (!Array.isArray(raw)) throw new Error('mapData.json ist kein Array');
-  fs.writeFileSync(path.join(BBK_DIR, 'mapData.json'), JSON.stringify(raw), 'utf8');
 
   const wanted = new Set();
   for (const x of raw) {
@@ -89,6 +88,13 @@ async function main() {
       console.log(`::warning::BBK-Fläche ${id} nicht abrufbar (${reason(err)})`);
     }
   }
+
+  // mapData.json erst JETZT schreiben — und NUR mit Warnungen, deren Fläche
+  // auch wirklich vorliegt. Sonst listet der Spiegel eine (alte) Warnung,
+  // deren geojson der 14-Tage-Aufraeumer unten schon entfernt hat -> 404 auf
+  // der Karte. So bleiben Liste und geojson-Dateien konsistent.
+  const mapData = raw.filter((x) => x && typeof x.id === 'string' && wanted.has(x.id) && fs.existsSync(fileFor(x.id)));
+  fs.writeFileSync(path.join(BBK_DIR, 'mapData.json'), JSON.stringify(mapData), 'utf8');
 
   // veraltete geojson-Dateien entfernen (Warnung abgelaufen, entwarnt oder
   // aelter als das Fristfenster) — der Bot raeumt so auch die 14-Tage-Altlasten auf

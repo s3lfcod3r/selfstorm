@@ -5,6 +5,10 @@ Neueste Version zuerst. Die Versionsnummern wurden nachträglich aus der Git-His
 
 ---
 
+## 0.9.2 · Dezember 2026
+- 🇬🇧 **CSP no longer blocks the service worker, and the map stops 404-ing**: the service-worker registration moved out of an inline `<script>` into `sw-register.js`, so the strict CSP (`script-src 'self'`) no longer blocks it — the worker (and the offline shell) can register again instead of failing silently on every load. The BBK mirror now writes `mapData.json` only for warnings whose area file is actually present, so the map never requests a geojson that the 14-day cleanup already deleted. Worker bumped to v3 so the cleaned shell reaches every open tab.
+- 🇩🇪 **CSP blockiert den Service Worker nicht mehr, und die Karte wirft keinen 404 mehr**: Die Service-Worker-Registrierung ist aus einem Inline-`<script>` in `sw-register.js` ausgelagert, damit die strenge CSP (`script-src 'self'`) sie nicht länger blockt — der Worker (und die Offline-Hülle) kann sich wieder registrieren, statt bei jedem Laden still zu scheitern. Der BBK-Spiegel schreibt `mapData.json` nur noch für Warnungen, deren Flächen-Datei auch vorliegt, sodass die Karte nie eine vom 14-Tage-Aufräumer gelöschte geojson anfragt. Worker auf v3 angehoben, damit die bereinigte Hülle jeden offenen Tab erreicht.
+
 ## 0.9.1 · Dezember 2026
 - 🇬🇧 **Forces the old app shell out**: the service worker version went from v1 to v2, so every open tab picks up the new worker on its next load, and the activate handler deletes the outdated shell cache. GitHub Pages was already serving the 0.9.0 files — the "no data" screen was the old cached shell; this release retires it.
 - 🇩🇪 **Zwingt die alte App-Hülle raus**: Die Service-Worker-Version ging von v1 auf v2, jeder offene Tab holt sich beim nächsten Laden den neuen Worker, und der Activate-Handler löscht den veralteten Shell-Cache. GitHub Pages lieferte die 0.9.0-Dateien bereits aus — der „Daten nicht abrufbar"-Schirm war die alte gecachte Hülle; dieses Release zieht sie aus dem Verkehr.

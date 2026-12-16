@@ -10,6 +10,10 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 
 const src = fs.readFileSync(require('node:path').join(__dirname, '..', 'sw.js'), 'utf8');
+// Versions-unabhaengig: aktuelle VERSION aus sw.js lesen, damit ein Versions-
+// Bump (v2 -> v3 ...) diesen Test nicht bricht.
+const VERSION = (src.match(/const VERSION\s*=\s*["']([^"']+)["']/) || [])[1];
+assert.ok(VERSION, 'VERSION aus sw.js gelesen');
 
 function makeSelf() {
   const handlers = {};
@@ -34,7 +38,7 @@ function makeSelf() {
       open: store,
       keys: () => Promise.resolve(Object.keys(stores)),
       delete: k => { delete stores[k]; return Promise.resolve(); },
-      match: r => (stores['selfstorm-v2-shell'] && stores['selfstorm-v2-shell'].match(r)) || Promise.resolve(undefined)
+      match: r => (stores[(VERSION + '-shell')] && stores[(VERSION + '-shell')].match(r)) || Promise.resolve(undefined)
     }
   };
   return { self, handlers, stores };
@@ -53,19 +57,19 @@ function makeSelf() {
   let installed = null;
   handlers.install({ waitUntil: p => { installed = p; } });
   await installed;
-  const shellStore = await self.caches.open('selfstorm-v2-shell');
+  const shellStore = await self.caches.open((VERSION + '-shell'));
   const precached = await shellStore.match('./index.html');
   assert.ok(precached, 'install precacht index.html');
 
   // ---- 3) activate raeumt fremde Caches auf ----
   await self.caches.open('selfstorm-alte-version');
-  await self.caches.open('selfstorm-v2-runtime');
+  await self.caches.open((VERSION + '-runtime'));
   let activated = null;
   handlers.activate({ waitUntil: p => { activated = p; } });
   await activated;
   const keys = await self.caches.keys();
   assert.ok(!keys.includes('selfstorm-alte-version'), 'alter Cache geloescht');
-  assert.ok(keys.includes('selfstorm-v2-runtime'), 'runtime bleibt');
+  assert.ok(keys.includes((VERSION + '-runtime')), 'runtime bleibt');
 
   // ---- 4) Wetter-APIs werden NIE gecacht ----
   for (const host of ['api.open-meteo.com', 'api.brightsky.dev', 'warnung.bund.de']) {
