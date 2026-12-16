@@ -6,13 +6,13 @@ Hinweis: Open-Meteo Archive = Analysedaten, keine echten Forecasts — die Werte
 | Event | amtlich | Treffer | Verpasst | Fehlalarm | Stufe ok/zu hoch/zu niedrig | Ø Stufe |
 |---|---|---|---|---|---|---|
 | hagel | – | – | – | – | – | keine Daten |
-| gewitter | 3 | 0 (0%) | 3 | 0 | 0/0/3 | – |
-| wind | 41 | 15 (37%) | 26 | 1 | 1/2/38 | – |
-| starkregen | 1 | 0 (0%) | 1 | 4 | 0/0/1 | – |
-| hitze | 26 | 24 (92%) | 2 | 23 | 4/20/2 | – |
+| gewitter | 3 | 0 (0%) | 3 | 0 | 0/0/3 | -2.0 |
+| wind | 41 | 15 (37%) | 26 | 1 | 1/2/38 | -1.7 |
+| starkregen | 1 | 0 (0%) | 1 | 4 | 0/0/1 | -2.0 |
+| hitze | 26 | 24 (92%) | 2 | 23 | 4/20/2 | 0.0 |
 | glaette | – | – | – | – | – | keine Daten |
 | schnee | – | – | – | – | – | keine Daten |
-| nebel | 1 | 0 (0%) | 1 | 0 | 0/0/1 | – |
+| nebel | 1 | 0 (0%) | 1 | 0 | 0/0/1 | -2.0 |
 
 ## Pro Fall (nur Faelle mit amtlichen Stunden oder Fehlalarmen)
 

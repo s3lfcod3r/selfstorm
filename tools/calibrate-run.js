@@ -107,7 +107,7 @@ function confusion(rows, event) {
 
 // Leere Aggregat-Zeile fuer ein Event (damit report() nie auf undefined trifft).
 function emptyAgg() {
-  return { amtlich: 0, treffer: 0, fehlalarm: 0, verpasst: 0, stufen: [0, 0, 0], deltaSum: 0, deltaN: 0 };
+  return { amtlich: 0, treffer: 0, fehlalarm: 0, verpasst: 0, stufen: [0, 0, 0], deltaSum: 0, deltaN: 0, delta: null };
 }
 
 // Alle Faelle (Fixtures + synthetische) in eine Liste bringen und auswerten.
@@ -145,6 +145,13 @@ function evaluate() {
         if (m.amtlich) t.bewerteFaelle.push(id);
       }
     }
+  }
+  // Die Event-Zeile braucht ein eigenes delta-Feld: report() liest m.delta, das
+  // gab es bisher nur pro Fall — damit war "Ø Stufe" in der Matrix immer "–",
+  // obwohl deltaSum/deltaN korrekt gezaehlt wurden.
+  for (const ev of EVENTS) {
+    const t = matrix[ev];
+    t.delta = t.deltaN ? t.deltaSum / t.deltaN : null;
   }
   return matrix;
 }

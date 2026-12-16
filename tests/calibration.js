@@ -77,6 +77,38 @@ for (const c of cases) byId[c.id] = c;
   ok("Konfusion delta nicht NaN", !Number.isNaN(m.delta));
 })();
 
+// --- Event-Zeilen der Matrix brauchen ihr eigenes Ø-Stufe-Feld ---
+// Faengt den Bug aus docs/OFFEN.md Punkt 1: report() liest m.delta, das es nur
+// pro Fall gab. Auf der Event-Aggregat-Zeile fehlte es — "Ø Stufe" war damit
+// überall "–", obwohl deltaSum/deltaN korrekt gezaehlt wurden.
+(function testEventDelta() {
+  const { evaluate, report, EVENTS } = require("../tools/calibrate-run.js");
+  const matrix = evaluate();
+  let ZeilenMitZahl = 0;
+  for (const ev of EVENTS) {
+    const m = matrix[ev];
+    ok("Event-Zeile vorhanden: " + ev, !!m);
+    if (m.deltaN) {
+      ok("delta ist Zahl bei " + ev, typeof m.delta === "number" && !Number.isNaN(m.delta));
+      ok("delta = deltaSum/deltaN bei " + ev, Math.abs(m.delta - m.deltaSum / m.deltaN) < 1e-9);
+      ZeilenMitZahl++;
+    } else {
+      ok("delta = null ohne amtliche Stunden: " + ev, m.delta === null);
+    }
+  }
+  ok("mindestens eine Event-Zeile mit Ø-Stufe", ZeilenMitZahl >= 1);
+  // Der Bericht muss die Zahl auch zeigen (das "–" war das Symptom).
+  const md = report(matrix);
+  for (const ev of EVENTS) {
+    if (!matrix[ev].amtlich) continue;
+    const zeile = md.split("\n").find(l => l.startsWith("| " + ev + " |"));
+    ok("Berichtzeile fuer " + ev + " vorhanden", !!zeile);
+    const felder = zeile.split("|").map(x => x.trim());
+    ok("Ø Stufe in Berichtzeile " + ev + " ist eine Zahl, nicht '–' (" + felder[7] + ")",
+      /^[-+]?\d+(\.\d+)?$/.test(felder[7]));
+  }
+})();
+
 // --- Wahrheitswerte: jede Stunde muss in der Fixture und im Fallfenster liegen ---
 // Faengt Verrutschungen: ein Wahrheitstermin, den es in den Fixture-Stunden nicht
 // gibt, wrde stillschweigend nie ausgewertet ( unnoticed Daten-/Zeitfehler).
