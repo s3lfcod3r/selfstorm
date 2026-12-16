@@ -492,5 +492,15 @@
 <script src="bbk-view.js"></script>
 <script src="bbk.js"></script>
 <script src="legal.js"></script>
+
+<script>
+  // Service Worker registrieren: App-Shell offline faehig (nur same-origin).
+  // Wetter-APIs bleiben bewusst ungecacht (siehe sw.js) — Live-Werte vor Cache.
+  if("serviceWorker" in navigator && location.protocol!=="file:"){
+    window.addEventListener("load",()=>{
+      navigator.serviceWorker.register("./sw.js").catch(()=>{});
+    });
+  }
+</script>
 </body>
 </html>

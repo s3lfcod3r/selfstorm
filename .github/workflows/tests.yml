@@ -29,7 +29,7 @@ jobs:
 
       - name: Syntax aller Skripte pruefen
         run: |
-          for f in app.js forecast.js hazards.js bbk.js bbk-geo.js bbk-view.js legal.js \
+          for f in app.js forecast.js hazards.js sw.js bbk.js bbk-geo.js bbk-view.js legal.js \
                    map/dekarte.js map/build-grid.mjs map/build-orte.mjs map/build-gemeinden.mjs \
                    warner/bbk-sync.mjs tools/calibrate.js tools/calibrate-run.js; do
             node --check "$f" || exit 1

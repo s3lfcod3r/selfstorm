@@ -1,0 +1,107 @@
+// SelfStorm Service Worker — die App offline oeffenbar machen, ohne die
+// Warnwerte zu faelschen.
+//
+// Strategie:
+//   App-Shell (HTML/CSS/JS/Icons/Fonts/GeoJSON)  -> stale-while-revalidate
+//   Wetter-APIs (Open-Meteo, Bright Sky, BBK …)  -> NIE cachen (Network only)
+// API-Antworten bleiben bewusst ungecacht: eine Stunden alte Ampel waere im
+// Ernstfall eine falsch-ruhige Warnung — lieber "offline" als "ruhe".
+//
+// Bei einem neuen Deploy CACHE_NAME (VERSION) hochsaetzen; der activate-
+// Handler unten raumt alte Caches beim naechsten Oeffnen auf.
+
+const VERSION = "selfstorm-v1";
+const SHELL_CACHE = VERSION + "-shell";
+const RUNTIME_CACHE = VERSION + "-runtime";
+
+// Alles, was die Seite zum Laufen braucht — relativ zur Scope-Wurzel.
+const SHELL = [
+  "./",
+  "./index.html",
+  "./karte.html",
+  "./app.js",
+  "./forecast.js",
+  "./hazards.js",
+  "./bbk.js",
+  "./bbk-geo.js",
+  "./bbk-view.js",
+  "./legal.js",
+  "./bbk.css",
+  "./tokens.css",
+  "./map/dekarte.css",
+  "./map/dekarte.js",
+  "./manifest.json",
+  "./assets/icon-192.png",
+  "./assets/icon-512.png",
+  "./assets/icon-maskable-512.png",
+  "./assets/logo.png",
+  "./assets/shield.png",
+  "./fonts/Orbitron.ttf"
+];
+
+// Hosts, deren Antworten niemals in einen Cache gehoeren (Live-Warnungen).
+const NEVER_CACHE = [
+  "api.open-meteo.com",
+  "geocoding-api.open-meteo.com",
+  "api.zippopotam.us",
+  "api.brightsky.dev",
+  "maps.dwd.de",
+  "warnung.bund.de"
+];
+
+self.addEventListener("install", event => {
+  event.waitUntil(
+    caches.open(SHELL_CACHE)
+      .then(cache => cache.addAll(SHELL))
+      .then(() => self.skipWaiting())
+  );
+});
+
+self.addEventListener("activate", event => {
+  event.waitUntil(
+    caches.keys()
+      .then(keys => Promise.all(
+        keys.filter(k => k !== SHELL_CACHE && k !== RUNTIME_CACHE).map(k => caches.delete(k))
+      ))
+      .then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener("fetch", event => {
+  const req = event.request;
+  if (req.method !== "GET") return;
+
+  const url = new URL(req.url);
+
+  // 1) Wetter-APIs: nur Network, nie Cache.
+  if (NEVER_CACHE.includes(url.hostname)) return;
+
+  // 2) Nur eigene Requests (gleicher Origin) behandeln.
+  if (url.origin !== self.location.origin) return;
+
+  // 3) Navigation: zuerst Netz (immer frisch), bei Netzfehler die Shell.
+  if (req.mode === "navigate") {
+    event.respondWith(
+      fetch(req).then(res => {
+        const copy = res.clone();
+        caches.open(SHELL_CACHE).then(c => c.put(req, copy)).catch(() => {});
+        return res;
+      }).catch(() => caches.match(req).then(r => r || caches.match("./index.html")))
+    );
+    return;
+  }
+
+  // 4) Alle anderen eigenen Dateien: stale-while-revalidate.
+  event.respondWith(
+    caches.match(req).then(cached => {
+      const network = fetch(req).then(res => {
+        if (res && res.status === 200) {
+          const copy = res.clone();
+          caches.open(RUNTIME_CACHE).then(c => c.put(req, copy)).catch(() => {});
+        }
+        return res;
+      }).catch(() => cached);
+      return cached || network;
+    })
+  );
+});

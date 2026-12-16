@@ -5,7 +5,7 @@
 **Your severe-weather & hail traffic light — multiple weather models, honestly cross-checked.**<br>
 *Deine Unwetter- und Hagel-Ampel — mehrere Wettermodelle, ehrlich gegeneinander gerechnet.*
 
-![Version](https://img.shields.io/badge/version-0.8.6-33A78C)
+![Version](https://img.shields.io/badge/version-0.8.7-33A78C)
 [![License](https://img.shields.io/badge/license-All%20rights%20reserved-8A9CAA)](LICENSE)
 ![Web](https://img.shields.io/badge/web-HTML%20%2B%20JS-43D3AD)
 [![Live](https://img.shields.io/badge/live-wetter.selfcoder.de-6F95AD)](https://wetter.selfcoder.de)
@@ -132,7 +132,7 @@ Concept and background: [docs/KONZEPT.md](docs/KONZEPT.md).
 **Tests:**
 
 ```bash
-# no framework, plain node — 9 test files, each prints "PASS ..."
+# no framework, plain node — 10 test files, each prints "PASS ..."
 for f in tests/*.cjs; do node "$f"; done
 ```
 
@@ -271,7 +271,7 @@ Konzept und Hintergrund: [docs/KONZEPT.md](docs/KONZEPT.md).
 **Tests:**
 
 ```bash
-# kein Framework, nur node — 9 Test-Dateien, jede meldet "PASS ..."
+# kein Framework, nur node — 10 Test-Dateien, jede meldet "PASS ..."
 for f in tests/*.cjs; do node "$f"; done
 ```
 
