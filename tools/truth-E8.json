@@ -1,5 +1,6 @@
 {
  "id": "E8-hitze-brandenburg-2022",
+ "utc_offset": 2,
  "source": "Amtliche DWD-Stundenmesswerte, Station 03987 Potsdam (opendata.dwd.de, hourly/air_temperature/historical, stundenwerte_TU_03987). Lufttemperatur >= 33 C: 19.07.2022 in den UTC-Terminen 11-17 Uhr (Maximum 35,5 C) und 20.07.2022 in den UTC-Terminen 10-18 Uhr (Maximum 38,3 C). Als Hitze-Warnstunde gilt dieselbe Regel wie in E7 (T >= 33 C = cat 3); das ist die Konvention dieser Kalibrierung, keine abrufbare Kataster-Meldung - das Unwetterkataster war nicht erreichbar.  Zeitsprung beachtet: die DWD-Stundendaten stehen in UTC (Metadaten-Text 'in UTC'), die Fall-Fixtures in Ortszeit Europe/Berlin; umgerechnet mit MESZ = UTC+2. Ortszeitlich sind das der 19.07. von 13-19 Uhr und der 20.07. von 12-20 Uhr. Das urspruenglich notierte Fenster 12.-16.07.2022 enthaelt amtlich keine Hitze: Potsdam meldete dort hoechstens 30,8 C (13.07.), am 14.07. nur 25,6 C - der Fall hatte wie E4 ein falsches Datum und wurde auf 18.-21.07.2022 gesetzt.",
  "dwd": {
   "2022-07-19T13:00": {
@@ -66,5 +67,23 @@
    "cat": 3,
    "event": "hitze"
   }
- }
+ },
+ "utc_terms": [
+  "2022-07-19T11",
+  "2022-07-19T12",
+  "2022-07-19T13",
+  "2022-07-19T14",
+  "2022-07-19T15",
+  "2022-07-19T16",
+  "2022-07-19T17",
+  "2022-07-20T10",
+  "2022-07-20T11",
+  "2022-07-20T12",
+  "2022-07-20T13",
+  "2022-07-20T14",
+  "2022-07-20T15",
+  "2022-07-20T16",
+  "2022-07-20T17",
+  "2022-07-20T18"
+ ]
 }

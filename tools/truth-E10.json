@@ -1,5 +1,6 @@
 {
  "id": "E10-nebel-2023",
+ "utc_offset": 2,
  "source": "Amtliche DWD-Stundenmesswerte, Station 01766 Muenster/Osnabrueck (opendata.dwd.de, hourly/visibility/historical, stundenwerte_VV_01766). Sichtweiten: 26.10.2023 beim Termin 20 UTC = 350 m, 22 UTC = 200 m, 23 UTC = 140 m; 27.10. 00 UTC = 220 m, 02 UTC = 810 m. Ortszeitlich (MESZ = UTC+2): 26.10. 22 Uhr (350 m), 27.10. 00 Uhr (200 m), 01 Uhr (140 m), 02 Uhr (220 m), 04 Uhr (810 m). Kategorie nach amtlicher Nebeldefinition: unter 200 m = dichter Nebel (cat 3), unter 1000 m = Nebel (cat 2). Dichten Nebel erreichte die Station nur in der Stunde 27.10. 01 Uhr ortszeit (140 m). Die WW-Codes 120/130 ('Nebel') am 26.10. ab 18 UTC und 27.10. bis 03 UTC bestaetigen die Lage. Das urspruenglich notierte Fenster 22.-26.10.2023 enthaelt amtlich keinen Nebel unter 1000 m (Tagesminima 1730-12390 m) - der Nebel setzte erst am 26.10. abends ein, der Fall wurde auf 26.-28.10.2023 gesetzt.  Zeitsprung beachtet: die DWD-Stundendaten stehen in UTC (Metadaten-Text 'in UTC'), die Fall-Fixtures in Ortszeit Europe/Berlin; umgerechnet mit MESZ = UTC+2. WICHTIG fuer die Bewertung: das Archiv von Open-Meteo liefert fuer diese Jahre KEINE Sichtweite (visibility = null, Wettercode 45/48 ebenfalls nicht gesetzt). Die App kann Nebel in der Kalibrierung deshalb nicht erkennen, obwohl sie im Live-Betrieb (Vorhersache-API mit Sichtweite) funktionieren wuerde - der Fall prueft eine Datenluecke, keine Logik.",
  "dwd": {
   "2023-10-27T01:00": {
@@ -22,5 +23,12 @@
    "cat": 2,
    "event": "nebel"
   }
- }
+ },
+ "utc_terms": [
+  "2023-10-26T20",
+  "2023-10-26T22",
+  "2023-10-26T23",
+  "2023-10-27T00",
+  "2023-10-27T02"
+ ]
 }

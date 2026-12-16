@@ -130,4 +130,43 @@ for (const c of cases) byId[c.id] = c;
   }
 })();
 
+// --- Zeitumrechnung: UTC-Termine + Offset MUESSEN auf die Wahrheitsstunden kommen ---
+// Faengt den Fehler aus 0.9.3: die DWD-Termine stehen in UTC, die Fixtures in
+// Ortszeit. Der Offset wird nicht vertraut, sondern gegen die echte Kalenderzone
+// Europe/Berlin geprueft (Sommer +2, Winter +1) — ein im Dezembertext behauptetes
+// MESZ/UTC+2 faellt damit auf, auch wenn die Stunden selbst richtig waren.
+(function testUtcConversion() {
+  const fs = require("node:fs");
+  const path = require("node:path");
+  const TOOLS = path.join(__dirname, "..", "tools");
+  // Echter Kalender-Offset von Europe/Berlin fuer einen UTC-Termin "YYYY-MM-DDTHH".
+  function realOffset(utcHour) {
+    const parts = new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Europe/Berlin", hourCycle: "h23",
+      year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit"
+    }).formatToParts(new Date(utcHour + ":00Z"));
+    const g = t => parts.find(x => x.type === t).value;
+    const asUTC = Date.UTC(+g("year"), +g("month") - 1, +g("day"), +g("hour"));
+    return Math.round((asUTC - new Date(utcHour + ":00Z").getTime()) / 3600000);
+  }
+  function shift(utcHour, off) {
+    const d = new Date(new Date(utcHour + ":00Z").getTime() + off * 3600000);
+    return d.toISOString().slice(0, 10) + "T" + d.toISOString().slice(11, 13) + ":00";
+  }
+  for (const f of fs.readdirSync(TOOLS).filter(x => /^truth-E.*\.json$/.test(x))) {
+    const t = JSON.parse(fs.readFileSync(path.join(TOOLS, f), "utf8"));
+    const terms = t.utc_terms, off = t.utc_offset;
+    if (!Array.isArray(terms) || !terms.length) continue;
+    ok("utc_offset gesetzt " + t.id, typeof off === "number");
+    // 1) Der genannte Offset muss zur Kalenderzone der Termine passen.
+    for (const u of terms) ok("Offset passt zur Zone " + t.id + " " + u, realOffset(u) === off);
+    // 2) Umgerechnet muessen exakt die Stunden herauskommen, die als Wahrheit gelten.
+    const hours = Object.keys(t.dwd || {}).sort();
+    if (hours.length) {
+      ok("UTC-Termine ergeben die Wahrheit " + t.id,
+        JSON.stringify(terms.map(u => shift(u, off)).sort()) === JSON.stringify(hours));
+    }
+  }
+})();
+
 console.log("PASS calibration (" + passed + " Behauptungen)");

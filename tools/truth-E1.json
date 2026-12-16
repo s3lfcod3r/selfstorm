@@ -1,5 +1,6 @@
 {
  "id": "E1-hagel-berlin-2016",
+ "utc_offset": 2,
  "source": "Amtliche DWD-Stundenmesswerte, Station 00430 Berlin-Tegel (opendata.dwd.de, hourly/weather_phenomena/historical, stundenwerte_WW_00430). Gemeldete WW-Codes am 30.05.2016 in UTC: 13 WW17, 14 WW29, 18 WW97, 19 WW29; ortszeitlich damit 15, 16, 20 und 21 Uhr. WW29 = 'Gewitter in der letzten Stunde an der Station', WW97 = 'Gewitter mit Regen, stark (kein Hagel, kein Graupel)', WW17 = nur entstehendes Gewitter und keine Warnung. Gewitter fuehrt beim DWD zur Warnung (hier cat 3; eine hoehere Stufe laesst sich aus dem Code allein nicht belegen). Hagel (WW96/99) wurde an keiner der gepueften Berliner Stationen gemeldet, WW97 schliesst Hagel ausdruecklich aus - der Fall prueft deshalb eine GEWITTER- und keine Hagel-Lage. Hinweis: die fruehere Hagel-Annahme war nicht gedeckt.  Zeitsprung beachtet: die DWD-Stundendaten stehen in UTC (Metadaten-Text 'in UTC'), die Fall-Fixtures in Ortszeit Europe/Berlin; umgerechnet mit MESZ = UTC+2. ",
  "dwd": {
   "2016-05-30T16:00": {
@@ -14,5 +15,10 @@
    "cat": 3,
    "event": "gewitter"
   }
- }
+ },
+ "utc_terms": [
+  "2016-05-30T14",
+  "2016-05-30T18",
+  "2016-05-30T19"
+ ]
 }

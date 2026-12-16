@@ -1,10 +1,14 @@
 {
  "id": "E3-starkregen-ahrweiler-2021",
+ "utc_offset": 2,
  "source": "Amtliche DWD-Stundenmesswerte (opendata.dwd.de, hourly/precipitation/historical): 03490 Bad Neuenahr-Ahrweiler am 14.07.2021 von 11-20 UTC durchgehend Niederschlag, Spitze 9,2 mm/h beim Termin 16 UTC, Tagessumme 57,6 mm; 03660 Nuerburg-Barweiler (gleiche Regenzone) Tagessumme 80,0 mm, Spitze 18,9 mm/h beim Termin 12 UTC. Warnschwelle ist die im Projekt hinterlegte Starkregen-Marke von 15 mm/h (hazards.js): nur diese eine Stunde ueberschreitet sie.  Zeitsprung beachtet: die DWD-Stundendaten stehen in UTC (Metadaten-Text 'in UTC'), die Fall-Fixtures in Ortszeit Europe/Berlin; umgerechnet mit MESZ = UTC+2. WICHTIG: Die Ueberschwemmung an der Ahr war eine Dauerregen-Summenlage - in keiner Einzelstunde wird die Marke erreicht, eine stuendliche Ampel kann das nicht abbilden. Der Fall prueft damit die Grenze der Methodik.",
  "dwd": {
   "2021-07-14T14:00": {
    "cat": 3,
    "event": "starkregen"
   }
- }
+ },
+ "utc_terms": [
+  "2021-07-14T12"
+ ]
 }
