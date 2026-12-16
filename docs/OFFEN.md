@@ -1,6 +1,7 @@
 # Offene Punkte — Kalibrierung & Auswertung
 
-Stand: 2026-12-16 · nach 0.9.6. Punkt 1 ist erledigt, Punkte 2–4 offen.
+Stand: 2026-12-17 · nach 0.9.8. Punkt 1 ist erledigt, Punkte 2–4 offen.
+Punkt 5 (Rendering-Test in der CI) ist erledigt — siehe unten.
 Grundlage: amtliche DWD-Stundenmesswerte; belegte Faelle E1, E3, E5–E8, E10.
 E2, E4, E9 bewusst unbewertet (Begruendung in tools/cases.json).
 
@@ -77,3 +78,27 @@ starkregen -2,0 · hitze 0,0 · nebel -2,0. Hagel/Schnee/Glätte bleiben
   Open-Meteo-Archiv hat keine Sichtweite fuer 2023 — Datenluecke.
 - Hagel insgesamt: aktuell kein einziger amtlich belegter Hagelfall in den
   Fixtures (E1 war Gewitter, kein Hagel).
+
+## 5. Rendering-Test in der CI — ERLEDIGT (0.9.8)
+
+**Warum:** der Rechen-Kern war dicht getestet, `app.js` (Karten-Rendering) gar
+nicht. Genau so rutschte 0.8.9 durch: `normalizeFc()` rechnete richtig, die
+Karte zeigte trotzdem "Daten nicht abrufbar".
+
+**Was jetzt laeuft:** `tests/render.cjs` in Chromium, alle Wetter-Abrufe gemockt
+(damit die CI nicht von Live-APIs abhaengt). Vier Szenarien — Sturmlage, ruhige
+Lage, Trend-Ausfall, Haupt-Ausfall — in 360/390/834/1440 px, 71 Pruefungen:
+Karte wird fertig, Stufe 3+ bei Sturm, amtliche Warnung im Kasten, Trend-Leiste
+vorhanden und ohne Stufenfarbe, nichts ueber der Kartenkante, kein Text unter
+11 px, keine Klickflaeche unter 24 px, keine JS-Fehler, keine 404 eigene Datei.
+Lokal ohne Browser: SKIP mit Hinweis. In der CI: fehlender Browser = Fehler.
+
+**Was der Test im ersten Lauf fand (beide behoben):**
+- Nowcast-Achse lief bei 360 px bis 34 px ueber die Kartenkante, sobald der
+  Regen-Text lang war ("Regen — laesst in ~45 Min nach"). Achse und Text brechen
+  jetzt sauber um. Vorbestehend, nicht von 0.9.7 verursacht.
+- Die Trend-Beschriftungen aus 0.9.7 waren 10,6 px — unter der 11-px-Grenze aus
+  0.8.5. Jetzt 11,2 px, das Datum faellt auf dem Handy weg statt kleiner zu werden.
+
+**Gegengeprueft:** Trend-Leiste testweise entfernt -> Test rot; alte
+Nowcast-Zeile eingesetzt -> Test rot. Er finds also wirklich.

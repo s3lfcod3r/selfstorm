@@ -225,11 +225,13 @@
   .sec-h>span:last-child{text-transform:none;letter-spacing:0;font-size:.72rem}
 
   /* Nowcast (Regen in X Min) */
-  .nowcast{padding:11px 18px;border-top:1px solid var(--border);display:flex;align-items:center;gap:12px}
+  .nowcast{padding:11px 18px;border-top:1px solid var(--border);display:flex;flex-wrap:wrap;align-items:center;gap:12px}
   .nowcast.dry{color:var(--muted);font-size:.9rem}
-  .nc-msg{font-weight:600;font-size:.92rem;white-space:nowrap}
-  .nc-svg{height:30px;flex:1;min-width:60px}
-  .nc-ax{display:flex;flex-direction:column;font-size:.7rem;color:var(--muted);gap:10px;text-align:right;white-space:nowrap}
+  /* "Regen — lässt in ~45 Min nach" ist lang: ohne Umbrechen drueckte der Text
+     die Achse rechts ueber die Kartenkante (gemessen +34px bei 360px). */
+  .nc-msg{font-weight:600;font-size:.92rem;flex:1 1 140px;min-width:0;overflow-wrap:anywhere}
+  .nc-svg{height:30px;flex:1 1 60px;min-width:50px}
+  .nc-ax{display:flex;flex-direction:column;font-size:.7rem;color:var(--muted);gap:10px;text-align:right;white-space:nowrap;flex:none}
   /* Ausblick: drei Fenster + Risikoverlauf */
   .trend-box{position:relative;height:64px;touch-action:pan-y;cursor:crosshair}
   .trend-box svg{width:100%;height:64px;display:block}
@@ -265,22 +267,23 @@
      aussehen, und das soll diese Zeile nicht. Unsichere Tage bekommen eine
      gestrichelte Kontur statt einer anderen Farbe. */
   .tr-sec{border-top:1px dashed var(--border);margin-top:4px;padding-top:12px}
-  .tr-note{font-size:.68rem;color:var(--muted);border:1px solid var(--border);
+  .tr-note{font-size:.72rem;color:var(--muted);border:1px solid var(--border);
     border-radius:999px;padding:2px 8px;white-space:nowrap}
   .tr-days{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;margin-top:10px}
   .tr-day{text-align:center;min-width:0}
-  .tr-hi,.tr-lo{font-size:.66rem;color:var(--muted);font-variant-numeric:tabular-nums;line-height:1.2}
+  .tr-hi,.tr-lo{font-size:.7rem;color:var(--muted);font-variant-numeric:tabular-nums;line-height:1.2}
   .tr-plot{position:relative;height:54px;margin:3px 0;border-left:1px solid var(--border)}
   .tr-plot i{position:absolute;left:12%;right:12%;display:block;border-radius:3px;
     background:var(--self-ice-deep);opacity:.72}
   .tr-day.offen .tr-plot i{background:transparent;opacity:1;
     border:1px dashed var(--self-ice-deep)}
   .tr-d{font-size:.7rem;color:var(--text);line-height:1.15}
-  .tr-d small{display:block;font-size:.62rem;color:var(--muted)}
+  .tr-d small{display:block;font-size:.7rem;color:var(--muted)}
   .tr-w{height:14px;font-size:.72rem;line-height:14px}
-  .tr-fuss{margin:10px 0 0;font-size:.68rem;color:var(--muted);line-height:1.45}
-  @media(max-width:520px){.tr-plot{height:44px}.tr-d{font-size:.62rem}.tr-d small{display:none}
-    .tr-hi,.tr-lo{font-size:.6rem}.tr-days{gap:2px}}
+  .tr-fuss{margin:10px 0 0;font-size:.72rem;color:var(--muted);line-height:1.45}
+  /* Unter 11px geht nirgends, auch nicht auf dem Handy — dafuer faellt das
+     Datum weg und die Balkenhoehe schrumpft. */
+  @media(max-width:520px){.tr-plot{height:44px}.tr-d small{display:none}.tr-days{gap:2px}}
 
   /* "Details anzeigen" — Umschalter + zusatzliche Zahlenangaben */
   .det-foot{padding:12px 18px 16px;border-top:1px solid var(--border);background:rgba(0,0,0,.10)}

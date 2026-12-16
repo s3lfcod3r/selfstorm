@@ -1,2 +1,5 @@
 node_modules/
 warner/node_modules/
+
+# Screenshots aus dem CI-Rendering-Test (nur im Lauf, nicht im Repo)
+shot/img/ci-*.png

@@ -35,6 +35,15 @@ jobs:
             node --check "$f" || exit 1
           done
 
+      # Der Rendering-Test (tests/render.cjs) prueft die Karte in einem echten
+      # Chromium — ohne ihn war app.js ungetestet, und genau so ist 0.8.9 die
+      # halbe Regression durchgerutscht. Er mockt samtliche Wetter-Abrufe, laeuft
+      # also schnell und unabhangig von Live-APIs.
+      - name: Browser fuer den Rendering-Test
+        run: |
+          npm --prefix shot ci
+          ./shot/node_modules/.bin/playwright install --with-deps chromium
+
       - name: Tests
         run: |
           fail=0
