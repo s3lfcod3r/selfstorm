@@ -148,6 +148,26 @@
     return `${lbl}${kind} — Schwerpunkt ${when}.${advice?" "+advice:""}`;
   }
 
+  // ---------- Open-Meteo: Modell-Spalten ----------
+  // Mit models=... liefert Open-Meteo jede Variable PRO MODELL (weather_code_icon_seamless
+  // usw.) statt der Kombination. Der Kern rechnet auf der Kombination; die
+  // Modell-Spalten sind nur fuer den Konsens. normalizeFc() stellt die Kombi-
+  // Spalten wieder her (Standard = erstes Modell, icon_seamless) und laesst
+  // Response-Formen, die schon Kombi-Spalten haben, unangetastet.
+  function normalizeFc(fc){
+    const h=fc&&fc.hourly;
+    if(!h||Array.isArray(h.weather_code)) return fc;
+    const norm={...h, time:h.time};
+    for(const key of Object.keys(h)){
+      if(key==="time"||key==="interval") continue;
+      const base=key.replace(/_(icon_seamless|gfs_seamless|ecmwf_ifs025|gem_seamless)$/,"");
+      if(base===key) continue;
+      if(base==="weather_code"&&key==="weather_code_icon_seamless") norm.weather_code=h[key];
+      else if(norm[base]==null) norm[base]=h[key];
+    }
+    return {...fc, hourly:norm};
+  }
+
   // ---------- Konsens (mehrere Modelle) ----------
   // Kein eigener Abruf mehr: der Haupt-Call in loadOne() laedt die
   // weather_code_*-Spalten aller Modelle gleich mit (models=...). Gezaehlt wird
@@ -189,7 +209,7 @@
       const [r, dwd]=await Promise.all([ fetchT(`${FC}?${p}`), alerts(loc) ]);
       if(!r.ok) throw new Error("HTTP "+r.status);
       const fc=await r.json();
-      const a=FS.analyze(fc, nowIndex((fc.hourly&&fc.hourly.time)||[]));
+      const a=FS.analyze(normalizeFc(fc), nowIndex((fc.hourly&&fc.hourly.time)||[]));
       const con=votesFrom(fc);
       paintCard(el, loc, a, dwd, con, fc);
       stampUpdate();

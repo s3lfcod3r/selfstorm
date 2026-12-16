@@ -5,6 +5,10 @@ Neueste Version zuerst. Die Versionsnummern wurden nachträglich aus der Git-His
 
 ---
 
+## 0.8.9 · Dezember 2026
+- 🇬🇧 **Hotfix: forecast works again with the model columns**: Open-Meteo answers a request with `models=...` by returning every variable *per model* (`weather_code_icon_seamless` …) instead of the combined column the traffic-light core expects — since 0.8.6 that made every card fail with "no data". A new `normalizeFc()` rebuilds the combined columns (ICON as default) before the core runs; the model columns stay for the consensus count. Covered by a regression test that checks both response shapes, verified against the live API.
+- 🇩🇪 **Hotfix: Vorhersage läuft wieder mit Modell-Spalten**: Open-Meteo beantwortet eine Anfrage mit `models=...`, indem es jede Variable *pro Modell* liefert (`weather_code_icon_seamless` …) statt der Kombinationsspalte, die der Ampel-Kern erwartet — seit 0.8.6 deshalb bei jeder Karte „Daten nicht abrufbar". Ein neues `normalizeFc()` stellt die Kombinationsspalten wieder her (ICON als Standard), bevor der Kern rechnet; die Modell-Spalten bleiben fuer den Konsens-Zaehler erhalten. Abgedeckt durch einen Regressionstest, der beide Response-Formen prueft, gegen die Live-API verifiziert.
+
 ## 0.8.8 · Dezember 2026
 - 🇬🇧 **BBK mirror cleans itself up now**: the sync bot keeps a 14-day window per warning (expiry date if the feed has one, otherwise 14 days after the warning started) and deletes older geometry files from the repo on every run — the long-lived "drinking water" notices had been piling up since September. The 5-day-old stale file is gone; the bot will keep `bbk/` lean on its own from now on.
 - 🇩🇪 **BBK-Spiegel räumt jetzt von selbst auf**: der Sync-Bot behält pro Warnung ein 14-Tage-Fenster (Ablaufdatum, wenn die Quelle es nennt, sonst 14 Tage ab Warnungsstart) und löscht ältere Geometrie-Dateien bei jedem Lauf aus dem Repo — die langlebigen „Trinkwasser"-Meldungen waren seit September stehen geblieben. Die 5-Tage-Altlast ist raus; ab jetzt hält der Bot `bbk/` von allein schlank.
