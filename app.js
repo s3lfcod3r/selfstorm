@@ -6,6 +6,13 @@
   const KEY="selfstorm.locations.v1";
   const MODELS=["icon_seamless","gfs_seamless","ecmwf_ifs025","gem_seamless"];
   const WD=["So","Mo","Di","Mi","Do","Fr","Sa"];
+  // Timeout fuer alle Aussendaten (Open-Meteo, Suche, PLZ) — wie beim DWD-Abruf.
+  // Haengt ein Dienst, bleibt eine Karte nicht ewig auf "Laedt …" stehen.
+  const TO=12000;
+  function fetchT(url,signal){
+    const t=AbortSignal.timeout(TO);
+    return fetch(url,{signal:(signal&&AbortSignal.any)?AbortSignal.any([signal,t]):(signal||t)});
+  }
 
   const $=s=>document.querySelector(s);
   const q=$("#q"), results=$("#results"), examples=$("#examples"), list=$("#list"),
@@ -22,24 +29,33 @@
   function id(l){ return l.lat.toFixed(3)+","+l.lon.toFixed(3); }
 
   // ---------- Suche ----------
+  // Race-Sperre: beim Live-Tippen kann eine aeltere Suche laenger dauern als
+  // die neuere. Sie wird abgebrochen und ihre Antwort ignoriert (my!==searchSeq),
+  // damit eine spaete, fruehere Antwort nicht die aktuellen Treffer uebersreibt.
+  let searchCtrl=null, searchSeq=0;
   async function search(term){
     term=term.trim(); if(!term) return;
+    const my=++searchSeq;
+    if(searchCtrl) searchCtrl.abort();
+    searchCtrl=new AbortController();
     results.innerHTML='<span class="chip">Suche…</span>';
     try{
       let hits=[];
       if(/^\d{4,5}$/.test(term)){
-        hits=await searchZip(term);
-        if(!hits.length) hits=await searchName(term);
+        hits=await searchZip(term,searchCtrl.signal);
+        if(!hits.length) hits=await searchName(term,searchCtrl.signal);
       }else{
-        hits=await searchName(term);
+        hits=await searchName(term,searchCtrl.signal);
       }
+      if(my!==searchSeq) return;   // zwischendurch kam eine neuere Suche
       renderResults(hits);
     }catch(e){
+      if(my!==searchSeq||e.name==="AbortError") return;
       results.innerHTML='<span class="chip">Suche fehlgeschlagen — bitte erneut versuchen.</span>';
     }
   }
-  async function searchName(term){
-    const r=await fetch(`${GEO}?name=${encodeURIComponent(term)}&count=8&language=de&format=json`);
+  async function searchName(term,signal){
+    const r=await fetchT(`${GEO}?name=${encodeURIComponent(term)}&count=8&language=de&format=json`,signal);
     const j=await r.json();
     return deErst((j.results||[]).map(x=>({
       name:x.name, lat:x.latitude, lon:x.longitude,
@@ -52,8 +68,8 @@
     const imLand=h=>/(^|, )DE$/.test(h.sub||"")?0:1;
     return hits.map((h,i)=>[imLand(h),i,h]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).map(x=>x[2]);
   }
-  async function searchZip(plz){
-    const r=await fetch(ZIP+plz);
+  async function searchZip(plz,signal){
+    const r=await fetchT(ZIP+plz,signal);
     if(!r.ok) return [];
     const j=await r.json();
     return (j.places||[]).map(p=>({
@@ -194,16 +210,14 @@
   }
 
   // ---------- Konsens (mehrere Modelle) ----------
-  async function consensus(loc){
-    try{
-      const p=new URLSearchParams({latitude:loc.lat,longitude:loc.lon,
-        hourly:"weather_code",timezone:"auto",forecast_days:"3",models:MODELS.join(",")});
-      const r=await fetch(`${FC}?${p}`); const j=await r.json();
-      const h=j.hourly||{};
-      // Ausgezählt wird in forecast.js: nur ab der aktuellen Stunde, null-Werte
-      // aussen vor, fehlende Modellreihen zaehlen nicht mit.
-      return FS.stormVotes(h, (h.time&&h.time.length)?nowIndex(h.time):0, MODELS);
-    }catch(e){ return null; }
+  // Kein eigener Abruf mehr: der Haupt-Call in loadOne() laedt die
+  // weather_code_*-Spalten aller Modelle gleich mit (models=...). Gezaehlt wird
+  // wie bisher in forecast.js (FS.stormVotes): nur ab der aktuellen Stunde,
+  // null-Werte aussen vor, fehlende Modellreihen zaehlen nicht mit.
+  function votesFrom(fc){
+    const h=(fc&&fc.hourly)||{};
+    if(!FS||!Array.isArray(h.time)||!h.time.length) return null;
+    return FS.stormVotes(h,nowIndex(h.time),MODELS);
   }
 
   // ---------- Amtliche DWD-Warnungen (Bright Sky) ----------
@@ -231,12 +245,13 @@
         minutely_15:"precipitation",
         current:"temperature_2m,apparent_temperature,relative_humidity_2m,wind_gusts_10m,weather_code,is_day",
         daily:"weather_code,precipitation_sum,precipitation_probability_max,wind_gusts_10m_max,temperature_2m_max,temperature_2m_min,sunrise,sunset",
+        models:MODELS.join(","),   // Modell-Spalten fuer den Gewitter-Konsens — derselbe Abruf
         timezone:"auto",forecast_days:"4"});   // 4 Tage, damit ab jetzt volle 72 Std abgedeckt sind
-      const [r, dwd]=await Promise.all([ fetch(`${FC}?${p}`), alerts(loc) ]);
+      const [r, dwd]=await Promise.all([ fetchT(`${FC}?${p}`), alerts(loc) ]);
       if(!r.ok) throw new Error("HTTP "+r.status);
       const fc=await r.json();
       const a=analyze(fc);
-      const con=await consensus(loc);
+      const con=votesFrom(fc);
       paintCard(el, loc, a, dwd, con, fc);
       stampUpdate();
     }catch(e){
