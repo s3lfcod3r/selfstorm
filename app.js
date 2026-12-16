@@ -155,17 +155,8 @@
   // Spalten wieder her (Standard = erstes Modell, icon_seamless) und laesst
   // Response-Formen, die schon Kombi-Spalten haben, unangetastet.
   function normalizeFc(fc){
-    const h=fc&&fc.hourly;
-    if(!h||Array.isArray(h.weather_code)) return fc;
-    const norm={...h, time:h.time};
-    for(const key of Object.keys(h)){
-      if(key==="time"||key==="interval") continue;
-      const base=key.replace(/_(icon_seamless|gfs_seamless|ecmwf_ifs025|gem_seamless)$/,"");
-      if(base===key) continue;
-      if(base==="weather_code"&&key==="weather_code_icon_seamless") norm.weather_code=h[key];
-      else if(norm[base]==null) norm[base]=h[key];
-    }
-    return {...fc, hourly:norm};
+    // Reine Logik liegt im Rechen-Kern (forecast.js), dort getestet.
+    return FS.normalizeFc(fc, MODELS);
   }
 
   // ---------- Konsens (mehrere Modelle) ----------

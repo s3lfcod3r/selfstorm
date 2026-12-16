@@ -300,4 +300,33 @@ assert.equal(F.nowIndex(times,now),3,'nowIndex: Stunde mit Zeitstempel <= jetzt'
 assert.equal(F.nowIndex(times,Date.UTC(2026,11,16,4,0)),4,'nowIndex: exakter Treffer');
 assert.equal(F.nowIndex(times,Date.UTC(2026,11,15,0,0)),'0'.length===0?0:0,'nowIndex: alles in der Zukunft = 0');
 assert.equal(F.nowIndex([],now),0,'nowIndex: leer = 0');
+// ---------- normalizeFc: Modell-Spalten zurueck auf Kombi (Regression 0.8.9) ----------
+// Mit models=... liefert Open-Meteo jede Variable pro Modell. Ohne diese
+// Normalisierung lief die Ampel mit 'Daten nicht abrufbar' (0.8.6-0.9.0).
+const MF={hourly:{time:['2026-12-16T10:00','2026-12-16T11:00'],
+  weather_code_icon_seamless:[0,95], weather_code_gfs_seamless:[3,3],
+  cape_icon_seamless:[100,1500], cape_gfs_seamless:[0,0],
+  temperature_2m_icon_seamless:[15,16],
+  wind_gusts_10m:[10,10], precipitation:[0,0.2], snowfall:[0,0], visibility:[20000,20000]}};
+const MODELS=['icon_seamless','gfs_seamless'];
+const nf=F.normalizeFc(MF,MODELS);
+assert.ok(Array.isArray(nf.hourly.weather_code),'normalizeFc: weather_code vorhanden');
+assert.equal(nf.hourly.weather_code[1],95,'normalizeFc: Wert aus icon-Spalte');
+assert.equal(nf.hourly.cape[1],1500,'normalizeFc: cape aus erstem Modell');
+assert.equal(nf.hourly.temperature_2m[0],15,'normalizeFc: temperatur');
+assert.ok(Array.isArray(nf.hourly.weather_code_gfs_seamless),'normalizeFc: Modell-Spalte bleibt fuer stormVotes');
+// Kombi-Form (ohne models=): identisches Objekt zurueckgeben, nicht kopieren
+const combo={hourly:{time:['t'],weather_code:[0],cape:[10]}};
+assert.equal(F.normalizeFc(combo,MODELS),combo,'normalizeFc: Kombi-Form unveraendert (Referenz)');
+// Kaputte/leere Eingaben duerfen nie werfen
+assert.equal(F.normalizeFc(null,MODELS),null,'normalizeFc: null = null');
+const leer={};
+assert.equal(F.normalizeFc(leer,MODELS),leer,'normalizeFc: ohne hourly = Referenz durchgereicht');
+// Anderes erstes Modell wird respektiert
+const nf2=F.normalizeFc(MF,['gfs_seamless','icon_seamless']);
+assert.equal(nf2.hourly.weather_code[0],3,'normalizeFc: erstes Modell waehlt die Spalte');
+// End-to-End: Modell-Form -> normalizeFc -> analyze laeuft (wie im Browser)
+const an=F.analyze(F.normalizeFc(MF,MODELS),0);
+assert.ok(an&&Array.isArray(an.hours)&&an.hours.length===2,'normalizeFc+analyze: End-to-End');
+assert.equal(an.hours[1].lv>=3,true,'normalizeFc+analyze: Gewitterstunde anschlaegt');
 console.log('PASS forecast');

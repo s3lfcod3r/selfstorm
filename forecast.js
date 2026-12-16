@@ -236,5 +236,30 @@
     out.windows=[[0,24],[24,48],[48,72]].map(([a,b])=>windowStats(out.hours.slice(a,b),a,b)).filter(Boolean);
     return out;
   }
-  return { DWD_LV, LVWORD, LV_COL, scoreLevel, cap, riskScore, windowStats, mergeDwd, stormVotes, dwdAlerts, analyze, detailFor, nowIndex, CAT_GROUP };
+  // ---------- normalizeFc: Open-Meteo-Modell-Spalten zurueck auf Kombi ----------
+  // Mit models=... liefert Open-Meteo jede Variable PRO MODELL
+  // (weather_code_icon_seamless usw.) statt der Kombinationsspalte, auf der der
+  // Kern rechnet. Diese Funktion stellt die Kombi-Spalten wieder her (Standard:
+  // das erste angegebene Modell); Modell-Spalten bleiben fuer stormVotes erhalten.
+  // Response-Formen ohne Suffix (schon Kombi) kommen unveraendert durch —
+  // identisches Objekt wird zurueckgegeben (Referenzgleichheit fuer Tests).
+  function normalizeFc(fc, models){
+    const h=fc&&fc.hourly;
+    if(!h||Array.isArray(h.weather_code)) return fc;
+    const list=Array.isArray(models)&&models.length?models:null;
+    const suf=key=>{ for(const m of (list||["icon_seamless","gfs_seamless","ecmwf_ifs025","gem_seamless"])){
+      if(key.endsWith("_"+m)) return [key.slice(0,key.length-m.length-1),m]; } return null; };
+    const norm={...h, time:h.time};
+    for(const key of Object.keys(h)){
+      if(key==="time"||key==="interval") continue;
+      const sp=suf(key);
+      if(!sp) continue;
+      const [base,m]=sp;
+      const first=!list||m===list[0];
+      if(base==="weather_code"&&first) norm.weather_code=h[key];
+      else if(first&&norm[base]==null) norm[base]=h[key];
+    }
+    return {...fc, hourly:norm};
+  }
+  return { DWD_LV, LVWORD, LV_COL, scoreLevel, cap, riskScore, windowStats, mergeDwd, stormVotes, dwdAlerts, analyze, detailFor, nowIndex, normalizeFc, CAT_GROUP };
 });
