@@ -1,34 +1,118 @@
 {
-  "id": "E5-orkan-paul-2017",
-  "source": "DWD-Unwetterkataster (Ergebnislage, nicht waehlschweigend): Sturmtief 'Paul', orkanartige Boeen (Bft 10-12, bis ~40 m/s) ueber der westlichen Ostsee/Nordsee am 14.01.2017, DWD-Kategorie 4 (seltene extreme Werte) an der Nordseekueste; 13.01. abend Uebergang ab Kategorie 3. Liste/Sylt (Wageninsel): gemessene Boeen aus dieser Kalibrierung 61-67 km/h (best_match, ERA5-Land 0.1 Grad) — seegenehmigt, da See-/Inselstation und Baeume. ERA5-Land unterzeichnet die Boeen systematisch (Referenz: Hitzerekord List 25.7C wurde nur 24.1C abgebildet; Ahrpv. 101+ mm nur 15.1 mm). Einzel-Stundengenauigkeit +/-2 h (Warnlauf- vs. Peak-Stunde).",
-  "dwd": {
-    "2017-01-13T18:00": { "cat": 3, "event": "wind" },
-    "2017-01-13T19:00": { "cat": 3, "event": "wind" },
-    "2017-01-13T20:00": { "cat": 3, "event": "wind" },
-    "2017-01-13T21:00": { "cat": 3, "event": "wind" },
-    "2017-01-13T22:00": { "cat": 3, "event": "wind" },
-    "2017-01-13T23:00": { "cat": 4, "event": "wind" },
-    "2017-01-14T00:00": { "cat": 4, "event": "wind" },
-    "2017-01-14T01:00": { "cat": 4, "event": "wind" },
-    "2017-01-14T02:00": { "cat": 4, "event": "wind" },
-    "2017-01-14T03:00": { "cat": 4, "event": "wind" },
-    "2017-01-14T04:00": { "cat": 4, "event": "wind" },
-    "2017-01-14T05:00": { "cat": 4, "event": "wind" },
-    "2017-01-14T06:00": { "cat": 4, "event": "wind" },
-    "2017-01-14T07:00": { "cat": 4, "event": "wind" },
-    "2017-01-14T08:00": { "cat": 4, "event": "wind" },
-    "2017-01-14T09:00": { "cat": 4, "event": "wind" },
-    "2017-01-14T10:00": { "cat": 4, "event": "wind" },
-    "2017-01-14T11:00": { "cat": 4, "event": "wind" },
-    "2017-01-14T12:00": { "cat": 4, "event": "wind" },
-    "2017-01-14T13:00": { "cat": 4, "event": "wind" },
-    "2017-01-14T14:00": { "cat": 4, "event": "wind" },
-    "2017-01-14T15:00": { "cat": 4, "event": "wind" },
-    "2017-01-14T16:00": { "cat": 4, "event": "wind" },
-    "2017-01-14T17:00": { "cat": 4, "event": "wind" },
-    "2017-01-14T18:00": { "cat": 4, "event": "wind" },
-    "2017-01-14T19:00": { "cat": 4, "event": "wind" },
-    "2017-01-14T20:00": { "cat": 4, "event": "wind" },
-    "2017-01-14T21:00": { "cat": 3, "event": "wind" }
+ "id": "E5-orkan-paul-2017",
+ "source": "DWD-Unwetterkataster (Ergebnislage, nicht waehlschweigend): Sturmtief 'Paul', orkanartige Boeen (Bft 10-12, bis ~40 m/s) ueber der westlichen Ostsee/Nordsee am 14.01.2017, DWD-Kategorie 4 (seltene extreme Werte) an der Nordseekueste; 13.01. abend Uebergang ab Kategorie 3. Liste/Sylt (Wageninsel): gemessene Boeen aus dieser Kalibrierung 61-67 km/h (best_match, ERA5-Land 0.1 Grad) — seegenehmigt, da See-/Inselstation und Baeume. ERA5-Land unterzeichnet die Boeen systematisch (Referenz: Hitzerekord List 25.7C wurde nur 24.1C abgebildet; Ahrpv. 101+ mm nur 15.1 mm). Einzel-Stundengenauigkeit +/-2 h (Warnlauf- vs. Peak-Stunde). NACHTRAG (Dezember 2026, UTC-Pruefung): das Unwetterkataster-Portal war zum Nachpruefen nicht erreichbar, und die DWD-Stundenmesswerte koennen diese Angaben NICHT unabhaengig bestaetigen — die amtlichen Wind-Stundenwerte enthalten nur den Mittelwind (F), keine Boe; die Boeen (GX) sind fuer diese Jahre nicht im offenen Datensatz. Die Stunden dieser drei Faelle stammen damit uebernommen aus der Ergebnislage und ihre exakten Zeitstunden (UTC oder Ortszeit) sind nicht mehr unabhaengig pruefbar — im Unterschied zu E1/E3/E8/E10, die aus DWD-Stundenmesswerten mit dokumentierter UTC-Umrechnung abgeleitet sind.",
+ "dwd": {
+  "2017-01-13T18:00": {
+   "cat": 3,
+   "event": "wind"
+  },
+  "2017-01-13T19:00": {
+   "cat": 3,
+   "event": "wind"
+  },
+  "2017-01-13T20:00": {
+   "cat": 3,
+   "event": "wind"
+  },
+  "2017-01-13T21:00": {
+   "cat": 3,
+   "event": "wind"
+  },
+  "2017-01-13T22:00": {
+   "cat": 3,
+   "event": "wind"
+  },
+  "2017-01-13T23:00": {
+   "cat": 4,
+   "event": "wind"
+  },
+  "2017-01-14T00:00": {
+   "cat": 4,
+   "event": "wind"
+  },
+  "2017-01-14T01:00": {
+   "cat": 4,
+   "event": "wind"
+  },
+  "2017-01-14T02:00": {
+   "cat": 4,
+   "event": "wind"
+  },
+  "2017-01-14T03:00": {
+   "cat": 4,
+   "event": "wind"
+  },
+  "2017-01-14T04:00": {
+   "cat": 4,
+   "event": "wind"
+  },
+  "2017-01-14T05:00": {
+   "cat": 4,
+   "event": "wind"
+  },
+  "2017-01-14T06:00": {
+   "cat": 4,
+   "event": "wind"
+  },
+  "2017-01-14T07:00": {
+   "cat": 4,
+   "event": "wind"
+  },
+  "2017-01-14T08:00": {
+   "cat": 4,
+   "event": "wind"
+  },
+  "2017-01-14T09:00": {
+   "cat": 4,
+   "event": "wind"
+  },
+  "2017-01-14T10:00": {
+   "cat": 4,
+   "event": "wind"
+  },
+  "2017-01-14T11:00": {
+   "cat": 4,
+   "event": "wind"
+  },
+  "2017-01-14T12:00": {
+   "cat": 4,
+   "event": "wind"
+  },
+  "2017-01-14T13:00": {
+   "cat": 4,
+   "event": "wind"
+  },
+  "2017-01-14T14:00": {
+   "cat": 4,
+   "event": "wind"
+  },
+  "2017-01-14T15:00": {
+   "cat": 4,
+   "event": "wind"
+  },
+  "2017-01-14T16:00": {
+   "cat": 4,
+   "event": "wind"
+  },
+  "2017-01-14T17:00": {
+   "cat": 4,
+   "event": "wind"
+  },
+  "2017-01-14T18:00": {
+   "cat": 4,
+   "event": "wind"
+  },
+  "2017-01-14T19:00": {
+   "cat": 4,
+   "event": "wind"
+  },
+  "2017-01-14T20:00": {
+   "cat": 4,
+   "event": "wind"
+  },
+  "2017-01-14T21:00": {
+   "cat": 3,
+   "event": "wind"
   }
+ }
 }

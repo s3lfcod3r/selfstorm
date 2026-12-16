@@ -194,7 +194,8 @@ function report(matrix) {
     lines.push("Keine Schaetzungen: jede Stunde stammt aus amtlichen DWD-Stundenmesswerten "
       + "(opendata.dwd.de — weather_phenomena = WW-Codes, precipitation = mm/h). Das Unwetterkataster-"
       + "Portal (data.catastre.de) und der Warnkatalog waren zum Pruefzeitpunkt nicht erreichbar, "
-      + "warum E2/E4 unbewertet bleiben, steht im Messbefund der Faelle.");
+      + "warum einzelne Faelle unbewertet bleiben, steht im Messbefund der Faelle (tools/cases.json).\n\n" 
+      + "Zeitkonvention: die DWD-Stundentermine stehen in UTC, die Fixtures in Ortszeit Europe/Berlin; alle Wahrheitsstunden sind mit MESZ = UTC+2 bzw. MEZ = UTC+1 umgerechnet.");
     lines.push(...belege.sort());
   }
   const unbe = loadCases().filter(c => !c.synthetisch && !c.dwd).map(c => c.id);

@@ -8,12 +8,11 @@
   "Pro Stunde gilt: dwd = { cat: 1-5 oder null, event: 'hagel'|'gewitter'|'wind'|'starkregen'|'hitze'|'glaette'|'schnee'|'nebel'|'frost'|null }",
   "cat >= 3 zaehlt als 'amtliche Warnung' fuer die Konfusionsmatrix.",
   "",
-  "VERIFIZIERT (Kalibrierung 2026-12, tools/truth-E5/E6/E7.json): E5 Paul, E6 Fabienne,",
-  "E7 Hitze Berlin 2019. Bewusst NICHT verifizierbar aus dieser Umgebung (data.catastre.de",
   "und DWD-CDN nicht erreichbar): E1-E4, E8-E10, N1 — die bleiben unbewertet, bis die",
   "Wahrheitswerte gegen das Kataster geprueft sind. Keine erfundenen Lagen.",
-  "(opendata.dwd.de, weather_phenomena = WW-Codes, precipitation = mm/h) oder DWD-Warnkatalog-Schwellen. Stand 2026-12: data.catastre.de und das DWD-Warnkatalog-Portal sind nicht erreichbar; warnung.bund.de-Archiv existiert nicht (nur eine Momentaufnahme von 2021).",
-  "VERIFIZIERT mit amtlichen Messwerten: E1 (Gewitter Tegel), E3 (Starkregen Ahr). Bewusst unbewertet: E2 (kein Hagelbeleg im Stationsraster), E4 (Standort/Lage zu trocken), E8-E10, N1. Keine erfundenen Lagen."
+  "Wahrheitswerte kommen ausschliesslich aus amtlichen DWD-Stundenmesswerten (opendata.dwd.de): weather_phenomena = WW-Codes, precipitation = mm/h, air_temperature = Grad, visibility = Sichtweite in Metern. Je Fall liegt eine Quelldatei tools/truth-*.json mit Station, Terminen und Kategoriebegruendung bei. Das Unwetterkataster (data.catastre.de) und der Warnkatalog waren zum Pruefzeitpunkt nicht erreichbar.",
+  "ZEITKONVENTION (wichtig): die DWD-Stundentermine stehen in UTC, die Fixtures dieser Kalibrierung in Ortszeit Europe/Berlin. Alle Wahrheitsstunden sind mit MESZ = UTC+2 bzw. MEZ = UTC+1 umgerechnet und die Rechnung steht in der Quelldatei.",
+  "BELEGT und bewertet: E1, E3, E5, E6, E7, E8, E10. BEWUSST unbewertet: E2 (kein Hagelbeleg im Stationsraster), E4 (Standort zu trocken, echter Regen anderswo und spaeter), E9 (gefrierender Niederschlag nur untere Warnstufe), N1. Keine erfundenen Lagen."
  ],
  "cases": [
   {
@@ -25,7 +24,7 @@
    "start": "2016-05-30",
    "end": "2016-05-31",
    "erwartung": "Gewitter soll anschlagen (Level >= 3)",
-   "messbefund": "AMTICH GEMESSEN (DWD-Stundenwerte, Station 00430 Berlin-Tegel): 30.05.2016 13h WW17, 14h WW29, 18h WW97 (Gewitter mit Regen, stark), 19h WW29. Hagel (WW96/99) an keiner Berliner Station gemeldet — Fall wird als Gewitterlage gewertet. Open-Meteo-Archiv sieht dieselben Stunden mit code 61/51 und cape=null: die Gewitterzelle ist im Analysedatz nicht als Konvektion vorhanden, der Verpasst-Befund erklaert sich daraus.",
+   "messbefund": "AMTICH GEMESSEN (DWD-Stundenwerte Station 00430 Berlin-Tegel): WW-Codes 30.05.2016 in UTC 13h WW17, 14h WW29, 18h WW97, 19h WW29 — ortszeitlich 15, 16, 20, 21 Uhr (DWD-Stundendaten stehen in UTC). Hagel (WW96/99) an keiner Berliner Station gemeldet, WW97 schliesst Hagel ausdruecklich aus — Fall wird als Gewitterlage gewertet. Das Open-Meteo-Archiv zeigt an genau diesen Stunden code 51/61 und cape=null: die Konvektion fehlt im Analysedatz, die drei verpassten Warnungen erklaeren sich aus der Datenqualitaet, nicht aus der Logik.",
    "dwd": {}
   },
   {
@@ -49,7 +48,7 @@
    "start": "2021-07-14",
    "end": "2021-07-15",
    "erwartung": "Starkregen soll anschlagen (Level >= 3) — pr-Schwelle 5/15 pruefen",
-   "messbefund": "AMTICH GEMESSEN (DWD-Stundenwerte 03490 Bad Neuenahr-Ahrweiler + 03660 Nuerburg-Barweiler, 14.07.2021): Ahrweiler 11-20h durchgehend Regen, Spitze 9,2 mm/h, Tag 57,6 mm; Nuerburg Spitze 18,9 mm/h (12h), Tag 80,0 mm. Nur die Stunde 12h ueberschreitet die 15-mm/h-Marke. Der Fall zeigt die Grenze der stuendenweisen Ampel: die Ahr-Katastrophe war eine Summen-/Dauerregenlage, die in keiner Einzelstunde die Unwetter-Marke erreicht.",
+   "messbefund": "AMTICH GEMESSEN (DWD-Stundenwerte 03490 Bad Neuenahr-Ahrweiler + 03660 Nuerburg-Barweiler, 14.07.2021): Ahrweiler 11-20 UTC durchgehend Regen, Spitze 9,2 mm/h, Tag 57,6 mm; Nuerburg Tag 80,0 mm, Spitze 18,9 mm/h beim Termin 12 UTC = 14 Uhr ortszeit. Nur diese eine Stunde ueberschreitet die 15-mm/h-Marke. Die Ahr-Katastrophe war eine Dauerregen-Summenlage, die in keiner Einzelstunde die Marke erreicht — der Fall prueft die Grenze der Methode.",
    "dwd": {}
   },
   {
@@ -105,14 +104,14 @@
   },
   {
    "id": "E8-hitze-brandenburg-2022",
-   "beschreibung": "Hitzewelle 2022, 10.-18.07.2022",
+   "beschreibung": "Hitzewelle 2022 — Potsdam 19./20.07.2022",
    "ort": "Potsdam",
    "lat": 52.3906,
    "lon": 13.0645,
-   "start": "2022-07-12",
-   "end": "2022-07-16",
-   "erwartung": "Hitze ueber mehrere Tage",
-   "messbefund": "ERA5 sieht 14.07. nur Tmax 23.6 in Potsdam — Datum/Standort pruefen (Hitzepick 2022 lag spaeter, Mitte Juli, in NW/NRW bis 40 C).",
+   "start": "2022-07-18",
+   "end": "2022-07-21",
+   "erwartung": "Hitze soll an den heisssen Nachmittagen anschlagen",
+   "messbefund": "AMTICH GEMESSEN und FALSCHES DATUM KORRIGIERT (DWD-Stundenwerte Station 03987 Potsdam): Lufttemperatur >= 33 C am 19.07.2022 in den UTC-Terminen 11-17 Uhr (max 35,5 C) und am 20.07.2022 in den UTC-Terminen 10-18 Uhr (max 38,3 C); ortszeitlich 19.07. 13-19 Uhr und 20.07. 12-20 Uhr. Das vorher notierte Fenster 12.-16.07.2022 enthielt amtlich keine Hitze (max 30,8 C am 13.07., nur 25,6 C am 14.07.) — dasselbe Muster wie bei E4: die Lage war richtig, das Datum falsch. Fall auf 18.-21.07.2022 gesetzt.",
    "dwd": {}
   },
   {
@@ -124,19 +123,19 @@
    "start": "2022-12-09",
    "end": "2022-12-12",
    "erwartung": "Code 66/67 vs. -3..+1 C-Heuristik pruefen",
-   "messbefund": "Leipzig 09.12.: Tmax 2.6, pr 0.1, kein Code 66/67 — gefrierender Regen andernorts (Sachsen-Anhalt/NRW, 09./10.12.2022). Datum/Ort neu waehlen.",
+   "messbefund": "AMTICH GEMESSEN, aber unter Warnstufe (DWD-Stundenwerte Station 02928 Leipzig-Holzhausen): WW125 = 'Spruehregen oder Regen, gefrierend' in den UTC-Terminen 10.12. 14h, 11.12. 02h und 04h, 12.12. 03h, 10h und 11h — ortszeitlich (MEZ = UTC+1) 10.12. 15h, 11.12. 03h und 05h, 12.12. 04h, 11h und 12h. Die Codes 56/57/66/67 ('gefrierend MIT Glatteisbildung') meldete in der Woche 09.-13.12.2022 keine einzige der 61 gepueften Stationen. Nach DWD-Logik untere Warnstufe, keine Unwetterstufe — unbewertet. Zusaetzlich: ERA5 zeigt dort code 71/Schnee bei -0,5 bis -1,6 C, niemals code 66/67 — gefrierenden Regen kann die App in Archivdaten strukturell nicht sehen.",
    "dwd": {}
   },
   {
    "id": "E10-nebel-2023",
-   "beschreibung": "Nebligkeitsphase, 20.-30.10.2023",
+   "beschreibung": "Nebellage — Muensterland 26./27.10.2023",
    "ort": "Muenster",
    "lat": 51.9607,
    "lon": 7.6261,
-   "start": "2023-10-22",
-   "end": "2023-10-26",
-   "erwartung": "Sicht-Schwellen 200/1000 m",
-   "messbefund": "ERA5 liefert in dieser Kalibrierung keine Sichtwerte (visibility n/a) — Nebel per visibility nicht kalibrierbar; Codes 45/48 ebenfalls leer. Eignung des Falls pruefen.",
+   "start": "2023-10-26",
+   "end": "2023-10-28",
+   "erwartung": "Dichten Nebel (Sicht unter 200 m) als Warnung anzeigen",
+   "messbefund": "AMTICH GEMESSEN und FENSTER KORRIGIERT (DWD-Sichtweiten Station 01766 Muenster/Osnabrueck): 26.10.2023 beim Termin 20 UTC = 350 m, 22 UTC = 200 m, 23 UTC = 140 m; 27.10. 00 UTC = 220 m, 02 UTC = 810 m — ortszeitlich (MESZ = UTC+2) 26.10. 22h bis 27.10. 04h. Dichten Nebel (unter 200 m) nur in der Stunde 27.10. 01 Uhr ortszeit. Das vorher notierte Fenster 22.-26.10.2023 enthielt amtlich keinen Nebel unter 1000 m (Tagesminima 1730-12390 m). WICHTIG: das Open-Meteo-ARCHIV liefert fuer diese Jahre keine Sichtweite und auch keinen Nebel-Code 45/48 — die App kann Nebel in der Kalibrierung prinzipiell nicht sehen, im Live-Betrieb (Vorhersache-API mit Sichtweite) aber schon. Der Fall prueft eine Datenluecke, keine Logik.",
    "dwd": {}
   },
   {

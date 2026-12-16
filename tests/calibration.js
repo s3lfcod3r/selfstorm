@@ -77,4 +77,57 @@ for (const c of cases) byId[c.id] = c;
   ok("Konfusion delta nicht NaN", !Number.isNaN(m.delta));
 })();
 
+// --- Wahrheitswerte: jede Stunde muss in der Fixture und im Fallfenster liegen ---
+// Faengt Verrutschungen: ein Wahrheitstermin, den es in den Fixture-Stunden nicht
+// gibt, wrde stillschweigend nie ausgewertet ( unnoticed Daten-/Zeitfehler).
+(function testTruthAnchored() {
+  const fs = require("node:fs");
+  const path = require("node:path");
+  const TOOLS = path.join(__dirname, "..", "tools");
+  const FX = path.join(__dirname, "fixtures");
+  const truthFiles = fs.readdirSync(TOOLS).filter(f => /^truth-E.*\.json$/.test(f));
+  ok("truth-Dateien vorhanden", truthFiles.length >= 5);
+  for (const f of truthFiles) {
+    const t = JSON.parse(fs.readFileSync(path.join(TOOLS, f), "utf8"));
+    const fxPath = path.join(FX, t.id + ".json");
+    ok("Fixture zu " + t.id + " existiert", fs.existsSync(fxPath));
+    if (!fs.existsSync(fxPath)) continue;
+    const fx = JSON.parse(fs.readFileSync(fxPath, "utf8"));
+    const times = (fx.hourly && fx.hourly.time) || [];
+    // Fixture-Zeiten mssen aufsteigend sein, sonst ist die Auswertung wertlos.
+    for (let i = 1; i < times.length; i++) {
+      ok("Zeitreihe aufsteigend " + t.id, times[i] > times[i - 1]);
+    }
+    const hours = Object.keys(t.dwd || {});
+    if (!hours.length) {
+      // Unbewertet ist nur erlaubt, wenn der Grund dokumentiert ist.
+      ok("unbewerteter Fall hat Quelldokument " + t.id, typeof t.source === "string" && t.source.length > 80);
+      continue;
+    }
+    // Aus DWD-STUNDENmesswerten abgeleitete Wahrheiten sind ohne den Hinweis
+    // auf die UTC-Termine wertlos (die Fixtures liegen in Ortszeit): dann ist
+    // jede Stunde um eine Zeitzone verrutscht.
+    if (/Stundenmesswerte/.test(t.source || "")) {
+      ok("Stundenmesswert-Fallerklaert UTC-Umrechnung: " + t.id, /UTC/.test(t.source || ""));
+    } else {
+      // Kataster-Faelle (E5-E7): Portal war nicht mehr erreichbar, die Stunden
+      // sind aus der Ergebnislage uebernommen und die Zeitkonvention ist damit
+      // NICHT unabhaengig belegt. Als solcher Zustand muss es dokumentiert sein.
+      ok("Kataster-Fall als nicht mehr pruefbar gekennzeichnet: " + t.id,
+        /Kataster/.test(t.source || "") && /nicht (mehr )?(erreichbar|abrufbar)/.test(t.source || ""));
+    }
+    const c = byId[t.id];
+    ok("Fall in cases.json: " + t.id, !!c);
+    for (const h of hours) {
+      ok("Wahrheitsstunde in Fixture: " + t.id + " " + h, times.indexOf(h) >= 0);
+      if (c && c.start && c.end) {
+        ok("Wahrheitsstunde im Fallfenster: " + t.id + " " + h,
+          h >= c.start + "T00:00" && h <= c.end + "T23:00");
+      }
+      const d = t.dwd[h];
+      ok("Wahrheit hat cat und event: " + t.id + " " + h, typeof d.cat === "number" && !!d.event);
+    }
+  }
+})();
+
 console.log("PASS calibration (" + passed + " Behauptungen)");
