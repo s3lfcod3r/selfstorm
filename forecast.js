@@ -156,7 +156,13 @@
 
   function hazApi(){
     if(typeof require==="function"){ try{ return require("./hazards.js"); }catch(e){} }
-    return (typeof root!=="undefined"&&root&&root.SelfStormHazards)||{};
+    // Browser: hazards.js haengt das API an window.SelfStormHazards. Auch die
+    // UMD-Root-Variable (globalThis/root) abfragen — im Browser ist das dasselbe,
+    // aber in Sandboxes/Tests mit eigenem window kann es abweichen.
+    const r=(typeof root!=="undefined"&&root&&root.SelfStormHazards)
+      ||(typeof window!=="undefined"&&window&&window.SelfStormHazards)
+      ||(typeof globalThis!=="undefined"&&globalThis&&globalThis.SelfStormHazards);
+    return r||{};
   }
 
   // Genaue Zahl zum Ereignisse-Label (frueher in app.js).

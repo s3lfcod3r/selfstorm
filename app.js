@@ -209,9 +209,10 @@
       const [r, dwd]=await Promise.all([ fetchT(`${FC}?${p}`), alerts(loc) ]);
       if(!r.ok) throw new Error("HTTP "+r.status);
       const fc=await r.json();
-      const a=FS.analyze(normalizeFc(fc), nowIndex((fc.hourly&&fc.hourly.time)||[]));
+      const norm=normalizeFc(fc);
+      const a=FS.analyze(norm, nowIndex((norm.hourly&&norm.hourly.time)||[]));
       const con=votesFrom(fc);
-      paintCard(el, loc, a, dwd, con, fc);
+      paintCard(el, loc, a, dwd, con, norm);
       stampUpdate();
     }catch(e){
       console.error("SelfStorm:",e);
@@ -223,7 +224,7 @@
     }
   }
 
-  function paintCard(el, loc, a, dwd, con, fc){
+  function paintCard(el, loc, a, dwd, con, norm){
     const dwdLvl=(dwd&&dwd.level)||0, lvl=Math.max(a.peak, dwdLvl);
     const verdict=(dwd&&dwd.items&&dwd.items.length && dwdLvl>=a.peak)
       ? `Amtliche Warnung: ${escapeHtml(cap(dwd.items[0].event))} — Hinweise im Kasten oben.`
@@ -237,9 +238,9 @@
     // Einfach zuerst: Ampel, amtliche Warnung, Fazit, Regen gleich, 3-Tage-Ampel.
     // Kurven und Zahlen erst nach „Mehr anzeigen“.
     warnData.set(id(loc),{loc,dwd});
-    el.innerHTML=statusHtml(loc, lvl, a, false)+dwdHtml(dwd, loc)+cardHeadHtml(verdict, a, fc, false)+nowcastHtml(fc)
+    el.innerHTML=statusHtml(loc, lvl, a, false)+dwdHtml(dwd, loc)+cardHeadHtml(verdict, a, norm, false)+nowcastHtml(norm)
       +outlookSec(a, dwd)
-      +`<div class="more" hidden>${trendHtml(a, fc, loc)}${sparkSection(fc)}${sunWindHtml(fc)}${detailsHtml(fc, a, con, dwd)}</div>`
+      +`<div class="more" hidden>${trendHtml(a, norm, loc)}${sparkSection(norm)}${sunWindHtml(norm)}${detailsHtml(norm, a, con, dwd)}</div>`
       +detailsFooterHtml();
     attachRemove(el,loc);
     el.querySelectorAll("[data-spk]").forEach(wireSpark);
