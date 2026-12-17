@@ -9,7 +9,7 @@ Hinweis: Open-Meteo Archive = Analysedaten, keine echten Forecasts — die Werte
 | gewitter | 3 | 0 (0%) | 3 | 0 | 0/0/3 | -2.0 |
 | wind | 41 | 15 (37%) | 26 | 1 | 3/0/38 | -1.7 |
 | starkregen | 1 | 0 (0%) | 1 | 4 | 0/0/1 | -2.0 |
-| hitze | 42 | 40 (95%) | 2 | 46 | 9/31/2 | 0.6 |
+| hitze | 42 | 40 (95%) | 2 | 46 | 31/0/11 | -0.4 |
 | glaette | – | – | – | – | – | keine Daten |
 | schnee | – | – | – | – | – | keine Daten |
 | nebel | 1 | 0 (0%) | 1 | 0 | 0/0/1 | -2.0 |
@@ -22,9 +22,9 @@ Hinweis: Open-Meteo Archive = Analysedaten, keine echten Forecasts — die Werte
 | E5-orkan-paul-2017 | wind | 28 | 15 | 1 | -1.4 |
 | E6-fabienne-2023 | wind | 13 | 0 | 0 | -2.3 |
 | E3-starkregen-ahrweiler-2021 | starkregen | 1 | 0 | 4 | -2.0 |
-| E11-hitze-rheinhessen-2020 | hitze | 16 | 16 | 23 | 0.9 |
-| E7-hitze-berlin-2019 | hitze | 10 | 9 | 18 | 0.3 |
-| E8-hitze-brandenburg-2022 | hitze | 16 | 15 | 5 | 0.6 |
+| E11-hitze-rheinhessen-2020 | hitze | 16 | 16 | 23 | -0.1 |
+| E7-hitze-berlin-2019 | hitze | 10 | 9 | 18 | -0.7 |
+| E8-hitze-brandenburg-2022 | hitze | 16 | 15 | 5 | -0.4 |
 | E5-orkan-paul-2017 | schnee | 0 | 0 | 4 | – |
 | E10-nebel-2023 | nebel | 1 | 0 | 0 | -2.0 |
 
@@ -76,9 +76,15 @@ auf, auch wenn die Stunden selbst stimmen. Zwei Faellen hatte die Notiz ein fals
 Datum (E4, E8): Lage richtig, Tag falsch. Ohne die Umrechnung und den Abgleich mit
 den Stationswerten waere das unentdeckt geblieben.
 
-**Stufen-Vergleich:** die Matrix setzt die App-Stufe (0-4) gegen `cat - 1` der
-DWD-Kategorie (1-5) und zaehlt in der Reihenfolge des Spaltenkopfs:
-ok / zu hoch / zu niedrig.
+**Stufen-Vergleich:** die Matrix setzt die App-Stufe (0-4) gegen die
+erwartete Stufe und zaehlt in der Reihenfolge des Spaltenkopfs:
+ok / zu hoch / zu niedrig. Erwartet wird `cat - 1` (Kat 2 -> Lv2
+"Beobachten") — **ausser bei Hitze**: dort steht Kat 3 fuer "Warnung",
+und "Warnung" ist in der App Lv3. Da die Hitze-Wahrheit per Definition
+aus Warnstunden (T >= 33 °C) besteht, buchte ein korrektes Lv3 sonst als
+"zu hoch". Was dort als "zu niedrig" bleibt, sind keine Logikfehler,
+sondern Datenlücken: die Station meldete >= 33 °C, das Open-Meteo-Archiv
+am selben Punkt erreichte die Marke nicht.
 
 - **E1-hagel-berlin-2016** — Amtliche DWD-Stundenmesswerte, Station 00430 Berlin-Tegel (opendata.dwd.de, hourly/weather_phenomena/historical, stundenwerte_WW_00430). Gemeldete WW-Codes am 30.05.2016 in UTC: 13 WW17, 14 WW29, 18 WW97, 19 WW29; ortszeitlich damit 15, 16, 20 und 21 Uhr. WW29 = 'Gewitter in der letzten Stunde an der Station', WW97 = 'Gewitter mit Regen, stark (kein Hagel, kein Graupel)', WW17 = nur entstehendes Gewitter und keine Warnung. Gewitter fuehrt beim DWD zur Warnung (hier cat 3; eine hoehere Stufe laesst sich aus dem Code allein nicht belegen). Hagel (WW96/99) wurde an keiner der gepueften Berliner Stationen gemeldet, WW97 schliesst Hagel ausdruecklich aus - der Fall prueft deshalb eine GEWITTER- und keine Hagel-Lage. Hinweis: die fruehere Hagel-Annahme war nicht gedeckt.  Zeitsprung beachtet: die DWD-Stundendaten stehen in UTC (Metadaten-Text 'in UTC'), die Fall-Fixtures in Ortszeit Europe/Berlin; umgerechnet mit MESZ = UTC+2. 
 - **E10-nebel-2023** — Amtliche DWD-Stundenmesswerte, Station 01766 Muenster/Osnabrueck (opendata.dwd.de, hourly/visibility/historical, stundenwerte_VV_01766). Sichtweiten: 26.10.2023 beim Termin 20 UTC = 350 m, 22 UTC = 200 m, 23 UTC = 140 m; 27.10. 00 UTC = 220 m, 02 UTC = 810 m. Ortszeitlich (MESZ = UTC+2): 26.10. 22 Uhr (350 m), 27.10. 00 Uhr (200 m), 01 Uhr (140 m), 02 Uhr (220 m), 04 Uhr (810 m). Kategorie nach amtlicher Nebeldefinition: unter 200 m = dichter Nebel (cat 3), unter 1000 m = Nebel (cat 2). Dichten Nebel erreichte die Station nur in der Stunde 27.10. 01 Uhr ortszeit (140 m). Die WW-Codes 120/130 ('Nebel') am 26.10. ab 18 UTC und 27.10. bis 03 UTC bestaetigen die Lage. Das urspruenglich notierte Fenster 22.-26.10.2023 enthaelt amtlich keinen Nebel unter 1000 m (Tagesminima 1730-12390 m) - der Nebel setzte erst am 26.10. abends ein, der Fall wurde auf 26.-28.10.2023 gesetzt.  Zeitsprung beachtet: die DWD-Stundendaten stehen in UTC (Metadaten-Text 'in UTC'), die Fall-Fixtures in Ortszeit Europe/Berlin; umgerechnet mit MESZ = UTC+2. WICHTIG fuer die Bewertung: das Archiv von Open-Meteo liefert fuer diese Jahre KEINE Sichtweite (visibility = null, Wettercode 45/48 ebenfalls nicht gesetzt). Die App kann Nebel in der Kalibrierung deshalb nicht erkennen, obwohl sie im Live-Betrieb (Vorhersache-API mit Sichtweite) funktionieren wuerde - der Fall prueft eine Datenluecke, keine Logik.

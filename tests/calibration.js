@@ -108,19 +108,38 @@ for (const c of cases) byId[c.id] = c;
   const zeile = (lv, cat, event) =>
     confusion([{ time: "t", top: { lv, label: event === "hitze" ? "starke Hitze" : "Gewitter" },
                  score: 60, v: {}, dwdHour: { cat, event } }], event);
-  // DWD cat 3 -> dwd4 = 2. App Lv2 = gleiche Stufe -> "ok" (Index 0).
-  const gleich = zeile(2, 3, "hitze");
+  // Die Regel cat-1 (Kat 2 -> Lv2 "Beobachten") gilt fuer Wind/Regen/Nebel.
+  // An ihr wird die Spaltenreihenfolge geprueft, weil sie fuer alle diese
+  // Gefahren gleich bleibt. DWD cat 3 -> erwartet Lv2; App Lv2 = ok (Index 0).
+  const gleich = zeile(2, 3, "gewitter");
   ok("Stufe ok landet an Index 0", gleich.stufen[0] === 1 && gleich.stufen[1] === 0);
-  // App Lv3 gegen cat 3 -> eine Stufe hoeher -> "zu hoch" (Index 1).
-  const hoch = zeile(3, 3, "hitze");
+  // App Lv3 gegen cat 3 -> eine Stufe hoeher als Lv2 -> "zu hoch" (Index 1).
+  const hoch = zeile(3, 3, "gewitter");
   ok("Stufe zu hoch landet an Index 1", hoch.stufen[1] === 1 && hoch.stufen[0] === 0);
-  // App Lv2 gegen cat 5 (dwd4 = 4) -> tiefer -> "zu niedrig" (Index 2).
+  // App Lv2 gegen cat 5 (erwartet Lv4) -> tiefer -> "zu niedrig" (Index 2).
   const tief = zeile(2, 5, "gewitter");
   ok("Stufe zu niedrig landet an Index 2", tief.stufen[2] === 1 && tief.stufen[0] === 0);
   // Und die report-Zeile druckt sie in derselben Reihenfolge, wie sie heisst.
   const { evaluate, report } = require("../tools/calibrate-run.js");
-  const text = report(evaluate());
-  ok("report beschriftet die Spalte", /Stufe ok\/zu hoch\/zu niedrig/.test(text));
+  ok("report beschriftet die Spalte", /Stufe ok\/zu hoch\/zu niedrig/.test(report(evaluate())));
+})();
+
+// --- Hitze-Ausnahme: amtliche Kat 3 == App-Lv3 "Warnung", nicht Lv2 ---
+// Die Hitze-Wahrheit besteht per Definition aus Warnstunden (T >= 33 C).
+// Ueber die Regel cat-1 waere Lv2 die erwartete Stufe, und ein korrektes Lv3
+// buchte als "zu hoch" — die Matrix bestraft die App dann dafuer, dass sie
+// Kat 3 genauso "Warnung" nennt wie der DWD. Deshalb hitze allein cat (ohne -1).
+(function testHitzeStufenAbbildung() {
+  const zeile = (lv) => confusion([{ time: "t", top: { lv, label: lv >= 3 ? "starke Hitze" : "Hitze" },
+                 score: 60, v: {}, dwdHour: { cat: 3, event: "hitze" } }], "hitze");
+  ok("hitze: Kat3 und App Lv3 = ok", zeile(3).stufen[0] === 1);
+  // Lv2 ist gegen Kat 3 eine Stufe zu niedrig, nicht "ok".
+  ok("hitze: Kat3 und App Lv2 = zu niedrig", zeile(2).stufen[2] === 1);
+  // Treffer/Fehlalarm zaehlen weiter ab Lv2: die Anhebung verschiebt nur die
+  // Stufenbewertung, nicht die Vorhersageguete.
+  const lv2 = confusion([{ time: "t", top: { lv: 2, label: "Hitze" }, score: 60, v: {},
+                 dwdHour: { cat: 3, event: "hitze" } }], "hitze");
+  ok("hitze: Lv2 zaehlt trotzdem als Treffer", lv2.treffer === 1 && lv2.verpasst === 0);
 })();
 
 // --- Event-Zeilen der Matrix brauchen ihr eigenes Ø-Stufe-Feld ---

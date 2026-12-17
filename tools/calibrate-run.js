@@ -92,7 +92,17 @@ function confusion(rows, event) {
       else m.verpasst++;
       // Stufenabweichung: SelfStorm-Lv (0-4) gegen DWD-Kat (1-5), beide auf 0-4.
       const self4 = Math.min(4, selfLv);
-      const dwd4 = Math.min(4, Math.max(0, (d.cat || 0) - 1));
+      // Hitze ist der Sonderfall: hier ist die Wahrheit per Definition
+      // "das war eine amtliche Warn-Stunde" (T >= 33 C), und die Stufe heisst
+      // in der App wie beim DWD — Kat 3 = "Warnung" = Lv3, nicht Lv2. Die
+      // Regel cat-1 (Kat 2 -> Lv2) gilt fuer Wind/Regen/Nebel, weil dort Kat 2
+      // schon eine Warnung ist, die die App mit Lv2 "Beobachten" abbildet.
+      // Frueher zahlte Hitze ueber cat-1, wodurch ein korrektes Lv3 als
+      // "zu hoch" buchte. Nur die Stufen-Bewertung, Treffer/Fehlalarm bleiben
+      // bei Lv >= 2 — die Anhebung verschiebt also keine Vorhersageguete.
+      const dwd4 = (event === "hitze")
+        ? Math.min(4, Math.max(0, (d.cat || 0)))
+        : Math.min(4, Math.max(0, (d.cat || 0) - 1));
       const diff = self4 - dwd4;
       // Reihenfolge wie im Spaltenkopf: ok / zu hoch / zu niedrig.
       // (Vorher zahlte stufen[0] auf "zu hoch" — die Matrix druckte seither
@@ -250,9 +260,15 @@ function report(matrix) {
     lines.push("Datum (E4, E8): Lage richtig, Tag falsch. Ohne die Umrechnung und den Abgleich mit");
     lines.push("den Stationswerten waere das unentdeckt geblieben.");
     lines.push("");
-    lines.push("**Stufen-Vergleich:** die Matrix setzt die App-Stufe (0-4) gegen `cat - 1` der");
-    lines.push("DWD-Kategorie (1-5) und zaehlt in der Reihenfolge des Spaltenkopfs:");
-    lines.push("ok / zu hoch / zu niedrig.");
+    lines.push("**Stufen-Vergleich:** die Matrix setzt die App-Stufe (0-4) gegen die");
+    lines.push("erwartete Stufe und zaehlt in der Reihenfolge des Spaltenkopfs:");
+    lines.push("ok / zu hoch / zu niedrig. Erwartet wird `cat - 1` (Kat 2 -> Lv2");
+    lines.push("\"Beobachten\") — **ausser bei Hitze**: dort steht Kat 3 fuer \"Warnung\",");
+    lines.push("und \"Warnung\" ist in der App Lv3. Da die Hitze-Wahrheit per Definition");
+    lines.push("aus Warnstunden (T >= 33 °C) besteht, buchte ein korrektes Lv3 sonst als");
+    lines.push("\"zu hoch\". Was dort als \"zu niedrig\" bleibt, sind keine Logikfehler,");
+    lines.push("sondern Datenlücken: die Station meldete >= 33 °C, das Open-Meteo-Archiv");
+    lines.push("am selben Punkt erreichte die Marke nicht.");
     lines.push("");
     lines.push(...belege.sort());
   }
