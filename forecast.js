@@ -12,6 +12,29 @@
 })(typeof globalThis !== "undefined" ? globalThis : this, function () {
   "use strict";
 
+  // WMO-Wettercode -> Symbol und Wort. Eine Quelle fuer beide Seiten: die
+  // „Jetzt“-Zeile in app.js und die Tageskarten in trend.js nutzen dieselbe
+  // Deutung, damit „Regen“ nicht an einer Stelle anders heisst als an der
+  // anderen. day=false (nachts) tauscht nur Sonne gegen Mond.
+  // Der code kommt von open-meteo (weather_code, WMO 4677); ein unbekannter
+  // Code fuehrt nicht zu einer Erfindung, sondern zu einem neutralen Strich.
+  function wmoText(code, day) {
+    const c = Number(code);
+    if (!Number.isFinite(c)) return ["—", ""];
+    if (c >= 95) return ["⛈", "Gewitter"];
+    if (c >= 85) return ["🌨", "Schneeschauer"];
+    if (c >= 80) return ["🌦", "Regenschauer"];
+    if (c >= 71) return ["🌨", "Schnee"];
+    if (c >= 66) return ["🌧", "Eisregen"];
+    if (c >= 61) return ["🌧", "Regen"];
+    if (c >= 51) return ["🌦", "Niesel"];
+    if (c === 45 || c === 48) return ["🌫", "Nebel"];
+    if (c === 3) return ["☁️", "bedeckt"];
+    if (c === 2) return [day ? "⛅" : "☁️", "teils bewölkt"];
+    if (c === 1) return [day ? "🌤" : "🌙", "meist klar"];
+    return day ? ["☀️", "sonnig"] : ["🌙", "klar"];
+  }
+
   // Amtliche DWD-Stufe -> interne Ampelstufe (2 = Beobachten .. 4 = Unwetter)
   const DWD_LV = { minor: 2, moderate: 3, severe: 4, extreme: 4 };
   const SEV_OK = ["minor", "moderate", "severe", "extreme"];
@@ -274,16 +297,22 @@
         const tmax = d["temperature_2m_max_" + m];
         const tmin = d["temperature_2m_min_" + m];
         const pr = d["precipitation_sum_" + m];
-        if (Array.isArray(tmax) || Array.isArray(tmin) || Array.isArray(pr)) reihen.push({ name: m, tmax, tmin, pr });
+        // Wettercode und Regen-Wahrscheinlichkeit sind Zusatzfelder: ein Abruf
+        // ohne sie (aeltere Aufrufer, Teilausfall) liefert weiterhin Tage —
+        // die Karten zeigen dann nur ohne Symbol und ohne Prozent.
+        const wc = d["weather_code_" + m];
+        const pp = d["precipitation_probability_max_" + m];
+        if (Array.isArray(tmax) || Array.isArray(tmin) || Array.isArray(pr)) reihen.push({ name: m, tmax, tmin, pr, wc, pp });
       }
     } else if (Array.isArray(d.temperature_2m_max) || Array.isArray(d.precipitation_sum)) {
-      reihen.push({ name: null, tmax: d.temperature_2m_max, tmin: d.temperature_2m_min, pr: d.precipitation_sum });
+      reihen.push({ name: null, tmax: d.temperature_2m_max, tmin: d.temperature_2m_min,
+        pr: d.precipitation_sum, wc: d.weather_code, pp: d.precipitation_probability_max });
     }
     if (!reihen.length) return [];
 
     const out = [];
     for (let i = a; i <= b; i++) {
-      const kanten = [], hohe = [], nasse = [];
+      const kanten = [], hohe = [], nasse = [], code = [], prob = [];
       // hoheJ: Tageshoch pro Modell an genau diesem Tag, in Modellreihenfolge.
       // null wenn ein Modell an dem Tag nichts liefert — die Ansicht darf dann
       // keine Linie durch eine erfundene Lücke ziehen.
@@ -297,6 +326,8 @@
         if (isNum(hi)) { hohe.push(+hi); kanten.push(+hi); hoheJ[ri] = r1(+hi); }
         if (isNum(lo)) kanten.push(+lo);
         if (isNum(p)) nasse.push(+p);
+        if (isNum(r.wc && r.wc[i])) code.push(Math.round(+r.wc[i]));
+        if (isNum(r.pp && r.pp[i])) prob.push(Math.round(+r.pp[i]));
       }
       if (!n || !kanten.length) continue;          // leerer Tag -> kein Balken
       const lo = Math.min.apply(null, kanten), hi = Math.max.apply(null, kanten);
@@ -304,8 +335,21 @@
       // Waerme sind. Bei einem Modell ist sie 0 — dann fehlt der Vergleich.
       const spread = hohe.length > 1 ? Math.max.apply(null, hohe) - Math.min.apply(null, hohe) : 0;
       const pr = nasse.length ? Math.max.apply(null, nasse) : 0;
+      // Ein Symbol gibt es nur, wenn die Modelle desselben Codes melden. Melden
+      // sie Sonne und Schneeschauer, waere ein Symbol eine Erfindung — code
+      // bleibt null und die Karte sagt "uneins" statt zu raten.
+      const einig = code.length > 0 && code.every(c => c === code[0]);
+      // Regen-Wahrscheinlichkeit: der hoechste Wert der Modelle. "bis" nennt die
+      // Karte nur, wenn die Modelle auseinanderliegen — das steht dann auch da.
+      const probMax = prob.length ? Math.max.apply(null, prob) : null;
+      const probMin = prob.length ? Math.min.apply(null, prob) : null;
       out.push({ date: String(times[i]), lo: r1(lo), hi: r1(hi), span: r1(hi - lo),
-        spread: r1(spread), n, pr: r1(pr), wet: pr >= 1, hoch: hoheJ });
+        spread: r1(spread), n, pr: r1(pr), wet: pr >= 1, hoch: hoheJ,
+        // codes = was jedes Modell einzeln meldet. Die Karten zeigen bei
+        // Uneinigkeit beide Symbole nebeneinander — ehrlicher als ein Strich,
+        // weil "die Modelle sind uneins" ohne Angabe niemandem weiterhilft.
+        code: einig ? code[0] : null, codes: code.slice(), codeUneins: code.length > 1 && !einig,
+        prob: probMax, probUneins: prob.length > 1 && probMax !== probMin });
     }
     return out;
   }
@@ -337,5 +381,5 @@
     }
     return {...fc, hourly:norm};
   }
-  return { DWD_LV, LVWORD, LV_COL, scoreLevel, cap, riskScore, windowStats, mergeDwd, stormVotes, dwdAlerts, analyze, detailFor, nowIndex, normalizeFc, CAT_GROUP, trendDays };
+  return { DWD_LV, LVWORD, LV_COL, scoreLevel, cap, riskScore, windowStats, mergeDwd, stormVotes, dwdAlerts, analyze, detailFor, nowIndex, normalizeFc, CAT_GROUP, trendDays, wmoText };
 });

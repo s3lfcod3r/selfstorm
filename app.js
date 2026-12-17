@@ -185,7 +185,10 @@
   // bevor sie hier anliegt, und darf fuer den Kurs nicht auf Fehler stehen.
   function trend(loc){
     const p=new URLSearchParams({latitude:loc.lat,longitude:loc.lon,
-      daily:"temperature_2m_max,temperature_2m_min,precipitation_sum",
+      // weather_code liefert Symbol und Wort pro Tag, precipitation_probability_max
+      // die Regen-Prozentzahl. Beide als DAILY-Feld: ein hourly-Zusatz haette 288
+      // Stundenwerte (~7 kB) gekostet, die Daily-Felder zusammen rund 350 B.
+      daily:"temperature_2m_max,temperature_2m_min,precipitation_sum,weather_code,precipitation_probability_max",
       models:TREND_MODELS.join(","),
       forecast_days:String(TREND_BIS+1),timezone:"auto"});
     return fetchT(`${FC}?${p}`).then(r=>{ if(!r.ok) throw new Error("HTTP "+r.status); return r.json(); })
@@ -271,22 +274,9 @@
   }
 
   // Das Ampelwort ist nicht mehr lokal: es kommt als LVWORD aus forecast.js.
-  // WMO-Wettercode → Symbol und Wort für „jetzt“
-  function wmoText(code, day){
-    const c=num(code);
-    if(c>=95) return ["⛈","Gewitter"];
-    if(c>=85) return ["🌨","Schneeschauer"];
-    if(c>=80) return ["🌦","Regenschauer"];
-    if(c>=71) return ["🌨","Schnee"];
-    if(c>=66) return ["🌧","Eisregen"];
-    if(c>=61) return ["🌧","Regen"];
-    if(c>=51) return ["🌦","Niesel"];
-    if(c===45||c===48) return ["🌫","Nebel"];
-    if(c===3) return ["☁️","bedeckt"];
-    if(c===2) return [day?"⛅":"☁️","teils bewölkt"];
-    if(c===1) return [day?"🌤":"🌙","meist klar"];
-    return day?["☀️","sonnig"]:["🌙","klar"];
-  }
+  // WMO-Wettercode → Symbol und Wort für „jetzt“: liegt im Kern (FS.wmoText),
+  // damit die „Jetzt“-Zeile und die Tageskarten in trend.js dasselbe Wort meinen.
+  function wmoText(code, day){ return FS.wmoText(code, day); }
 
   // Gefahren-Chips nur, wenn es wirklich etwas gibt
   function chipsHtml(a){
@@ -365,15 +355,16 @@
   // Datenquelle. Hier bleibt nur der Umschalter:
   //   • ⚙ im Karten-Kopf -> Popup, Auswahl gilt fuer alle Orte
   //   • die Wahl liegt im localStorage und ueberlebt das naechste Oeffnen
-  //   • Standard ist D (Kalender-Matrix)
+  //   • Standard ist K (Tageskarten). Eine fruehere Wahl, die es nicht mehr
+  //     gibt (A–J), faellt beim naechsten Oeffnen auf K zurueck.
   const TRV_KEY="selfstorm.trendview.v1";
   const TR=window.SelfStormTrend;
   if(!TR) console.error("SelfStorm: trend.js fehlt — ohne Trend-Ansichten keine „So geht es weiter“-Zeile");
-  // Eine Karte, ein Kurs: der Kontext haelt die Tage und (fuer Ansicht C) die
-  // Vergleichswerte. Der Umschalter tauuscht nur den Koerper aus, die Ampel
-  // und ein geoeffnetes „Mehr anzeigen“ bleiben untouched.
+  // Eine Karte, ein Kurs: der Kontext haelt die Tage. Der Umschalter tauscht nur
+  // den Koerper aus — die Ampel und ein geoeffnetes „Mehr anzeigen“ bleiben
+  // unberuehrt.
   const trendCtx=new Map();
-  let trv=TR?TR.STANDARD:"D";
+  let trv=TR?TR.STANDARD:"K";
   try{ const v=localStorage.getItem(TRV_KEY); if(TR&&TR.isAnsicht(v)) trv=v; }catch(e){}
 
   function trvRepaint(card){

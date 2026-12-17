@@ -98,11 +98,18 @@ function fcTrend() {
   const t = tage(12);
   const a = [3, 4, 2, 5, 6, 7, 8, 5, 4, 6, 7, 3], b = [3, 4, 7, 5, 10, 7, 8, 12, 4, 6, 9, 3];
   const la = a.map(v => v - 4), lb = b.map(v => v - 6);
+  // Wettercode und Regen-Prozent gehoeren zu Ansicht K (Tageskarten). Gemischt
+  // gesetzt: einige Tage melden beide Modelle denselben Code (Symbol erscheint),
+  // andere verschiedene (Karte bleibt ohne Symbol und sagt 'Wetter uneins').
   return { daily: { time: t,
     temperature_2m_max_ecmwf_ifs025: a, temperature_2m_min_ecmwf_ifs025: la,
     precipitation_sum_ecmwf_ifs025: [0, 0, 0, 0, 2, 0, 0, 9, 1, 0, 0, 0],
+    weather_code_ecmwf_ifs025:      [3, 3, 1, 3, 61, 3, 3, 61, 3, 3, 1, 3],
+    precipitation_probability_max_ecmwf_ifs025: [10, 8, 5, 12, 40, 15, 18, 70, 22, 9, 14, 31],
     temperature_2m_max_gfs_seamless: b, temperature_2m_min_gfs_seamless: lb,
-    precipitation_sum_gfs_seamless: [0, 0, 1, 0, 0, 0, 3, 6, 0, 0, 0, 0] } };
+    precipitation_sum_gfs_seamless: [0, 0, 1, 0, 0, 0, 3, 6, 0, 0, 0, 0],
+    weather_code_gfs_seamless:      [3, 1, 1, 3, 80, 3, 3, 61, 3, 3, 45, 3],
+    precipitation_probability_max_gfs_seamless: [12, 6, 5, 20, 55, 15, 18, 62, 22, 9, 11, 48] } };
 }
 const dwdSevere = JSON.stringify({ location: { name: 'Hamburg' }, alerts: [
   { event_de: 'ORKANARTIGE BOEEN', severity: 'severe', onset: stunden(2)[0], expires: stunden(14)[13],
@@ -191,6 +198,8 @@ const MESS = () => {
     ansicht: sec ? sec.getAttribute('data-trv') : null,
     gear: (document.querySelector('.trv-gear') || {}).getBoundingClientRect
       ? (r => Math.round(r.width) + 'x' + Math.round(r.height))(document.querySelector('.trv-gear').getBoundingClientRect()) : null,
+    karten: sec ? sec.querySelectorAll('.tr-k').length : 0,
+    symbole: sec ? [...sec.querySelectorAll('.tr-k-s')].filter(e => e.textContent.trim() && e.textContent.trim() !== '—').length : 0,
     trendDa: !!sec, stufenFarben,
     fehlerKasten: !!document.querySelector('.card .err')
   };
@@ -265,7 +274,9 @@ async function lauf(browser, base, name, opts) {
     meld(m.trendDa, name + ': Trend-Leiste vorhanden');
     meld(m.trendTage === 8, name + ': Trend-Leiste zeigt Tag 5-12', 'Tage: ' + m.trendTage);
     meld(m.stufenFarben === 0, name + ': Trend-Leiste ohne Ampelfarben', 'Elemente: ' + m.stufenFarben);
-    meld(m.ansicht === 'D', name + ': Ansicht D ist der Standard', 'Ansicht: ' + m.ansicht);
+    meld(m.ansicht === 'K', name + ': Ansicht K (Tageskarten) ist der Standard', 'Ansicht: ' + m.ansicht);
+    meld(m.karten === 8, name + ': Tageskarten zeigen acht Karten', 'Karten: ' + m.karten);
+    meld(m.symbole >= 3, name + ': ein Tag mit gleichem Code zeigt ein Symbol', 'Symbole: ' + m.symbole);
     meld(m.gear === '30x30', name + ': Zahnrad ist ein 30x30-Tipp-Ziel', m.gear);
 
     // --- Ansichten-Umschalter: fuelf Lesarten, Auswahl bleibt ---
@@ -278,14 +289,14 @@ async function lauf(browser, base, name, opts) {
       menuBreite: Math.round(document.querySelector('.trv-menu').getBoundingClientRect().right),
       karteBreite: Math.round(document.querySelector('.card').getBoundingClientRect().right)
     }));
-    // Zehn Eintraege, in Abschnitten geordnet — nicht in id-Reihenfolge.
-    meld(men.eintraege.join('') === 'ABCDGIEHFJ', name + ': Popup zeigt die zehn Ansichten A-J', men.eintraege.join(','));
-    meld(men.gruppen.length === 4, name + ': Popup gliedert in vier Abschnitte', men.gruppen.join(' / '));
-    meld(men.gewaehlt === 'D', name + ': Popup markiert die aktuelle Ansicht', men.gewaehlt);
+    // Zwei Ansichten in zwei Abschnitten — die zehn frieren nicht irgendwo mit.
+    meld(men.eintraege.join('') === 'KD', name + ': Popup zeigt genau K und D', men.eintraege.join(','));
+    meld(men.gruppen.length === 2, name + ': Popup gliedert in zwei Abschnitte', men.gruppen.join(' / '));
+    meld(men.gewaehlt === 'K', name + ': Popup markiert die aktuelle Ansicht', men.gewaehlt);
     meld(men.menuBreite <= men.karteBreite + 1, name + ': Popup bleibt in der Kartenbreite',
       men.menuBreite + ' vs ' + men.karteBreite);
 
-    for (const id of ['A', 'B', 'C', 'E', 'F', 'G', 'H', 'I', 'J', 'D']) {
+    for (const id of ['D', 'K']) {
       await page.click('.trv-pick[data-trv="' + id + '"]');
       await page.waitForFunction(a => document.querySelector('.tr-sec')?.getAttribute('data-trv') === a,
         id, { timeout: 4000 }).catch(() => { });
@@ -330,8 +341,8 @@ async function lauf(browser, base, name, opts) {
     }
     // Auswahl muss einen Neuen Ladevorgang ueberleben — sonst ist das Merken
     // nur ein Zustand bis zum ersten Umblättern.
-    await page.click('.trv-pick[data-trv="C"]');
-    await page.waitForFunction(() => document.querySelector('.tr-sec')?.getAttribute('data-trv') === 'C', { timeout: 4000 }).catch(() => { });
+    await page.click('.trv-pick[data-trv="D"]');
+    await page.waitForFunction(() => document.querySelector('.tr-sec')?.getAttribute('data-trv') === 'D', { timeout: 4000 }).catch(() => { });
     await page.reload({ waitUntil: 'load' });
     await page.waitForSelector('.card:not(.loading)', { timeout: 25000 });
     await page.waitForTimeout(500);
@@ -340,14 +351,23 @@ async function lauf(browser, base, name, opts) {
       tage: document.querySelectorAll('.tr-sec [data-tday]').length,
       note: (document.querySelector('.tr-sec .tr-note') || {}).textContent || ''
     }));
-    meld(rl.ansicht === 'C', name + ': Ansicht überlebt ein Neuladen', 'nach Reload: ' + rl.ansicht);
+    meld(rl.ansicht === 'D', name + ': Ansicht überlebt ein Neuladen', 'nach Reload: ' + rl.ansicht);
     meld(rl.tage === 8, name + ': Nach dem Neuladen wieder acht Tage', 'Tage: ' + rl.tage);
-    meld(/Mitte/.test(rl.note), name + ': Kopfnote nennt bei C die Mitte (nicht den alten Hinweis)', rl.note);
+    meld(/keine Warnung/.test(rl.note), name + ': Kopfnote bleibt beim Mittelkurs-Hinweis', rl.note);
+    // Wer vor diesem Update eine der zehn alten Ansichten gewaehlt hatte, hat sie
+    // immer noch im Browser stehen. Die App darf daran nicht haengen bleiben —
+    // sie faellt sichtbar auf den Standard K zurueck.
+    await page.evaluate(() => localStorage.setItem('selfstorm.trendview.v1', 'A'));
+    await page.reload({ waitUntil: 'load' });
+    await page.waitForSelector('.card:not(.loading)', { timeout: 25000 });
+    await page.waitForTimeout(500);
+    const alt = await page.evaluate(() => (document.querySelector('.tr-sec') || {}).getAttribute?.('data-trv') || null);
+    meld(alt === 'K', name + ': eine alte Auswahl (A) faellt auf K zurueck', 'Ansicht: ' + alt);
     // Fuer die übrigen Messungen und Screenshots zurueck auf den Standard
-    await page.click('.trv-gear');
-    await page.waitForSelector('.trv-menu:not([hidden])', { timeout: 4000 });
-    await page.click('.trv-pick[data-trv="D"]');
-    await page.waitForFunction(() => document.querySelector('.tr-sec')?.getAttribute('data-trv') === 'D', { timeout: 4000 }).catch(() => { });
+    await page.evaluate(() => localStorage.removeItem('selfstorm.trendview.v1'));
+    await page.reload({ waitUntil: 'load' });
+    await page.waitForSelector('.card:not(.loading)', { timeout: 25000 });
+    await page.waitForTimeout(500);
     // Ampel und die anderen Sektionen durcheinander nicht leiden
     const nach = await page.evaluate(MESS);
     meld(nach.fenster === 3, name + ': Ampel bleibt bei drei Fenstern', 'ol-item: ' + nach.fenster);

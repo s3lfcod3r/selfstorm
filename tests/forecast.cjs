@@ -341,7 +341,13 @@ const TDAYS={
   // Index 5: GFS 7 Grad waermer -> spread 7 und nass
   temperature_2m_max_model_b:[6,7,8,9,10,18,12,13,14,15,16,17],
   temperature_2m_min_model_b:[0,1,2,3, 4, 6, 7, 8, 9,10,11,12],
-  precipitation_sum_model_b:[0,0,0,0, 0, 0, 0, 1, 6, 0, 0, 0]
+  precipitation_sum_model_b:[0,0,0,0, 0, 0, 0, 1, 6, 0, 0, 0],
+  // Symbol und Regen-Prozent (Ansicht K): Index 4 einig (3/3), Index 5 uneins
+  // (61 gegen 80), Index 6 einig (1/1).
+  weather_code_model_a:              [3,3,3,3, 3,61, 1, 3, 3, 3, 3, 3],
+  precipitation_probability_max_model_a:[5,5,5,5,22,55,18, 9, 0, 0, 0, 0],
+  weather_code_model_b:              [3,3,3,3, 3,80, 1, 3, 3, 3, 3, 3],
+  precipitation_probability_max_model_b:[5,5,5,5,22,62,18, 9, 0, 0, 0, 0]
 };
 const tr=F.trendDays(TDAYS,TM,4,11);
 assert.equal(tr.length,8,'trendDays: 8 Tage im Fenster Index 4..11');
@@ -358,6 +364,24 @@ assert.equal(tr[1].lo,6,'trendDays: lo bei ungleichen Modell-Minima = tiefstes')
 assert.equal(tr[1].hi,18,'trendDays: hi bei ungleichen Modell-Maxima = hoechstes');
 assert.equal(tr[1].pr,3,'trendDays: pr = groesstes Tagesnass der Modelle');
 assert.equal(tr[1].wet,true,'trendDays: ab 1 mm gilt der Tag als nass');
+// Wettercode: ein Symbol gibt es nur bei einhelliger Meldung. Zwei Modelle, die
+// Regen und Schauer melden, bekommen KEIN Symbol — eins waere erfunden.
+assert.equal(tr[0].code,3,'trendDays: gleiche Codes -> der Code');
+assert.equal(tr[0].codeUneins,false,'trendDays: gleicher Code ist nicht uneins');
+assert.equal(tr[1].code,null,'trendDays: verschiedene Codes -> null (kein erratenes Symbol)');
+assert.equal(tr[1].codeUneins,true,'trendDays: uneiniger Code ist am Marker erkennbar');
+assert.deepEqual(tr[1].codes,[61,80],'trendDays: codes zeigt was jedes Modell meldet (K malt beide Symbole)');
+assert.deepEqual(tr[0].codes,[3,3],'trendDays: codes auch bei Einigkeit (identisch)');
+// Regen-Prozent: der hoechste Wert, "uneins" nur bei tatsaechlicher Differenz
+assert.equal(tr[0].prob,22,'trendDays: prob = hoechster Wert der Modelle');
+assert.equal(tr[0].probUneins,false,'trendDays: 22 und 22 heisst einig');
+assert.equal(tr[1].prob,62,'trendDays: 55 und 62 -> 62');
+assert.equal(tr[1].probUneins,true,'trendDays: 55 gegen 62 ist Uneins (K zeigt "bis")');
+// Ein Abruf ohne die Zusatzfelder liefert weiterhin Tage — nur ohne Symbol/Prozent
+const OHNE_CODES=F.trendDays({time:['d1','d2','d3','d4','d5'],temperature_2m_max:[1,1,1,1,3],
+  temperature_2m_min:[0,0,0,0,-1],precipitation_sum:[0,0,0,0,2]},null,4,4);
+assert.equal(OHNE_CODES[0].code,null,'trendDays: ohne weather_code-Feld kein Code (statt Code 0 = klar)');
+assert.equal(OHNE_CODES[0].prob,null,'trendDays: ohne Regenfeld null (statt 0 % = "trocken garantiert")');
 // Ein Tag mit 0,9 mm bleibt trocken (Schwelle, nicht any>0)
 assert.equal(F.trendDays({time:['d1','d2','d3','d4','d5'],temperature_2m_max:[1,1,1,1,0.5],
   temperature_2m_min:[0,0,0,0,0],precipitation_sum:[0,0,0,0,0.9]},null,4,4)[0].wet,false,
