@@ -27,24 +27,47 @@ gruen (970 Behauptungen).
 starkregen -2,0 · hitze 0,0 · nebel -2,0. Hagel/Schnee/Glätte bleiben
 "keine Daten" — dafür liegt nichts Belegtes vor (siehe unten).
 
-## 2. Kalibrierungs-Frage: 33-°C-Hitze-Konvention meldet zu frueh
+## 2. Kalibrierungs-Frage: Hitze-Schwelle 30 °C (App) vs. 33 °C (Wahrheit)
 
-**Befund (gemessen):** 23 Hitze-Fehlalarme in der Matrix.
+**Dritter Fall ist belegt (2026-12-18):** E11-hitze-rheinhessen-2020 — Alzey,
+Station 00150, 08.–11.08.2020. Amtliche DWD-Stundenmesswerte, alle Stunden mit
+Guete-Merkmal QN_9 = 3, 16 Warnstunden (T >= 33 °C). Das Ueberfitting-Risiko
+von zwei auf drei Faellen ist damit gebannt.
 
-- E8 (Potsdam, 19./20.07.2022): App meldet "Hitze" ab **11:00** bis
-  **21:00** Ortszeit; amtliche Warnstunden (T >= 33 C) waren 13–19 bzw.
-  12–20 Uhr. Die Extreme werden korrekt erwischt (15/16), aber die
-  Kanten erzeugen Fehlalarme — die App-Schwelle 30 C (lv2) vs. die
-  33-C-Wahrheitskonvention: Vergleich von Aepfeln und Birnen.
-- E7 (Berlin 2019): 27 "Fehlalarme", ABER Tegel maß amtlich nie >= 33 C
-  (max 32,7 C) — die 33-C-Wahrheit dort ist Konvention, kein Messwert
-  (steht so in truth-E7.json). Diese Zahl vor jeder Schwellen-Aenderung
-  neu gewichten.
-- **Frage an Sven:** App-Schwelle "Hitze" 30 C → hoeher (32–33 C), oder
-  Wahrheit erweitern (T >= 30 C = cat 2, Matrix zaehlt nur cat >= 3)?
-  Fruehere Warnung vs. weniger Fehlalarme.
-- **Risiko:** Ueberfitting auf zwei Hitzefaelle. Erst nach Punkt 1 und
-  mit mind. einem weiteren amtlich belegten Hitzefall entscheiden.
+**Beide Extreme durchgerechnet (Matrix, 42 amtliche Hitze-Stunden):**
+
+| App-Schwelle | Treffer | verpasst | Fehlalarm | je Fall (Treffer/Fehlalarm) |
+|---|---|---|---|---|
+| 30 °C (heute) | 40 (95 %) | 2 | **46** | E11 16/23 · E7 9/18 · E8 15/5 |
+| 31 °C | 39 (93 %) | 3 | 27 | — |
+| 32 °C | 37 (88 %) | 5 | 20 | — |
+| 33 °C (= Wahrheit) | 31 (74 %) | **11** | 8 | E11 15/6 · E7 5/1 · E8 11/1 |
+
+**Was die drei Faelle gemeinsam zeigen:** die Fehlalarme sind fast durchgaengig
+keine Logikfehler, sondern **Vorlauf an den Kanten**. Die App meldet "Hitze"
+zwei bis drei Stunden frueher und eine spaeter als die Station die 33 °C
+erreicht. Bei 33 °C verschwindet der Groessteil dieser Fehlalarme — dafuer
+verpasst die App 11 amtliche Stunden, weil Open-Meteo-Analysedaten an
+Hitzenachmittagen bis zu 1,5 °C tiefer liegen koennen als die Station.
+
+**Der Haken an 33 °C:** E7 ist der weiche Fall — Berlin-Tegel maß 2019
+nie >= 33 °C (Maximum 32,7 °C), die 33-C-Wahrheit dort ist Konvention. Bei
+33 °C bricht E7 von 9/10 auf 5/10 ein, und zwar wegen einer Wahrheit, die
+selbst nicht gemessen ist. E11 und E8 (hart belegt) werden besser: 15/16 und
+11/16. E11 haelt 15 Treffer bei nur noch 6 statt 23 Fehlalarmen.
+
+**Zwei weitere Moeglichkeiten, die keine Schwelle aendern:**
+- Wahrheit erweitern (T >= 30 °C = cat 2); die Matrix zaehlt nur cat >= 3,
+  damit waere die Kante kein "Fehlalarm" mehr — eine Zahlenspielerei, wenn der
+  DWD bei 30 °C keine Warnung herausgibt.
+- Hitze zweistufig melden wie der Wind (Lv2 ab 30, Lv3 ab 33) und in der Matrix
+  nur Stufe-3-Treffer zaehlen. Das ist die ehrlichste Variante, weil sie der
+  App-Frage "wann warne ich" und der Mess-Frage "wann war es amtlich"
+  verschiedene Antworten zugesteht.
+
+**Entscheidung liegt bei Sven** — es ist eine Warnkultur-Frage, keine
+Rechenaufgabe: frueher warnen und Fehlalarme in Kauf nehmen, oder spaeter und
+dafuer seltener daneben.
 
 ## 3. Wind: groesster Restfehler, aktuell nicht sauber kalibrierbar
 

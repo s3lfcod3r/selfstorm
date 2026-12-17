@@ -294,6 +294,18 @@
      }
     }
    }
+  },
+  {
+   "id": "E11-hitze-rheinhessen-2020",
+   "beschreibung": "Hitzewelle August 2020 — Alzey (Rheinhessen) 08.–11.08.2020",
+   "ort": "Alzey",
+   "lat": 49.7273,
+   "lon": 8.1164,
+   "start": "2020-08-08",
+   "end": "2020-08-11",
+   "erwartung": "Hitze soll an den Nachmittagen des 08.–11.08. anschlagen",
+   "messbefund": "AMTLICH GEMESSEN (DWD-Stundenmesswerte, Station 00150 Alzey, alle Stunden mit Guete-Merkmal QN_9 = 3): Lufttemperatur >= 33 C in den UTC-Terminen 08.08. 12-17 Uhr (Maximum 34,4 C), 09.08. 10-16 Uhr (Maximum 35,7 C) und 11.08. 13-15 Uhr (Maximum 35,4 C) — zusammen 16 Warnstunden. Umgerechnet auf Ortszeit Europe/Berlin (MESZ = UTC+2): 08.08. 14-19 Uhr, 09.08. 12-18 Uhr, 11.08. 15-17 Uhr. Der 10.08.2020 bleibt mit Maximum 32,9 C unter der Marke und zaehlt nicht. Als Hitze-Warnstunde gilt dieselbe Regel wie in E7 und E8 (T >= 33 C = cat 3) — Konvention dieser Kalibrierung, keine Kataster-Meldung.",
+   "dwd": {}
   }
  ]
 }
