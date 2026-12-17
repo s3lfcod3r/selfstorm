@@ -57,7 +57,7 @@ for (const id of T.IDS) {
   assert.equal((h.match(/data-tday=/g) || []).length, 8, id + ': alle acht Tage sichtbar');
   for (const d of TAGE) assert.ok(h.includes('data-tday="' + d.date + '"'), id + ': Tag ' + d.date + ' ist da');
   assert.ok(h.includes('data-trv="' + id + '"'), id + ': Ansicht am Container erkennbar');
-  assert.ok(T.notiz(id).includes('keine Warnung'), id + ': Kopfnote sagt "keine Warnung"');
+  assert.ok(T.notiz(id, ctx()).includes('keine Warnung'), id + ': Kopfnote sagt "keine Warnung"');
   assert.equal((h.match(/data-offen=/g) || []).length, OFFENE.length,
     id + ': offene Tage so oft markiert wie der Kern sie zaehlt');
 }
@@ -89,16 +89,49 @@ assert.ok(/<div class="tr-k-s"[^>]*>🌧<\/div>/.test(k6), 'K: ein Symbol aus de
 assert.ok(!k6.includes('>uneins<'), 'K: kein "uneins"-Stempel in der Wortzeile');
 assert.ok(/Modelle: Regen \//.test(k6), 'K: beide Modell-Meinungen stehen im Titel');
 assert.ok(hK.includes('Symbol und Wort nach ECMWF'), 'K: die Quelle des Symbols steht offen da');
+assert.ok(T.notiz('K', ctx()).includes('ECMWF') && T.notiz('K', ctx()).includes('GFS'),
+  'K: die Kopfnote nennt dieselben Modelle wie die Karten');
+assert.ok(/Balken = Spielraum von Tief bis Hoch/.test(hK), 'K: der Balken ist erklaert');
+assert.ok(/72 Stunden/.test(hK), 'K: die Fusszeile sagt, wo die Ampel endet');
 // Gradzahl: Tageshoch und Tief, zwei Zahlen wie im Bild
 assert.ok(/>5°<\/span><span class="tr-k-tief">\/ 0°</.test(karte(hK,'2026-12-21')), 'K: Hoch und Tief als zwei Zahlen');
+assert.ok(/class="tr-k-d"><b>Mo<\/b><small>21\.12<\/small>/.test(karte(hK,'2026-12-21')),
+  'K: Wochentag und Datum in EINER Zeile (wie im Mockup)');
+
+// ---------- 4b) Der Spielraum-Balken: echte Kanten, eine gemeinsame Achse ----------
+// Ein Balken ohne gemeinsame Achse ist Deko. Alle acht muessen dieselbe Achse
+// nennen, sonst vergleicht jede Karte ihre Fuellung mit einer anderen Skala.
+const balken = [...hK.matchAll(/data-achse="([^"]*)"/g)].map(m => m[1]);
+assert.equal(balken.length, 8, 'K: jeder Tag mit Zahlen hat einen Balken');
+assert.equal(new Set(balken).size, 1, 'K: alle acht Balken teilen sich EINE Achse — ' + balken.join(' | '));
+const karte21 = karte(hK,'2026-12-21');
+const b21 = karte21.match(/<i style="top:(\d+)px;height:(\d+)px;background:rgb\(([^)]+)\)">/);
+assert.ok(b21, 'K: Balken mit Lage, Hoehe und Ton in px (keine Prozentzahl)');
+assert.ok(/^\d+$/.test(b21[1]) && /^\d+$/.test(b21[2]), 'K: Balken-Geometrie in ganzen px');
+assert.ok(!/%/.test(karte21.split('tr-k-ba')[1].split('</span>')[0]), 'K: im Balken steht keine Prozentzahl');
+// Der warme Tag (Mo 28.12: Nacht -2°, Hoch 12°) muss den Balken hoeher und
+// laenger fuellen als der kalte (Mi 23.12: Nacht 0°, Hoch 5°).
+const geo = h => { const m = h.match(/top:(\d+)px;height:(\d+)px/); return [+m[1], +m[2]]; };
+const gWarm = geo(karte(hK,'2026-12-28')), gKalt = geo(karte(hK,'2026-12-23'));
+assert.ok(gWarm[0] < gKalt[0], 'K:waermer Tag beginnt hoeher (' + gWarm[0] + ' < ' + gKalt[0] + ')');
+assert.ok(gWarm[1] > gKalt[1], 'K: waermer Tag fuellt laenger (' + gWarm[1] + ' > ' + gKalt[1] + ')');
+// Der Ton kommt aus der Rampe, nicht aus einer fest textierten Farbe, und er
+// ist NICHT die einer Ampelstufe (dieselbe Regel wie weiter oben).
+assert.ok(/rgb\(\d+,\d+,\d+\)/.test(b21[3]) || /^[\d, ]+$/.test(b21[3]), 'K: Balkenton als rgb-Wert aus der Rampe');
 
 // ---------- 5) Die Fusszeile erfindet keinen Prozent-Konsens ----------
 // Bei zwei Modellen kann ein Vergleich nie feiner als "einig / uneins" sein.
 // Eine Zahl wie "90 % Konsens" wirkt praeziser als die Daten es je koennen.
 assert.ok(!/Konsens/.test(hK), 'K: das Wort Konsens taucht nirgends auf');
-assert.ok(hK.includes('Hoch einig'), 'K: einiger Tag sagt "Hoch einig"');
+assert.ok(/class="tr-k-f"[^>]*>einig<\/div>/.test(karte(hK,'2026-12-21')),
+  'K: einiger Tag sagt im grauen Feld "einig"');
+assert.ok(/Modelle über dem Tageshoch einig \(ECMWF und GFS\)/.test(karte(hK,'2026-12-21')),
+  'K: das graue Feld erklaert sich beim Drueberfahren (was dort verglichen wird)');
 const k9 = karte(hK, '2026-12-25');
-assert.ok(k9.includes('Hoch 6°–12°'), 'K: uneiniger Tag nennt die zwei Modellhochs (6 und 12), kein Mittelwert 9°');
+assert.ok(/>6–12°<\/div>/.test(k9),
+  'K: uneiniger Tag nennt die zwei Modellhochs (6 und 12), kein Mittelwert 9°');
+assert.ok(!/9°/.test(k9.replace(/12°/g,'').replace(/—1/,'')), 'K: aus 6° und 12° wird kein gemittelter Wert erzaehlt');
+assert.ok(/uneins: 6° bis 12°/.test(k9), 'K: tooltip nennt die beiden Modellhochs');
 
 // ---------- 6) Regen-Prozent: hoechster Modellwert, "bis" nur bei Uneins ----------
 // TAGE[i] entspricht daily[i+4] — das Fenster beginnt bei Index 4 (Tag 5).

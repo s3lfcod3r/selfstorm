@@ -199,6 +199,14 @@ const MESS = () => {
     gear: (document.querySelector('.trv-gear') || {}).getBoundingClientRect
       ? (r => Math.round(r.width) + 'x' + Math.round(r.height))(document.querySelector('.trv-gear').getBoundingClientRect()) : null,
     karten: sec ? sec.querySelectorAll('.tr-k').length : 0,
+    // Der Spielraum-Balken existiert nur, wenn die CSS ihn positioniert — ein
+    // Zahlentest kann das nicht sehen (trend.js liefert nur top/height in px).
+    balken: sec ? [...sec.querySelectorAll('.tr-k-ba i')].filter(i => {
+      const r = i.getBoundingClientRect();
+      return r.height > 1.5 && r.width > 1.5;
+    }).length : 0,
+    balkenAchse: sec ? new Set([...sec.querySelectorAll('.tr-k-ba')].map(e => e.getAttribute('data-achse') || '')).size : -1,
+    feldEinig: sec ? [...sec.querySelectorAll('.tr-k-f')].filter(e => /einig/.test(e.textContent)).length : 0,
     symbole: sec ? [...sec.querySelectorAll('.tr-k-s')].filter(e => e.textContent.trim() && e.textContent.trim() !== '—').length : 0,
     trendDa: !!sec, stufenFarben,
     fehlerKasten: !!document.querySelector('.card .err')
@@ -277,6 +285,9 @@ async function lauf(browser, base, name, opts) {
     meld(m.ansicht === 'K', name + ': Ansicht K (Tageskarten) ist der Standard', 'Ansicht: ' + m.ansicht);
     meld(m.karten === 8, name + ': Tageskarten zeigen acht Karten', 'Karten: ' + m.karten);
     meld(m.symbole >= 3, name + ': ein Tag mit gleichem Code zeigt ein Symbol', 'Symbole: ' + m.symbole);
+    meld(m.balken === 8, name + ': jeder Tag hat einen sichtbaren Spielraum-Balken', 'Balken: ' + m.balken + '/8');
+    meld(m.balkenAchse === 1, name + ': alle Balken teilen sich eine Achse', 'Achsen: ' + m.balkenAchse);
+    meld(m.feldEinig >= 1, name + ': einiger Tag zeigt "einig" im grauen Feld', 'einig: ' + m.feldEinig);
     meld(m.gear === '30x30', name + ': Zahnrad ist ein 30x30-Tipp-Ziel', m.gear);
 
     // --- Ansichten-Umschalter: fuelf Lesarten, Auswahl bleibt ---

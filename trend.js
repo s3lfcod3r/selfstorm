@@ -96,7 +96,7 @@
   // ---------- gemeinsame Bausteine ----------
   function titel(von, bis, note) {
     return `<div class="sec-h"><span>So geht es weiter · Tag ${von}–${bis}</span>`
-      + `<span class="tr-note">${escapeHtml(note || "Mittelkurs, keine Warnung")}</span></div>`;
+      + `<span class="tr-note">${escapeHtml(note || "keine Warnung")}</span></div>`;
   }
   // Fußzeile: was zu sehen ist, welche Tage offen sind, und warum die Ampel hier
   // aufhört. Der letzte Satz ist der Grund, weshalb es diese Zeile überhaupt
@@ -125,11 +125,24 @@
   // Modellen kann ein Vergleich nie feiner als „einig / uneins“ sein.
   function fussText(t) {
     const w = (t.hoch || []).filter(isNum);
-    if (!offen(t)) return "Hoch einig";
+    if (!offen(t)) return "einig";
     if (w.length > 1 && Math.max.apply(null, w) - Math.min.apply(null, w) > 0)
-      return `Hoch ${grad(Math.min.apply(null, w))}–${grad(Math.max.apply(null, w))}`;
-    return "Hoch offen";
+      return `${Math.round(Math.min.apply(null, w))}–${Math.round(Math.max.apply(null, w))}°`;
+    return "offen";
   }
+
+  // Was das graue Feld beim Drüberfahren sagt, weil die Karte dafür zu schmal
+  // ist: dass hier die Modelle über dem Tageshoch verglichen werden, nicht die
+  // Temperatur des Tages.
+  function titelFuss(t, na) {
+    const w = (t.hoch || []).filter(isNum);
+    const wer = (na || []).join(" und ") || "die Modelle";
+    if (!offen(t)) return `Modelle über dem Tageshoch einig (${wer})`;
+    if (w.length > 1 && Math.max.apply(null, w) - Math.min.apply(null, w) > 0)
+      return `Modelle über dem Tageshoch uneins: ${grad(Math.min.apply(null, w))} bis ${grad(Math.max.apply(null, w))} (${wer})`;
+    return "Modelle über dem Tageshoch uneins — ein Modell hat für den Tag keinen Wert";
+  }
+
   // Symbol und Wort zu einem Tag. GEMESSEN (Hamburg, 12-Tage-Fenster): die zwei
   // Modelle melden fast nie denselben Wettercode — 7 von 8 Tagen waren uneins.
   // Ein Strich oder ein "uneins" auf jeder zweiten Karte waehr ein Ausblick, der
@@ -148,26 +161,59 @@
   }
 
   // ---------- K · Tageskarten (Standard) ----------
-  // Eine Karte pro Tag. Was zuerst ins Auge fällt, ist das Symbol — deshalb gibt
-  // es eins nur, wenn die Modelle desselben Wettercodes melden (trendDays setzt
-  // code sonst auf null). Die Gradzahl ist die Spanne Tageshoch / Tief, nicht
-  // ein Mittelwert: ein „5°" aus 2° und 9° wäre eine Zahl, die kein Modell
-  // vorhergesagt hat.
+  // Eine Karte pro Tag, gelesen von links nach rechts wie ein Ausblick:
+  // Wochentag und Datum in EINER Zeile, Symbol, dann die zwei Zahlen
+  // (Tageshoch / Tief) mit dem Balken, dann das Wetterwort, dann Regen-Prozent,
+  // dann der Modell-Abstand als graues Feld.
+  //
+  // Der Balken ist der Spielraum DES Tages (Tief bis Hoch) auf einer Achse, die
+  // sich alle acht Tage teilen — deshalb vergleichen sich die Karten
+  // untereinander, ohne dass eine dritte Zahl in die Zeile muesste. Der Ton
+  // zeigt die Lage des Tageshochs in derselben Achse (kuehl = tiefes Eis,
+  // mild = helles Eis). Bewusst keine Stufenfarbe: der Ton beschreibt eine
+  // Temperatur, keinen Gefahrenzustand.
+  //
+  // Was im Mockup "90 % Konsens" hiess, steht hier als echter Vergleich: zwei
+  // Modelle koennen nie feiner als "einig" oder "Spanne a–b°" urteilen — eine
+  // Prozentzahl waere eine Zahl, die kein Modell berechnet hat.
+  const BAR_H = 15;   // px hohe Balkens; Fuellung in px gerechnet, damit im
+                      // HTML keine Prozentzahlen stehen (ein Test verbietet
+                      // erfundene Prozente in dieser Ansicht strikt)
   function K(ctx) {
     const na = modellNamen(ctx.modelle);
+    // Die Balken aller Tage teilen sich EINE Achse (tiefster Nacht- bis hoechster
+    // Tageswert dieser acht Tage) — erst das macht sie vergleichbar. Bewusst
+    // ohne die Modell-Streuung, sonst aendert ein einzelner Ausreisser alle
+    // acht Balken. Eine Luecke in einem Modell (null) verschiebt nichts.
+    const kant = [];
+    (ctx.tage || []).forEach(t => {
+      if (isNum(t.lo)) kant.push(t.lo);
+      (t.hoch || []).forEach(h => { if (isNum(h)) kant.push(h); });
+    });
+    if (kant.length < 2) kant.push(0, 10);
+    const sc = scale(kant.map(v => ({ lo: v, hi: v })));
     const karten = ctx.tage.map(t => {
       const off = offen(t);
       const w = wetter(t);
-      // Tageshoch und Tief — wie im Bild: eine Zahl fuer warm, eine fuer kalt.
-      // Der Streit der Modelle ueber das Hoch steht nicht als dritte Zahl in der
-      // Zeile, sondern als gestrichelte Kontur und in der Fußzeile. Eine dritte
-      // Gradzahl auf einer Karte von ~86 px Breite wäre unlesbar.
+      // Tageshoch und Tief — zwei Zahlen: eine fuer warm, eine fuer kalt.
       const hohe = (t.hoch || []).filter(isNum);
       const hHi = hohe.length ? Math.max.apply(null, hohe) : null;
       const hLo = hohe.length ? Math.min.apply(null, hohe) : null;
       const weit = hohe.length > 1 && hHi - hLo > 0;
       const gradZeile = `<span class="tr-k-hi">${grad(weit ? hHi : (isNum(t.hi) ? t.hi : hHi))}</span>`
         + `<span class="tr-k-tief">/ ${grad(t.lo)}</span>`;
+      // Der Balken: von Tief bis Hoch, auf der gemeinsamen Achse aller Tage.
+      // Ein Tag ohne eigene Zahlen (Modellluecke) bleibt ohne Balken statt
+      // einem halben.
+      const kante = isNum(t.hi) ? t.hi : hHi;
+      let bar = "";
+      if (isNum(t.lo) && isNum(kante)) {
+        const y = v => (sc.hi - Math.max(sc.lo, Math.min(sc.hi, v))) / Math.max(1e-6, sc.hi - sc.lo) * BAR_H;
+        const top = Math.round(y(Math.min(kante, sc.hi)));
+        const bot = Math.round(y(Math.max(t.lo, sc.lo)));
+        bar = `<span class="tr-k-ba" data-achse="${escapeHtml(grad(sc.lo) + "\u2026" + grad(sc.hi))}" title="${escapeHtml(`Spielraum ${grad(t.lo)} bis ${grad(kante)} · Achse ${grad(sc.lo)} bis ${grad(sc.hi)}`)}" aria-hidden="true">`
+          + `<i style="top:${top}px;height:${Math.max(2, bot - top)}px;background:${ton(kante, sc)}"></i></span>`;
+      }
       const proz = isNum(t.prob) && t.prob >= PROZEPT_AB
         ? `<div class="tr-k-p">💧${t.probUneins ? "bis " : ""}${Math.round(t.prob)}%</div>` : "";
       const titelText = `${wd(t.date)} ${dtag(t.date)} · Tageshoch ${grad(hHi)}`
@@ -179,17 +225,27 @@
       return `<div class="tr-k"${off ? ' data-offen="1"' : ""} data-tday="${escapeHtml(t.date)}" title="${escapeHtml(titelText)}">`
         + `<div class="tr-k-d"><b>${wd(t.date)}</b><small>${dtag(t.date)}</small></div>`
         + `<div class="tr-k-s" aria-hidden="true">${w.sym || "<i>—</i>"}</div>`
-        + `<div class="tr-k-t">${gradZeile}</div>`
+        + `<div class="tr-k-t">${gradZeile}${bar}</div>`
         + `<div class="tr-k-w">${escapeHtml(w.wort)}</div>`
         + (proz || `<div class="tr-k-p" aria-hidden="true">&nbsp;</div>`)
-        + `<div class="tr-k-f">${escapeHtml(fussText(t))}</div>`
+        + `<div class="tr-k-f" title="${escapeHtml(titelFuss(t, na))}">${escapeHtml(fussText(t))}</div>`
         + `</div>`;
     }).join("");
+    // Fuss in zwei kurzen Zeilen: was die Karte zeigt, welche Tage offen sind,
+    // und warum es hier keine Ampel gibt. Der letzte Satz ist der Grund,
+    // weshalb diese Zeile ohne Ampel auskommt.
+    const u = (ctx.tage || []).filter(offen);
+    const kern = u.length
+      ? `Uneins über dem Tageshoch: ${u.slice(0, 3).map(x => wd(x.date) + " " + dtag(x.date)).join(", ")}`
+        + (u.length > 3 ? ` und ${u.length - 3} weitere` : "") + " — dort ist der Kurs offen."
+      : "Beide Modelle liegen beim Tageshoch beieinander — feiner urteilen zwei Modelle nicht.";
     return `<div class="tr-karten">${karten}</div>`
-      + `<p class="tr-sub">Symbol und Wort nach ${escapeHtml(na[0] || "dem ersten Modell")} · 💧 ab ${PROZEPT_AB} % Regentag · gestrichelte Karte = Modelle uneins über der Wärme</p>`
-      + fuss(ctx.tage, ctx.modelle,
-        "Eine Karte pro Tag. Wetter-Symbol und -Wort kommen von einem Modell, offen genannt — die Modelle melden ab Tag 5 fast nie dasselbe, und ein Mittel-Wetter wäre erfunden. Was jedes Modell meint, steht beim Drüberfahren.",
-        `Zwei Zahlen = Tageshoch und Tief; „Hoch …–…°“ = was die ${na.length} Modelle (${na.map(escapeHtml).join(" und ")}) über dem Tageshoch auseinanderliegen.`);
+      + `<p class="tr-sub">Balken = Spielraum von Tief bis Hoch, alle acht Tage auf derselben Achse`
+        + ` · Symbol und Wort nach ${escapeHtml(na[0] || "dem ersten Modell")}`
+        + ` · 💧 ab ${PROZEPT_AB} % Regentag · gestrichelte Karte = Modelle uneins über dem Hoch</p>`
+      + `<p class="tr-fuss">Zwei Zahlen = Tageshoch und Tief; das graue Feld = was die`
+        + ` ${na.length} Modelle (${na.map(escapeHtml).join(" und ")}) über dem Tageshoch auseinanderliegen. ${escapeHtml(kern)}`
+        + ` Böen, Hagel oder Starkregen sind ab Tag 4 nicht mehr vorhersagbar — dafür endet die Ampel bei 72 Stunden.</p>`;
   }
 
   // ---------- D · Kalender-Matrix ----------
@@ -218,8 +274,9 @@
 
   const BAU = { K: K, D: D };
 
-  function notiz() {
-    return "Mittelkurs, keine Warnung";
+  function notiz(id, c) {
+    const na = modellNamen(c && c.modelle);
+    return na.length ? `Modelle: ${na.join(" / ")} · keine Warnung` : "Mittelkurs, keine Warnung";
   }
 
   // Eine Ansicht als HTML. Zu wenige Tage -> leer: aus zwei Tagen lässt sich
@@ -229,7 +286,7 @@
     const tage = Array.isArray(c.tage) ? c.tage : [];
     if (tage.length < 3) return "";
     const id = isAnsicht(ansicht) ? ansicht : STANDARD;
-    const kopf = titel(num(c.von) + 1, num(c.bis) + 1, notiz(id));
+    const kopf = titel(num(c.von) + 1, num(c.bis) + 1, notiz(id, c));
     return `<div class="sec tr-sec" data-trv="${id}">${kopf}<div class="tr-body">${BAU[id](c)}</div></div>`;
   }
   // Nur der Körper — für das Umschalten, ohne die Karte neu zu bauen.
@@ -255,6 +312,6 @@
     return out.join("") + `<div class="trv-f">Gilt für alle Orte und wird im Browser gemerkt.</div>`;
   }
 
-  return { ANSICHTEN, IDS, STANDARD, GRUPPEN, isAnsicht, render, body, menu, scale, ton, notiz,
+  return { ANSICHTEN, IDS, STANDARD, GRUPPEN, isAnsicht, render, body, menu, scale, ton, notiz, BAR_H, titelFuss,
     fussText, MODELL_NAME, OFFEN_SPREAD, PROZEPT_AB };
 });
