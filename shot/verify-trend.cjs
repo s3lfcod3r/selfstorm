@@ -29,11 +29,14 @@ const rgbOf = h => { const x = h.replace('#',''); return [0,2,4].map(i=>parseInt
   const s = await page.evaluate(() => {
     const sec = document.querySelector('.tr-sec');
     if (!sec) return { fehlt: true };
-    const tage = [...sec.querySelectorAll('.tr-day')];
+    // Die Ansicht ist umbaubar (fuenf Lesarten) - gezaehlt wird der Tag-Anker
+    // data-tday, den jede Ansicht traegt, nicht eine bestimmte Diagrammklasse.
+    const tage = [...sec.querySelectorAll('[data-tday]')];
+    const band = sec.querySelector('.tr-band, .tr-grid, .tr-micro');
     const balken = tage.map(d => {
-      const i = d.querySelector('.tr-plot i').getBoundingClientRect();
-      const p = d.querySelector('.tr-plot').getBoundingClientRect();
-      return { h: Math.round(i.height), hoehe: Math.round(p.height), offen: d.classList.contains('offen') };
+      const r = d.getBoundingClientRect();
+      return { h: Math.round(r.height), hoehe: band ? Math.round(band.getBoundingClientRect().height) : 0,
+        offen: !!d.querySelector('[data-offen]') || !!d.closest('[data-offen]') };
     });
     const farben = new Set();
     sec.querySelectorAll('*').forEach(e => {
@@ -55,7 +58,9 @@ const rgbOf = h => { const x = h.replace('#',''); return [0,2,4].map(i=>parseInt
       offen: balken.filter(b => b.offen).length,
       farben: [...farben], ampelWoerter, stufenElemente, texte: texte.slice(0, 300),
       trendAnzahl: trendReq.length, trendUrl: (trendReq[0] || ''),
-      olFenster: document.querySelectorAll('.ol-item').length
+      olFenster: document.querySelectorAll('.ol-item').length,
+      gear: !!document.querySelector('.card .trv-gear'),
+      ansicht: sec.getAttribute('data-trv')
     };
   });
 
@@ -64,6 +69,8 @@ const rgbOf = h => { const x = h.replace('#',''); return [0,2,4].map(i=>parseInt
     meldung(true, 'Trend-Leiste vorhanden');
     meldung(s.tage === 8, '8 Tage (Tag 5-12)', 'Tage: ' + s.tage);
     meldung(s.ueber === 0, 'Balken bleiben in der Flaeche', 'ueberlaufende: ' + s.ueber);
+    meldung(s.gear, 'Ansichten-Umschalter (Zahnrad) in der Karte');
+    meldung(s.ansicht === 'D', 'Standard-Ansicht ist D (Kalender-Matrix)', 'data-trv: ' + s.ansicht);
     meldung(s.ampelWoerter.length === 0, 'keine Ampelwoerter als Statuswort', s.ampelWoerter.join(',') || 'keine');
     meldung(s.stufenElemente === 0, 'keine Lampen-Stufen-Elemente in der Leiste', 'Anzahl: ' + s.stufenElemente);
     const verwa = s.farben.filter(f => STUFEN.some(h => f.includes(rgbOf(h))));

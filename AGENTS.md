@@ -18,6 +18,7 @@ python -m http.server 8080      # -> http://localhost:8080
 # Testen (nur node, kein Framework; 9 Dateien, jeweils "PASS ...")
 for f in tests/*.cjs; do node "$f"; done
 node tests/forecast.cjs         # Ampel-Rechnung (forecast.js)
+node tests/trend.cjs            # fuenf Trend-Ansichten (trend.js) — inkl. „keine Stufenfarbe"
 node tests/hazards.cjs          # Gefahren-Schwellen (hazards.js)
 node tests/calibration.js       # Kalibrierungs-Harness (synthetische Faelle)
 
@@ -57,10 +58,11 @@ bis die Wahrheit steht; `tests/calibration.js` laeuft deshalb nur mit den synthe
 
 ## Einstiegspunkte und wer was rechnet
 
-- `index.html` — Ampel-Seite (ganzer CSS-Block steckt mit drin), laedt `hazards.js` → `forecast.js` → `app.js`
+- `index.html` — Ampel-Seite (ganzer CSS-Block steckt mit drin), laedt `hazards.js` → `forecast.js` → `trend.js` → `app.js`
 - `karte.html` — Deutschlandkarte (`map/dekarte.js`, `bbk*.js`)
 - `hazards.js` — Gefahren-Heuristik, **eine** Quelle fuer Browser und `map/build-grid.mjs` (UMD)
-- `forecast.js` — reine Ampel-Rechnung: Score, 24-Stunden-Fenster, `mergeDwd`, Modell-Konsens, `dwdAlerts` (UMD, ohne DOM/Fetch, getestet). Ausserdem `LVWORD` und `LV_COL`: die eine Quelle fuer Stufen-Wort und Stufen-Farbe.
+- `forecast.js` — reine Ampel-Rechnung: Score, 24-Stunden-Fenster, `mergeDwd`, Modell-Konsens, `dwdAlerts` (UMD, ohne DOM/Fetch, getestet). Ausserdem `LVWORD` und `LV_COL`: die eine Quelle fuer Stufen-Wort und Stufen-Farbe. `trendDays()` liefert die acht Tage (Tag 5–12) fuer die Trend-Zeile — je Modell `hoch[]`/`tief[]`, daraus spaeter Spanne und `spread`.
+- `trend.js` — die Trend-Zeile „So geht es weiter" in fuenf Ansichten (UMD, ohne DOM/Fetch, getestet): A Kursband, B Zwei Modelle, C Gegen die Mitte, D Kalender-Matrix (Standard), E Satz zuerst. Eine Ansicht als HTML-String (`render`/`body`/`menu`); welche gilt, haelt `app.js` in `localStorage` unter `selfstorm.trendview.v1`. Die graue Referenz in C ist der **Median dieser acht Tage** — kein Klima-Datensatz und dafuer kein zweiter Dienst und kein `connect-src`-Eintrag. Niemals eine Stufenfarbe (`--self-lv-*`) und nie ein Stufenwort als Aussage: die Zeile traegt sonst eine Warnung, die niemand ausgesprochen hat.
 - `app.js` — Abruf, Karten-Aufbau, Details-Rendering; UI-Sprache: Ampelwort zuerst, Zahlen hinter „Mehr anzeigen"
 - `bbk.js`, `bbk-geo.js`, `bbk-view.js` — Bevoelkerungsschutz-Meldungen, Punkt-in-Flaeche, Karten-Ebene
 

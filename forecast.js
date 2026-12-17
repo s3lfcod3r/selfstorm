@@ -255,6 +255,9 @@
   //   spread = wie weit die Modelle beim Tageshoch auseinanderliegen,
   //   n      = Modelle mit mindestens einem Wert an diesem Tag,
   //   pr     = groesstes Tagesnass der Modelle (mm), wet = ab 1 mm
+  //   hoch   = Tageshoch jedes Modells in Modellreihenfolge (null = Modell hat
+  //            an dem Tag nichts) — fuer die Ansicht, die beide Modelle
+  //            getrennt zeichnet, statt die Differenz zu verstecken
   function trendDays(daily, models, von, bis) {
     const d = daily || {};
     const times = Array.isArray(d.time) ? d.time : [];
@@ -271,22 +274,27 @@
         const tmax = d["temperature_2m_max_" + m];
         const tmin = d["temperature_2m_min_" + m];
         const pr = d["precipitation_sum_" + m];
-        if (Array.isArray(tmax) || Array.isArray(tmin) || Array.isArray(pr)) reihen.push({ tmax, tmin, pr });
+        if (Array.isArray(tmax) || Array.isArray(tmin) || Array.isArray(pr)) reihen.push({ name: m, tmax, tmin, pr });
       }
     } else if (Array.isArray(d.temperature_2m_max) || Array.isArray(d.precipitation_sum)) {
-      reihen.push({ tmax: d.temperature_2m_max, tmin: d.temperature_2m_min, pr: d.precipitation_sum });
+      reihen.push({ name: null, tmax: d.temperature_2m_max, tmin: d.temperature_2m_min, pr: d.precipitation_sum });
     }
     if (!reihen.length) return [];
 
     const out = [];
     for (let i = a; i <= b; i++) {
       const kanten = [], hohe = [], nasse = [];
+      // hoheJ: Tageshoch pro Modell an genau diesem Tag, in Modellreihenfolge.
+      // null wenn ein Modell an dem Tag nichts liefert — die Ansicht darf dann
+      // keine Linie durch eine erfundene Lücke ziehen.
+      const hoheJ = reihen.map(() => null);
       let n = 0;
-      for (const r of reihen) {
+      for (let ri = 0; ri < reihen.length; ri++) {
+        const r = reihen[ri];
         const hi = r.tmax ? r.tmax[i] : null, lo = r.tmin ? r.tmin[i] : null, p = r.pr ? r.pr[i] : null;
         if (!(isNum(hi) || isNum(lo) || isNum(p))) continue;
         n++;
-        if (isNum(hi)) { hohe.push(+hi); kanten.push(+hi); }
+        if (isNum(hi)) { hohe.push(+hi); kanten.push(+hi); hoheJ[ri] = r1(+hi); }
         if (isNum(lo)) kanten.push(+lo);
         if (isNum(p)) nasse.push(+p);
       }
@@ -297,7 +305,7 @@
       const spread = hohe.length > 1 ? Math.max.apply(null, hohe) - Math.min.apply(null, hohe) : 0;
       const pr = nasse.length ? Math.max.apply(null, nasse) : 0;
       out.push({ date: String(times[i]), lo: r1(lo), hi: r1(hi), span: r1(hi - lo),
-        spread: r1(spread), n, pr: r1(pr), wet: pr >= 1 });
+        spread: r1(spread), n, pr: r1(pr), wet: pr >= 1, hoch: hoheJ });
     }
     return out;
   }

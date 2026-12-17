@@ -416,4 +416,19 @@ for(const t of probe){
     'trendDays: kein Level/Score-Feld (bewusst keine Ampel)');
 }
 
+// ---------- hoch[]: Tageshoch JEDES Modells (fuer die Zwei-Modelle-Ansicht) ----------
+// Die Ansicht "beide Modelle sichtbar" zeichnet ECMWF und GFS als eigene Linien.
+// Dafuer braucht sie pro Tag die Einzelwerte — und zwar null, wo ein Modell
+// nichts liefert, damit keine Linie durch eine erfundene Luecke gezogen wird.
+assert.deepEqual(tr[0].hoch,[10,10],'trendDays hoch[]: einvernehmlicher Tag = zweimal derselbe Wert');
+assert.deepEqual(tr[1].hoch,[11,18],'trendDays hoch[]: uneiniger Tag zeigt beide Tageshoechsten');
+const luck2=F.trendDays(LUCKEN,['icon_seamless','gfs_seamless'],4,5);
+assert.deepEqual(luck2[0].hoch,[null,20],'trendDays hoch[]: fehlendes Modell bleibt null (keine erfundene Linie)');
+assert.deepEqual(F.trendDays(BASIS,null,4,4)[0].hoch,[9],'trendDays hoch[]: best_match = eine Reihe');
+// hoch[] darf nie breiter sein als die Modelliste und nie einen kaputten Wert tragen
+const kaputt=F.trendDays({time:['a','b','c','d','e'],temperature_2m_max_x:[1,1,1,1,'NaN'],
+  temperature_2m_min_x:[0,0,0,0,1],precipitation_sum_x:[0,0,0,0,0],
+  temperature_2m_max_y:[1,1,1,1,3],temperature_2m_min_y:[0,0,0,0,1],precipitation_sum_y:[0,0,0,0,0]},['x','y'],4,4);
+assert.deepEqual(kaputt[0].hoch,[null,3],'trendDays hoch[]: kaputter Modellwert wird zu null, der andere bleibt');
+
 console.log('PASS forecast');

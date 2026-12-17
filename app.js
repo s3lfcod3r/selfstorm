@@ -118,7 +118,8 @@
   }
   function removeLocation(loc){
     locations=locations.filter(l=>id(l)!==id(loc)); save();
-    cardLevels.delete(id(loc)); cardPeak.delete(id(loc)); warnData.delete(id(loc)); setAlertStatus(); render();
+    cardLevels.delete(id(loc)); cardPeak.delete(id(loc)); warnData.delete(id(loc));
+    trendCtx.delete(id(loc)); setAlertStatus(); render();
   }
 
   // ---------- Analyse (alle Gefahren) ----------
@@ -253,12 +254,13 @@
     warnData.set(id(loc),{loc,dwd});
     el.innerHTML=statusHtml(loc, lvl, a, false)+dwdHtml(dwd, loc)+cardHeadHtml(verdict, a, norm, false)+nowcastHtml(norm)
       +outlookSec(a, dwd)
-      +trendSec(tr)
+      +trendSec(loc, tr)
       +`<div class="more" hidden>${trendHtml(a, norm, loc)}${sparkSection(norm)}${sunWindHtml(norm)}${detailsHtml(norm, a, con, dwd)}</div>`
       +detailsFooterHtml();
     attachRemove(el,loc);
     el.querySelectorAll("[data-spk]").forEach(wireSpark);
     el.querySelectorAll("[data-trend]").forEach(wireTrend);
+    wireTrv(el);
     const tg=el.querySelector("[data-det]");
     if(tg) tg.onclick=()=>{
       const open=tg.getAttribute("aria-pressed")==="true";
@@ -316,6 +318,7 @@
         <span class="lamp" style="background:${col}${glow}" aria-hidden="true"></span>
         <b class="status-word" style="color:${col}">${word}</b>
         <span class="status-loc">${escapeHtml(loc.name)}${loc.sub?`<small>${escapeHtml(loc.sub)}</small>`:""}</span>
+        ${trvGearHtml()}
         <button class="remove" title="Ort entfernen" aria-label="Ort entfernen" data-x>✕</button>
       </div>`;
   }
@@ -353,44 +356,82 @@
   }
   function fmtShort(t){ if(!t) return ""; const d=new Date(t); return WD[d.getDay()]+" "+t.slice(11,13)+" Uhr"; }
 
-  // ---------- Trend-Leiste ab Tag 5: Mittelkurs, ganz bewusst OHNE Ampel ----------
-  // Keine Stufe, keine Farbe der Stufenskala, kein Warnwort. Der Balken zeigt die
-  // SPANNE zwischen ECMWF und GFS — nicht einen Mittelwert: zwei Modelle, die
-  // 6 Grad auseinanderliegen, mitteln zu einer Zahl, die niemand vorhersagt.
-  // Die Achse ist fest (-15..40 Grad), damit Balken untereinander und ueber
-  // Neuladen hinweg vergleichbar bleiben und nicht jedes Mal neu skaliert.
-  const TR_MIN=-15, TR_MAX=40;
-  function trendSec(tr){
+  // ---------- Trend-Sektion ab Tag 5: Mittelkurs, ganz bewusst OHNE Ampel ----------
+  // Keine Stufe, keine Stufenfarbe, kein Warnwort — die Ampel endet bei 72 Stunden.
+  // Die Sektion ist in fuenf Lesarten baubar (A–E); gezeichnet wird in trend.js
+  // (ohne DOM, in Node getestet: tests/trend.cjs). Alle fuenf brauchen ausschliesslich
+  // die bereits vorhandenen Trend-Tage — die Ansicht "Gegen die Mitte" rechnet ihren
+  // Schatten aus denselben acht Tagen und kostet deshalb weder Abruf noch neue
+  // Datenquelle. Hier bleibt nur der Umschalter:
+  //   • ⚙ im Karten-Kopf -> Popup, Auswahl gilt fuer alle Orte
+  //   • die Wahl liegt im localStorage und ueberlebt das naechste Oeffnen
+  //   • Standard ist D (Kalender-Matrix)
+  const TRV_KEY="selfstorm.trendview.v1";
+  const TR=window.SelfStormTrend;
+  if(!TR) console.error("SelfStorm: trend.js fehlt — ohne Trend-Ansichten keine „So geht es weiter“-Zeile");
+  // Eine Karte, ein Kurs: der Kontext haelt die Tage und (fuer Ansicht C) die
+  // Vergleichswerte. Der Umschalter tauuscht nur den Koerper aus, die Ampel
+  // und ein geoeffnetes „Mehr anzeigen“ bleiben untouched.
+  const trendCtx=new Map();
+  let trv=TR?TR.STANDARD:"D";
+  try{ const v=localStorage.getItem(TRV_KEY); if(TR&&TR.isAnsicht(v)) trv=v; }catch(e){}
+
+  function trvRepaint(card){
+    const c=trendCtx.get(card.dataset.key), sec=card.querySelector(".tr-sec"), body=card.querySelector(".tr-body");
+    if(!body||!c||!TR) return;
+    body.innerHTML=TR.body(trv,c);
+    // Die Ansicht steckt auch am Container (CSS und tests/render.cjs lesen sie
+    // dort) — der Koerper wird ausgetauscht, der Container nicht.
+    if(sec){
+      sec.dataset.trv=trv;
+      const note=sec.querySelector(".tr-note");
+      if(note) note.textContent=TR.notiz(trv,c);
+    }
+    card.querySelectorAll(".trv-pick").forEach(b=>b.setAttribute("aria-checked",String(b.dataset.trv===trv)));
+  }
+  function trvSet(v){
+    if(!TR||!TR.isAnsicht(v)||v===trv) return;
+    trv=v;
+    try{ localStorage.setItem(TRV_KEY,v); }catch(e){}
+    document.querySelectorAll(".card").forEach(trvRepaint);
+  }
+  // ⚙ im Karten-Kopf. Es gehoert in die Status-Leiste, weil die Antwort auf allen
+  // Karten gleich ist: ein Zahnrad pro Karte, eine gemeinsame Auswahl. Ohne
+  // trend.js (Skript fehlt) bleibt der Knopf weg — ein Knopf ohne Wirkung ist
+  // schlechter als kein Knopf.
+  function trvGearHtml(){
+    if(!TR) return "";
+    return `<span class="trv-wrap">
+        <button class="iconbtn trv-gear" type="button" data-trv-gear aria-haspopup="true" aria-expanded="false"
+                title="Ansicht für „So geht es weiter” wählen" aria-label="Ansicht für die Trend-Zeile wählen">⚙</button>
+        <div class="trv-menu" data-trv-menu role="menu" hidden></div>
+      </span>`;
+  }
+  // ⚙ + Popup. Zwei Karten heissen dasselbe Zahnrad, verdrahtet wird es pro Karte;
+  // die Auswahl ist bewusst global (eine App, eine Lesart).
+  function wireTrv(el){
+    const gear=el.querySelector("[data-trv-gear]"), menu=el.querySelector("[data-trv-menu]");
+    if(!gear||!menu||!TR) return;
+    menu.innerHTML=TR.menu(trv);
+    const auf=()=>{ menu.hidden=false; gear.setAttribute("aria-expanded","true");
+      const s=menu.querySelector('[aria-checked="true"]')||menu.querySelector("button"); if(s) s.focus(); };
+    const zu=()=>{ menu.hidden=true; gear.setAttribute("aria-expanded","false"); };
+    gear.onclick=e=>{ e.stopPropagation(); menu.hidden?auf():zu(); };
+    menu.addEventListener("click",e=>{
+      const b=e.target.closest(".trv-pick"); if(!b) return;
+      zu(); trvSet(b.dataset.trv);
+    });
+    menu.addEventListener("keydown",e=>{ if(e.key==="Escape"){ zu(); gear.focus(); } });
+    document.addEventListener("click",e=>{ if(!menu.hidden&&!menu.contains(e.target)&&e.target!==gear) zu(); });
+  }
+
+  function trendSec(loc, tr){
+    if(!TR) return "";
     const tage=FS.trendDays(tr&&tr.daily,TREND_MODELS,TREND_VON,TREND_BIS);
     if(tage.length<3) return "";   // zu wenig Kurs fuer eine Aussage
-    const spanT=TR_MAX-TR_MIN;
-    const pc=v=>((v-TR_MIN)/spanT*100);
-    const wd=t=>{ const d=new Date(t+"T12:00:00"); return WD[d.getDay()]; };
-    const dtag=t=>t.slice(8,10)+"."+t.slice(5,7);
-    // Modelle uneins? Ab 4 Grad Spreizung beim Tageshoch ist der Kurs offen.
-    const uneins=tage.filter(x=>x.spread>=4);
-    const days=tage.map(x=>{
-      const b=Math.max(0,pc(x.lo)), h=Math.max(2,pc(x.hi)-pc(x.lo));
-      // Unsichere Tage bekommen eine gestrichelte Kontur statt einer anderen
-      // Farbe: eine andere Farbe wuerde nach Stufe aussehen.
-      return `<div class="tr-day${x.spread>=4?" offen":""}" title="${wd(x.date)} ${dtag(x.date)}: ${Math.round(x.lo)}…${Math.round(x.hi)}° · ${x.n} Modelle${x.pr>0?` · bis ${x.pr} mm`:""}">
-        <div class="tr-hi">${Math.round(x.hi)}°</div>
-        <div class="tr-plot"><i style="bottom:${b.toFixed(1)}%;height:${h.toFixed(1)}%"></i></div>
-        <div class="tr-lo">${Math.round(x.lo)}°</div>
-        <div class="tr-d">${wd(x.date)}<small>${dtag(x.date)}</small></div>
-        <div class="tr-w">${x.wet?"🌧":""}</div>
-      </div>`;
-    }).join("");
-    const fuss=uneins.length
-      ? `Modelle sind uneins über: ${uneins.slice(0,3).map(x=>wd(x.date)+" "+dtag(x.date)).join(", ")} — da ist der Kurs offen.`
-      : "Beide Modelle sind sich einig — das gilt aber nur fuer den Mittelkurs.";
-    return `<div class="sec tr-sec">
-      <div class="sec-h"><span>So geht es weiter · Tag ${TREND_VON+1}–${TREND_BIS+1}</span>
-        <span class="tr-note">Mittelkurs, keine Warnung</span></div>
-      <div class="tr-days">${days}</div>
-      <p class="tr-fuss">Balken = Spanne zwischen ECMWF und GFS (${TREND_MODELS.length} Modelle), 🌧 ab 1 mm Tagesnass. ${escapeHtml(fuss)}
-        <br>Einzelheiten wie Böen, Hagel oder Starkregen sind ab Tag 4 nicht mehr vorhersagbar — dafuer bleibt die Ampel oben bei 72 Stunden.</p>
-    </div>`;
+    const c={tage,modelle:TREND_MODELS,von:TREND_VON,bis:TREND_BIS};
+    trendCtx.set(id(loc),c);
+    return TR.render(trv,c);
   }
 
   // Risikoverlauf ab jetzt als Farbverlaufsband, mit 24/48-Std-Marken und Werten beim Drüberfahren

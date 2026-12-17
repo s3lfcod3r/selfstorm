@@ -187,7 +187,10 @@ const MESS = () => {
     statusWort: (document.querySelector('.card .status-word') || {}).textContent || '',
     fenster: q('.ol-item').length,
     warnItem: q('.dwd-item').length,
-    trendTage: sec ? sec.querySelectorAll('.tr-day').length : 0,
+    trendTage: sec ? sec.querySelectorAll('[data-tday]').length : 0,
+    ansicht: sec ? sec.getAttribute('data-trv') : null,
+    gear: (document.querySelector('.trv-gear') || {}).getBoundingClientRect
+      ? (r => Math.round(r.width) + 'x' + Math.round(r.height))(document.querySelector('.trv-gear').getBoundingClientRect()) : null,
     trendDa: !!sec, stufenFarben,
     fehlerKasten: !!document.querySelector('.card .err')
   };
@@ -262,6 +265,90 @@ async function lauf(browser, base, name, opts) {
     meld(m.trendDa, name + ': Trend-Leiste vorhanden');
     meld(m.trendTage === 8, name + ': Trend-Leiste zeigt Tag 5-12', 'Tage: ' + m.trendTage);
     meld(m.stufenFarben === 0, name + ': Trend-Leiste ohne Ampelfarben', 'Elemente: ' + m.stufenFarben);
+    meld(m.ansicht === 'D', name + ': Ansicht D ist der Standard', 'Ansicht: ' + m.ansicht);
+    meld(m.gear === '30x30', name + ': Zahnrad ist ein 30x30-Tipp-Ziel', m.gear);
+
+    // --- Ansichten-Umschalter: fuelf Lesarten, Auswahl bleibt ---
+    await page.click('.trv-gear');
+    await page.waitForSelector('.trv-menu:not([hidden])', { timeout: 4000 });
+    const men = await page.evaluate(() => ({
+      eintraege: [...document.querySelectorAll('.trv-pick')].map(b => b.dataset.trv),
+      gewaehlt: (document.querySelector('.trv-pick[aria-checked=true]') || {}).dataset?.trv || null,
+      menuBreite: Math.round(document.querySelector('.trv-menu').getBoundingClientRect().right),
+      karteBreite: Math.round(document.querySelector('.card').getBoundingClientRect().right)
+    }));
+    meld(men.eintraege.join('') === 'ABCDE', name + ': Popup zeigt die fuelf Ansichten A-E', men.eintraege.join(','));
+    meld(men.gewaehlt === 'D', name + ': Popup markiert die aktuelle Ansicht', men.gewaehlt);
+    meld(men.menuBreite <= men.karteBreite + 1, name + ': Popup bleibt in der Kartenbreite',
+      men.menuBreite + ' vs ' + men.karteBreite);
+
+    for (const id of ['A', 'B', 'C', 'E', 'D']) {
+      await page.click('.trv-pick[data-trv="' + id + '"]');
+      await page.waitForFunction(a => document.querySelector('.tr-sec')?.getAttribute('data-trv') === a,
+        id, { timeout: 4000 }).catch(() => { });
+      const u = await page.evaluate(() => {
+        const sec = document.querySelector('.tr-sec');
+        const STUFEN = ['rgb(244, 197, 52)', 'rgb(245, 137, 47)', 'rgb(229, 72, 77)', 'rgb(63, 181, 107)'];
+        const farben = sec ? [...sec.querySelectorAll('*')].filter(e => {
+          const cs = getComputedStyle(e);
+          return STUFEN.some(c => cs.color === c || cs.backgroundColor === c || cs.borderTopColor === c);
+        }).length : -1;
+        const q = s => [...document.querySelectorAll(s)];
+        const dunn = q('.tr-sec *').filter(e => {
+          const eig = [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim());
+          const r = e.getBoundingClientRect();
+          return eig && r.width > 0 && parseFloat(getComputedStyle(e).fontSize) < 11;
+        }).length;
+        const innen = document.querySelector('.card').getBoundingClientRect().right
+          - parseFloat(getComputedStyle(document.querySelector('.card')).paddingRight || 0);
+        const raus = sec ? [...sec.querySelectorAll('*')].filter(e => {
+          const r = e.getBoundingClientRect();
+          return r.width > 0 && Math.round(r.right - innen) > 1;
+        }).length : -1;
+        return {
+          ansicht: sec ? sec.getAttribute('data-trv') : null,
+          tage: sec ? sec.querySelectorAll('[data-tday]').length : 0,
+          text: sec ? sec.textContent.replace(/\s+/g, ' ').length : 0,
+          farben, dunn, raus,
+          sichtbar: sec ? sec.getBoundingClientRect().height > 40 : false,
+          saved: localStorage.getItem('selfstorm.trendview.v1')
+        };
+      });
+      meld(u.ansicht === id, name + ': Ansicht ' + id + ' gewaehlt', 'data-trv: ' + u.ansicht);
+      meld(u.tage === 8, name + ': Ansicht ' + id + ' zeigt alle acht Tage', 'Tage: ' + u.tage);
+      meld(u.sichtbar && u.text > 120, name + ': Ansicht ' + id + ' ist gefüllt und sichtbar',
+        'Höhe: ' + u.sichtbar + ', Text: ' + u.text);
+      meld(u.farben === 0, name + ': Ansicht ' + id + ' ohne Ampelfarbe', 'Elemente: ' + u.farben);
+      meld(u.dunn === 0, name + ': Ansicht ' + id + ': kein Text unter 11 px', 'Elemente: ' + u.dunn);
+      meld(u.raus === 0, name + ': Ansicht ' + id + ': nichts über die Kartenkante', 'Elemente: ' + u.raus);
+      meld(u.saved === id, name + ': Ansicht ' + id + ' bleibt im Browser gemerkt', 'saved: ' + u.saved);
+      await page.click('.trv-gear');
+      await page.waitForSelector('.trv-menu:not([hidden])', { timeout: 4000 });
+    }
+    // Auswahl muss einen Neuen Ladevorgang ueberleben — sonst ist das Merken
+    // nur ein Zustand bis zum ersten Umblättern.
+    await page.click('.trv-pick[data-trv="C"]');
+    await page.waitForFunction(() => document.querySelector('.tr-sec')?.getAttribute('data-trv') === 'C', { timeout: 4000 }).catch(() => { });
+    await page.reload({ waitUntil: 'load' });
+    await page.waitForSelector('.card:not(.loading)', { timeout: 25000 });
+    await page.waitForTimeout(500);
+    const rl = await page.evaluate(() => ({
+      ansicht: (document.querySelector('.tr-sec') || {}).getAttribute?.('data-trv') || null,
+      tage: document.querySelectorAll('.tr-sec [data-tday]').length,
+      note: (document.querySelector('.tr-sec .tr-note') || {}).textContent || ''
+    }));
+    meld(rl.ansicht === 'C', name + ': Ansicht überlebt ein Neuladen', 'nach Reload: ' + rl.ansicht);
+    meld(rl.tage === 8, name + ': Nach dem Neuladen wieder acht Tage', 'Tage: ' + rl.tage);
+    meld(/Mitte/.test(rl.note), name + ': Kopfnote nennt bei C die Mitte (nicht den alten Hinweis)', rl.note);
+    // Fuer die übrigen Messungen und Screenshots zurueck auf den Standard
+    await page.click('.trv-gear');
+    await page.waitForSelector('.trv-menu:not([hidden])', { timeout: 4000 });
+    await page.click('.trv-pick[data-trv="D"]');
+    await page.waitForFunction(() => document.querySelector('.tr-sec')?.getAttribute('data-trv') === 'D', { timeout: 4000 }).catch(() => { });
+    // Ampel und die anderen Sektionen durcheinander nicht leiden
+    const nach = await page.evaluate(MESS);
+    meld(nach.fenster === 3, name + ': Ampel bleibt bei drei Fenstern', 'ol-item: ' + nach.fenster);
+    meld(!/failed/.test(nach.karte || ''), name + ': Karte bleibt nach dem Umschalten fertig');
   }
 
   // --- Layout bei vier Breiten ---
