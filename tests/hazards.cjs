@@ -40,6 +40,25 @@ assert.ok(has(labels(0, 0, 0, 0, -12, 0, 0), 'strenger Frost'), 'temp <= -10');
 assert.ok(has(labels(0, 0, 0, 0, -6, 0, 0), 'Frost'), 'temp <= -5');
 assert.ok(has(labels(75, 0, 0, 0, -2, 6, 0), 'starker Schneefall'), 'Schneefall stark');
 assert.ok(has(labels(71, 0, 0, 0, -2, 1, 0), 'Schneefall'), 'Schneefall leicht');
+assert.ok(has(labels(86, 0, 0, 0, -2, 8, 0), 'starker Schneefall'), 'code 86 mit 8 cm/h -> stark');
+assert.ok(!has(labels(75, 0, 0, 0, -2, 0.5, 0), 'starker Schneefall'), 'code 75 OHNE Menge != starker Schneefall');
+
+// ---------- Schneestufe braucht eine Menge als Beleg (E5-Befund 2026-12-17) ----------
+// In E5 (Orkan Paul, 13.01.2017 20:00) meldete der Wettercode 75 "starker
+// Schneefall" bei 1,05 cm/h und +2,5 °C — Matsch, aber die Karte stand auf
+// Stufe 3 "Warnung". Der Code allein traegt diese Stufe nicht.
+assert.ok(has(labels(75, 0, 0, 2.3, 2.5, 1.05, 8000), 'Schneefall'), 'E5-Stunde bleibt Schneefall Lv2');
+assert.ok(!has(labels(75, 0, 0, 2.3, 2.5, 1.05, 8000), 'starker Schneefall'), 'E5-Stunde != starker Schneefall');
+assert.ok(!labels(75, 0, 0, 2.3, 2.5, 1.05, 8000).some(x => x.startsWith('3:')), 'E5-Stunde hebt nicht auf Lv3');
+assert.ok(has(labels(86, 0, 0, 0, -4, 5, 0), 'starker Schneefall'), 'code 86 mit genau 5 cm/h -> stark');
+assert.ok(!has(labels(86, 0, 0, 0, -4, 4.9, 0), 'starker Schneefall'), '4,9 cm/h bleibt Lv2');
+// Der Code allein darf auch bei 86 keine Stufe 3 erfinden
+assert.ok(!has(labels(86, 0, 0, 0, -4, 0.2, 0), 'starker Schneefall'), 'code 86 mit 0,2 cm/h != stark');
+// Wind gegen Schnee: die Sortierung war nie das Problem — ein echter Sturm gewinnt
+const sturmUndSchnee = H.topHazard(H.hazardHits(75, 0, 95, 2, -1, 6, 8000));
+assert.equal(sturmUndSchnee.label, 'Orkanböen', 'Orkan + schwerer Schnee -> Orkanböen zuerst');
+const massigerSturm = H.topHazard(H.hazardHits(71, 0, 60, 1, -1, 2, 8000));
+assert.ok(massigerSturm.lv >= 2, 'massiger Sturm mit Schnee bleibt eine Meldung');
 assert.ok(has(labels(0, 0, 0, 0, 5, 0, 100), 'dichter Nebel'), 'Sicht < 200 m');
 assert.ok(has(labels(0, 0, 0, 0, 5, 0, 500), 'Nebel'), 'Sicht < 1000 m');
 assert.ok(!has(labels(0, 0, 0, 0, 5, 0, 0), 'Nebel'), 'Sicht 0 ohne Code != Nebel');

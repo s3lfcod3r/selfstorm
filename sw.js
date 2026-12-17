@@ -10,10 +10,10 @@
 // Bei einem neuen Deploy CACHE_NAME (VERSION) hochsaetzen; der activate-
 // Handler unten raumt alte Caches beim naechsten Oeffnen auf.
 
-// v5: Nowcast-Umbruch und groessere Trend-Schriften in index.html — die Datei
-// liegt im Shell-Cache, ohne neuen Stand saehe niemand die Korrektur
-// (derselbe Fall wie bei 0.9.1).
-const VERSION = "selfstorm-v5";
+// v6: hazards.js — "starker Schneefall" (Lv3) verlangt jetzt eine Menge als
+// Beleg. Die Heuristik liegt im Shell-Cache, ohne neuen Stand rechneten offene
+// Tabs weiter mit der alten Stufe (derselbe Fall wie bei 0.9.1).
+const VERSION = "selfstorm-v6";
 const SHELL_CACHE = VERSION + "-shell";
 const RUNTIME_CACHE = VERSION + "-runtime";
 

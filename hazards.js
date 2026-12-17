@@ -64,7 +64,13 @@
     if (t != null) {
       if (t <= -10) hits.push([3, "strenger Frost"]); else if (t <= -5) hits.push([2, "Frost"]);
     }
-    if (snow >= 5 || code === 75 || code === 86) hits.push([3, "starker Schneefall"]); else if (snow >= 1 || code === 71 || code === 73 || code === 85) hits.push([2, "Schneefall"]);
+    // Lv3 "starker Schneefall" braucht eine Menge als Beleg. Der Wettercode
+    // 75/86 allein reicht nicht: er erscheint auch fuer 1 cm/h — gemessen in
+    // E5 (Orkan Paul) code 75 bei 1,05 cm/h und +2,5 °C, also Matsch. Eine
+    // Stufe "Warnung" daraus waer eine Behauptung ohne Daten, dieselbe
+    // Fehlerklasse wie "fehlende Temperatur zaehlt als 0 °C".
+    if (snow >= 5) hits.push([3, "starker Schneefall"]);
+    else if (snow >= 1 || code === 71 || code === 73 || code === 75 || code === 85 || code === 86) hits.push([2, "Schneefall"]);
     if (vis > 0 && vis < 200) hits.push([3, "dichter Nebel"]); else if (vis > 0 && vis < 1000) hits.push([2, "Nebel"]); else if (vis <= 0 && (code === 45 || code === 48)) hits.push([2, "Nebel"]);
     return hits;
   }

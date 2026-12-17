@@ -1,13 +1,13 @@
 # Kalibrierung — Konfusionsmatrix
 
-Stand: 2026-12-16 · Ground Truth: amtliche DWD-Warnung (cat >= 3), belegt durch DWD-Stundenmesswerte (opendata.dwd.de) je Fall-Quelldatei tools/truth-*.json.
+Stand: 2026-12-17 · Ground Truth: amtliche DWD-Warnung (cat >= 3), belegt durch DWD-Stundenmesswerte (opendata.dwd.de) je Fall-Quelldatei tools/truth-*.json.
 Hinweis: Open-Meteo Archive = Analysedaten, keine echten Forecasts — die Werte sind eine obere Schranke.
 
 | Event | amtlich | Treffer | Verpasst | Fehlalarm | Stufe ok/zu hoch/zu niedrig | Ø Stufe |
 |---|---|---|---|---|---|---|
 | hagel | – | – | – | – | – | keine Daten |
 | gewitter | 3 | 0 (0%) | 3 | 0 | 0/0/3 | -2.0 |
-| wind | 41 | 15 (37%) | 26 | 1 | 1/2/38 | -1.7 |
+| wind | 41 | 15 (37%) | 26 | 1 | 0/3/38 | -1.7 |
 | starkregen | 1 | 0 (0%) | 1 | 4 | 0/0/1 | -2.0 |
 | hitze | 26 | 24 (92%) | 2 | 23 | 4/20/2 | 0.0 |
 | glaette | – | – | – | – | – | keine Daten |

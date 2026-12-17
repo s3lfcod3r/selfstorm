@@ -56,8 +56,18 @@ starkregen -2,0 · hitze 0,0 · nebel -2,0. Hagel/Schnee/Glätte bleiben
   zu niedrig — Message-Ebene unaufloesbar.
 - **Weg:** Pruefen, ob ein anderer offener Datensatz Boen fuer 2017/2023
   liefert; erst dann Schwellen kalibrieren.
-- **Zusatzbefund E5:** 4 "Schneefall"-Fehlalarme am Orkan-Abend — App waehlt
-  dann die falsche Top-Kategorie (Schneefall statt Wind); Anzeige pruefen.
+- **Zusaätzbefund E5 (untersucht und korrigiert in 0.9.9):** die 4
+  "Schneefall"-Stunden waren **kein** Sortierfehler. Nachgemessen: mit echten
+  Boeenwerten gewinnt Wind immer (Boeen 95 + code 75 → "Orkanböen" Lv4). In
+  den vier Stunden (13.01. 20–21, 14.01. 00+03) lagen die Archiv-Boeen bei
+  27,7–51,5 km/h — unter der Wind-Lv2-Schwelle von 55. Es gab also keinen
+  Wind-Treffer, den die Ko-Kategorie haette verdrängen koennen; die Archive
+  tragen fuer diese Stunden keine Böen (dieselbe Luecke wie bei E6).
+  **Der echte Fehler steckte in der Schnee-Regel selbst:** code 75/86 machte im
+  Alleingang Lv3 "starker Schneefall" — real bei 1,05 cm/h und +2,5 °C
+  (Matsch). Lv3 verlangt jetzt ≥ 5 cm/h, der nackte Code gibt Lv2.
+  Wirkung: in allen 12 Fixtures genau eine Stunde (E5 20:00 Lv3→Lv2), und die
+  Wind-Zeile rueckt von 1/2/38 auf 0/3/38 (eine "zu hoch" wurde "ok").
 
 ## 4. Doku
 
