@@ -200,6 +200,79 @@ for (const s of ['minor', 'moderate', 'severe', 'extreme']) {
   assert.equal(lv, F.DWD_LV[s], `DWD_LV stimmt fuer ${s}`);
 }
 
+// ---------- combineAlerts: dieselbe Meldung nur EINMAL ----------
+// Echter Fall (SvensScreenshot, Hamburg-Wandsbek): der DWD liefert NEBEL in
+// zwei Portionen — 17.12. 21:00-00:00 und 18.12. 00:00-06:00 — mit wortgleichem
+// Hinweistext. Fuer den Leser ist das eine Lage, zwei Zeilen wirken wie ein Bug.
+const zwei = F.combineAlerts([
+  {label:'Nebel', sev:'minor', onset:'2026-12-17T21:00:00+01:00', expires:'2026-12-18T00:00:00+01:00', text:'mögliche starke Sicht', quelle:'dwd'},
+  {label:'Nebel', sev:'minor', onset:'2026-12-18T00:00:00+01:00', expires:'2026-12-18T06:00:00+01:00', text:'mögliche starke Sicht', quelle:'dwd'}
+]);
+assert.equal(zwei.length, 1, 'zwei Portionen derselben Lage werden eine Zeile');
+assert.equal(zwei[0].anzahl, 2, 'die Zeile weiss, dass zwei Meldungen darin stecken');
+assert.equal(zwei[0].onset, '2026-12-17T21:00:00+01:00', 'Zeitraum beginnt beim fruehesten Anfang');
+assert.equal(zwei[0].expires, '2026-12-18T06:00:00+01:00', 'Zeitraum endet spaeter als beide Einzelteile');
+assert.equal(zwei[0].quelle, 'dwd', 'Quelle bleibt der Dienst, der zuerst gemeldet hat');
+assert.equal(zwei[0].bbk, false, 'ohne BBK-Meldung kein bbk-Schalter');
+
+// Was NICHT verschmelzen darf: zwei Warnungen desselben Typen mit Abstand.
+// Zusammenzuschieben, was nicht zusammengehoert, waere erfinderischer als eine
+// Doppelung — die Luecke gehoert sichtbar bleiben.
+assert.equal(F.combineAlerts([
+  {label:'Nebel', sev:'minor', onset:'2026-12-17T21:00:00+01:00', expires:'2026-12-17T23:00:00+01:00', text:'x', quelle:'dwd'},
+  {label:'Nebel', sev:'minor', onset:'2026-12-19T05:00:00+01:00', expires:'2026-12-19T08:00:00+01:00', text:'x', quelle:'dwd'}
+]).length, 2, 'Grosse Luecke: zwei getrennte Zeilen');
+// Der Hinweistext ist bewusst KEIN Trennungs-Kriterium: der DWD formuliert
+// gern anders, und dieselbe Warnung in anderen Worten ist dieselbe Warnung.
+// Was uebrig bleibt, ist der ausfuehrlichere Hinweis (er enthaelt die
+// Handlungsempfehlung) — nichts geht auf dem Weg in eine Zeile verloren.
+const hint = F.combineAlerts([
+  {label:'Nebel', sev:'minor', onset:'2026-12-17T21:00:00+01:00', expires:'2026-12-18T00:00:00+01:00', text:'kurz', quelle:'bbk'},
+  {label:'Nebel', sev:'minor', onset:'2026-12-17T22:00:00+01:00', expires:'2026-12-18T02:00:00+01:00', text:'moegliche starke Sicht, Fahrverhalten anpassen', quelle:'dwd'}
+]);
+assert.equal(hint.length, 1, 'anders formulierter Hinweis bleibt eine Zeile');
+assert.equal(hint[0].text, 'moegliche starke Sicht, Fahrverhalten anpassen', 'der ausfuehrlichere Hinweis gewinnt');
+assert.equal(hint[0].bbk, true, 'BBK-Anteile bleiben als Flag erhalten (Link darf nicht fehlen)');
+assert.equal(F.combineAlerts([
+  {label:'Nebel', sev:'minor', onset:'2026-12-17T21:00:00+01:00', expires:'2026-12-18T00:00:00+01:00', text:'x', quelle:'dwd'},
+  {label:'Nebel', sev:'severe', onset:'2026-12-17T22:00:00+01:00', expires:'2026-12-18T02:00:00+01:00', text:'x', quelle:'dwd'}
+]).length, 2, 'andere Stufe bleibt getrennt (sonst ginge eine Unwetterwarnung unter)');
+
+// Ueberlappend und direkt aneinandergrenzend gilt als dieselbe Lage.
+assert.equal(F.combineAlerts([
+  {label:'Glätte', sev:'moderate', onset:'2026-12-18T01:00:00+01:00', expires:'2026-12-18T05:00:00+01:00', text:'a', quelle:'dwd'},
+  {label:'Glätte', sev:'moderate', onset:'2026-12-18T04:00:00+01:00', expires:'2026-12-18T09:00:00+01:00', text:'a', quelle:'dwd'}
+]).length, 1, 'Ueberlappung wird eine Zeile');
+
+// Kleinste Unterschiede im Text werden auf Kernform gebracht (Leerzeichen,
+// Gross/Kleinschreibung) — der DWD schreibt nicht immer gleich.
+assert.equal(F.combineAlerts([
+  {label:'nebel', sev:'minor', onset:'2026-12-17T21:00:00+01:00', expires:'2026-12-18T00:00:00+01:00', text:'  starke   Sicht ', quelle:'dwd'},
+  {label:'NEBEL', sev:'minor', onset:'2026-12-18T00:00:00+01:00', expires:'2026-12-18T06:00:00+01:00', text:'Starke Sicht', quelle:'dwd'}
+]).length, 1, 'Leerzeichen und Gross-/Kleinschreibung sind kein Unterschied');
+
+// BBK-Meldung derselben Lage: eine Zeile, aber der BBK-Hinweis bleibt erhalten.
+const misch = F.combineAlerts([
+  {label:'Nebel', sev:'minor', onset:'2026-12-17T21:00:00+01:00', expires:'2026-12-18T06:00:00+01:00', text:'Bevölkerungsschutz', quelle:'bbk'},
+  {label:'Nebel', sev:'minor', onset:'2026-12-17T21:00:00+01:00', expires:'2026-12-18T00:00:00+01:00', text:'Bevölkerungsschutz', quelle:'dwd'}
+]);
+assert.equal(misch.length, 1, 'DWD und BBK melden dasselbe: eine Zeile');
+assert.equal(misch[0].bbk, true, 'bbk-Schalter bleibt gesetzt, der Link darf nicht verschwinden');
+
+// Reihenfolge und kaputte Eingaben
+const sort = F.combineAlerts([
+  {label:'Frost', sev:'minor', onset:'2026-12-19T06:00:00+01:00', expires:'2026-12-19T09:00:00+01:00', text:'b', quelle:'dwd'},
+  {label:'Nebel', sev:'minor', onset:'2026-12-17T21:00:00+01:00', expires:'2026-12-18T00:00:00+01:00', text:'a', quelle:'dwd'}
+]);
+assert.deepEqual(sort.map(x => x.label), ['Nebel', 'Frost'], 'sortiert nach Beginn');
+assert.deepEqual(F.combineAlerts(null), [], 'null = leere Liste statt Absturz');
+assert.deepEqual(F.combineAlerts([null, 'quatsch', 7]), [], 'unbrauchbare Eintraege werden uebersprungen');
+assert.equal(F.combineAlerts([{label:'Nebel', sev:'minor', text:'x', quelle:'dwd'}]).length, 1,
+  'ohne Zeiten: eine Zeile (nicht verschlucken, nur weil ein Datum fehlt)');
+assert.equal(F.combineAlerts([{label:'Nebel', sev:'minor', onset:null, expires:null, text:'x', quelle:'dwd'},
+                              {label:'Nebel', sev:'minor', onset:null, expires:null, text:'x', quelle:'dwd'}]).length, 1,
+  'zwei meldungen ohne zeit: ebenfalls eine zeile');
+
 // ---------- Ampel: EIN Wort und EINE Farbe je Stufe ----------
 assert.equal(F.LVWORD.length, 5, 'LVWORD deckt Stufe 0..4 ab');
 assert.deepEqual(F.LVWORD, ['Ruhig','Ruhig','Beobachten','Warnung','Unwetter'], 'die vier Ampelwoerter');
@@ -454,5 +527,18 @@ const kaputt=F.trendDays({time:['a','b','c','d','e'],temperature_2m_max_x:[1,1,1
   temperature_2m_min_x:[0,0,0,0,1],precipitation_sum_x:[0,0,0,0,0],
   temperature_2m_max_y:[1,1,1,1,3],temperature_2m_min_y:[0,0,0,0,1],precipitation_sum_y:[0,0,0,0,0]},['x','y'],4,4);
 assert.deepEqual(kaputt[0].hoch,[null,3],'trendDays hoch[]: kaputter Modellwert wird zu null, der andere bleibt');
+
+
+// ---------- Temperatur-Skala des Spielraum-Balkens ----------
+// Die Trend-Zeile traegt ausdruecklich keine Warnung. Der Balken zeigt
+// Temperature, deshalb sind seine Toene EIGENE Tokens und nicht die Ampelfarben
+// --self-lv-* (das warme Orange des Mockups war zufaellig genau --self-lv-warn).
+const TEMP_COLD = token('self-temp-cold'), TEMP_WARM = token('self-temp-warm');
+for (const l of [0, 2, 3, 4]) {
+  assert.notEqual(TEMP_COLD, F.LV_COL[l], '--self-temp-cold ist keine Ampelfarbe');
+  assert.notEqual(TEMP_WARM, F.LV_COL[l], '--self-temp-warm ist keine Ampelfarbe');
+}
+assert.notEqual(TEMP_COLD, TEMP_WARM, 'kalt und warm sind unterscheidbar');
+assert.match(TEMP_COLD, /^#[0-9a-f]{6}$/, 'Temperatur-Tokens sind Hexwerte');
 
 console.log('PASS forecast');

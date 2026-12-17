@@ -207,6 +207,9 @@
   /* Bevoelkerungsschutz (BBK) andersfarbig wie die Kartenebene, damit man sieht:
      das ist keine Wetterwarnung, sondern eine Meldung des Katastrophenschutzes */
   .dwd-item.bbk{border-left:3px solid color-mix(in srgb, var(--self-bbk) 62%, transparent);margin-left:-13px;padding-left:10px}
+  /* DWD-Zeile, in der zusaetzlich eine BBK-Meldung steckt: BBK-Kante, aber
+     ohne die Einrueckung — es bleibt in erster Linie eine Wetterwarnung. */
+  .dwd-item.auch-bbk{border-left:3px solid color-mix(in srgb, var(--self-bbk) 45%, transparent);padding-left:10px}
   .dwd-item.bbk .dwd-sev{background:color-mix(in srgb, var(--self-bbk) 15%, transparent);color:#e9d5ff;
     border:1px solid color-mix(in srgb, var(--self-bbk) 42%, transparent)}
   .dwd-ev{font-weight:600;font-size:.95rem;display:flex;gap:8px;align-items:center;flex-wrap:wrap}

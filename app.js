@@ -554,24 +554,43 @@
     if(!Array.isArray(all)||!geo||typeof geo.matches!=="function") return [];
     try{ return geo.matches(all, loc.lon, loc.lat); }catch(e){ return []; }
   }
+  // Ein Kasten fuer alle amtlichen Meldungen eines Ortes: DWD-Wetterwarnungen
+  // und BBK-Meldungen (Bevölkerungsschutz), deren Warngebiet den Ort enthält.
+  //
+  // BEIDE Quellen kommen zuerst in eine gemeinsame Form und werden dann von
+  // forecast.js (combineAlerts) zusammengefasst. Das ist nötig, weil der DWD
+  // ein und dieselbe Lage oft in zwei Portionen liefert — etwa Nebel
+  // 21:00–00:00 und 00:00–06:00 Uhr mit wortgleichem Hinweis — und die BBK
+  // denselben Vorfall zusätzlich melden kann. Zwei Zeilen mit identischem Text
+  // lesen sich wie ein Anzeigefehler, obwohl beide Meldungen echt sind.
   function dwdHtml(dwd, loc){
-    const bbk=loc?bbkFor(loc):[];
     const dItems=(dwd&&!dwd.unknown&&dwd.items)||[];
-    const n=dItems.length+bbk.length;
+    const gemeldete=[
+      ...dItems.map(it=>({label:cap(it.event), sev:it.sev, onset:it.onset, expires:it.expires,
+                          text:it.instruction||"", quelle:"dwd"})),
+      ...(loc?bbkFor(loc):[]).map(it=>({label:it.title, sev:BBK_SEV[it.severity]||"minor",
+                          onset:it.start, expires:it.expires,
+                          text:"Bevölkerungsschutz"+(BBK_WORD[it.severity]?" · "+BBK_WORD[it.severity]:""),
+                          quelle:"bbk"}))
+    ];
+    const liste=FS.combineAlerts(gemeldete);
     const fail=(!dwd||dwd.unknown)?'<div class="dwd-time">DWD-Wetterwarnungen gerade nicht abrufbar. <a href="https://warnung.bund.de/meldungen" target="_blank" rel="noopener noreferrer">Warnmeldungen beim BBK prüfen</a></div>':"";
-    if(!n) return `<div data-warn>${fail?`<div class="dwd">${fail}</div>`:""}</div>`;
-    const head=`Amtliche Warnung${n>1?"en":""}${dwd&&dwd.cell&&dItems.length?` · ${escapeHtml(dwd.cell)}`:""}`;
-    const dHtml=dItems.map(it=>`<div class="dwd-item sev-${it.sev}">
-        <div class="dwd-ev">${escapeHtml(cap(it.event))} <span class="dwd-sev">${SEV_LABEL[it.sev]||"Warnung"}</span></div>
+    if(!liste.length) return `<div data-warn>${fail?`<div class="dwd">${fail}</div>`:""}</div>`;
+    const head=`Amtliche Warnung${liste.length>1?"en":""}${dwd&&dwd.cell&&dItems.length?` · ${escapeHtml(dwd.cell)}`:""}`;
+    const bbkLink='<div class="dwd-instr"><a href="https://warnung.bund.de/meldungen" target="_blank" rel="noopener noreferrer">Originalmeldung und Handlungsempfehlungen (BBK)</a></div>';
+    const zeilen=liste.map(it=>{
+      // Warum der Zeitraum länger ist als eine einzelne Meldung: beim Drüberfahren.
+      const grund=it.anzahl>1?` title="${escapeHtml(it.anzahl+" Meldungen derselben Lage sind hier zu einem Zeitraum zusammengefasst")}"`:"";
+      if(it.quelle==="bbk")
+        return `<div class="dwd-item bbk sev-${it.sev}"${grund}>
+        <div class="dwd-ev">${escapeHtml(it.label)} <span class="dwd-sev">${escapeHtml(it.text)}</span></div>
+        <div class="dwd-time">${fmtRange(it.onset,it.expires)}</div>${bbkLink}</div>`;
+      return `<div class="dwd-item${it.bbk?" auch-bbk":""} sev-${it.sev}"${grund}>
+        <div class="dwd-ev">${escapeHtml(it.label)} <span class="dwd-sev">${SEV_LABEL[it.sev]||"Warnung"}</span></div>
         <div class="dwd-time">${fmtRange(it.onset,it.expires)}</div>
-        ${it.instruction?`<div class="dwd-instr">${escapeHtml(it.instruction)}</div>`:""}
-      </div>`).join("");
-    const bHtml=bbk.map(it=>`<div class="dwd-item bbk sev-${BBK_SEV[it.severity]||"minor"}">
-        <div class="dwd-ev">${escapeHtml(it.title)} <span class="dwd-sev">Bevölkerungsschutz${BBK_WORD[it.severity]?" · "+BBK_WORD[it.severity]:""}</span></div>
-        <div class="dwd-time">${fmtRange(it.start,it.expires)}</div>
-        <div class="dwd-instr"><a href="https://warnung.bund.de/meldungen" target="_blank" rel="noopener noreferrer">Originalmeldung und Handlungsempfehlungen (BBK)</a></div>
-      </div>`).join("");
-    return `<div data-warn><div class="dwd"><div class="dwd-h">${head}</div>${bHtml}${dHtml}${fail}</div></div>`;
+        ${it.text?`<div class="dwd-instr">${escapeHtml(it.text)}</div>`:""}${it.bbk?bbkLink:""}</div>`;
+    }).join("");
+    return `<div data-warn><div class="dwd"><div class="dwd-h">${head}</div>${zeilen}${fail}</div></div>`;
   }
   // Kommen die BBK-Daten nach den Wetterdaten an, nur den Warnkasten jeder Karte neu zeichnen.
   const warnData=new Map();

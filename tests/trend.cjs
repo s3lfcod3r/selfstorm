@@ -105,19 +105,26 @@ const balken = [...hK.matchAll(/data-achse="([^"]*)"/g)].map(m => m[1]);
 assert.equal(balken.length, 8, 'K: jeder Tag mit Zahlen hat einen Balken');
 assert.equal(new Set(balken).size, 1, 'K: alle acht Balken teilen sich EINE Achse — ' + balken.join(' | '));
 const karte21 = karte(hK,'2026-12-21');
-const b21 = karte21.match(/<i style="top:(\d+)px;height:(\d+)px;background:rgb\(([^)]+)\)">/);
-assert.ok(b21, 'K: Balken mit Lage, Hoehe und Ton in px (keine Prozentzahl)');
-assert.ok(/^\d+$/.test(b21[1]) && /^\d+$/.test(b21[2]), 'K: Balken-Geometrie in ganzen px');
+// Der Balken traegt nur noch Geometrie in px (top/height/position) — die FARBE
+// kommt aus dem CSS-Verlauf (tokens.css --self-temp-*), nicht aus inline rgb.
+// Das ist Absicht: eine inline-Farbe koennte still eine Ampelfarbe werden, der
+// CSS-Verlauf ist geprobt (tests/forecast.cjs: kein --self-lv-*).
+const b21 = karte21.match(/<i style="top:(-?\d+)px;height:(\d+)px;background-position:0 (-?\d+)px">/);
+assert.ok(b21, 'K: Balken mit Lage, Hoehe und Farb-Position in px (keine Prozentzahl)');
+assert.ok(/^\d+$/.test(b21[2]), 'K: Balken-Hoehe in ganzen px');
 assert.ok(!/%/.test(karte21.split('tr-k-ba')[1].split('</span>')[0]), 'K: im Balken steht keine Prozentzahl');
+assert.ok(!/rgb\(|#[0-9a-fA-F]/.test(karte21.split('tr-k-ba')[1].split('</span>')[0]),
+  'K: keine inline-Farbe im Balken (Farbe gehoert in den CSS-Verlauf)');
 // Der warme Tag (Mo 28.12: Nacht -2°, Hoch 12°) muss den Balken hoeher und
 // laenger fuellen als der kalte (Mi 23.12: Nacht 0°, Hoch 5°).
 const geo = h => { const m = h.match(/top:(\d+)px;height:(\d+)px/); return [+m[1], +m[2]]; };
 const gWarm = geo(karte(hK,'2026-12-28')), gKalt = geo(karte(hK,'2026-12-23'));
 assert.ok(gWarm[0] < gKalt[0], 'K:waermer Tag beginnt hoeher (' + gWarm[0] + ' < ' + gKalt[0] + ')');
 assert.ok(gWarm[1] > gKalt[1], 'K: waermer Tag fuellt laenger (' + gWarm[1] + ' > ' + gKalt[1] + ')');
-// Der Ton kommt aus der Rampe, nicht aus einer fest textierten Farbe, und er
-// ist NICHT die einer Ampelstufe (dieselbe Regel wie weiter oben).
-assert.ok(/rgb\(\d+,\d+,\d+\)/.test(b21[3]) || /^[\d, ]+$/.test(b21[3]), 'K: Balkenton als rgb-Wert aus der Rampe');
+// Die Farb-Position ist negativ oder null (der Verlauf liegt ueber die volle
+// Trackhoehe und wird je Tag nach oben geschoben) — nie eine positive Zahl,
+// die einen Ausschnitt ausserhalb zeigen wuerde.
+assert.ok(+b21[3] <= 0, 'K: Farb-Position schiebt den Verlauf nur nach oben (' + b21[3] + ')');
 
 // ---------- 5) Die Fusszeile erfindet keinen Prozent-Konsens ----------
 // Bei zwei Modellen kann ein Vergleich nie feiner als "einig / uneins" sein.

@@ -121,6 +121,63 @@
     });
   }
 
+  // ---------- combineAlerts: dieselbe Meldung nur EINMAL zeigen ----------
+  // Der DWD gibt eine Nebelwarnung schon mal in zwei Portionen — 21:00-00:00
+  // und 00:00-06:00 Uhr — mit wortgleichem Hinweistext. Die BBK-Meldung des
+  // selben Vorgangs kann dazukommen. Fuer den Leser ist das EINE Lage, und zwei
+  // Zeilen mit identischem Text wirken wie ein Anzeigefehler.
+  //
+  // gemeldet wird nur, wenn wirklich nichts Neues dazukommt: gleiches Ereignis
+  // (label), gleiche Stufe und zeitliche BERUEHRUNG oder UEBERLAPPUNG. Die
+  // QUELLE ist bewusst kein Kriterium — fuer den Leser ist es dieselbe Lage, ob
+  // sie DWD, BBK oder beide melden. Zwei Warnungen desselben Typs mit einer
+  // Luecke in der Zeit bleiben dagegen zwei Zeilen: zusammenzuschieben, was
+  // zeitlich nicht zusammengehoert, waere erfinderischer als eine Doppelung.
+  // Als Text gewinnt der ausfuehrlichere (der DWD-Hinweis enthaelt die
+  // Handlungsempfehlung), der BBK-Anteil bleibt als Flag, damit der Link zur
+  // Originalmeldung sichtbar bleibt.
+  //
+  // Eingabe (bereits vereinheitlicht, app.js kennt beide Quellenformen):
+  //   { label, sev, onset, expires, text, quelle }   quelle: "dwd" | "bbk"
+  // Rueckgabe wie Eingabe, aber zusammengefasst, sortiert ab onset, mit
+  //   anzahl = wie viele Meldungen in diesem Eintrag stecken
+  //   bbk    = true, wenn irgendeine BBK-Meldung darin steckt (Link bleibt so
+  //            erhalten, auch wenn der DWD denselben Vorfall meldet)
+  //   quelle = die Quelle der ERSTEN Meldung dieser Gruppe ("dwd" oder "bbk") —
+  //            sie bestimmt, wie die Zeile aussieht
+  function combineAlerts(items) {
+    const list = (Array.isArray(items) ? items : []).filter(x => x && typeof x === "object");
+    const t = v => (v == null ? null : Date.parse(v));
+    const key = x => [x.label, x.sev].map(v => String(v == null ? "" : v).replace(/\s+/g, " ").trim().toLowerCase()).join("\u0000");
+    // Ausfuehrlicherer Text gewinnt; bei Gleichstand der DWD (seine Hinweise
+    // enthalten die Handlungsempfehlung, der BBK-Text ist nur eine Klassifikation).
+    const better = (a, b, quelle) => {
+      if (a == null || a === "") return b || "";
+      if (b == null || b === "") return a;
+      if (b.length !== a.length) return b.length > a.length ? b : a;
+      return quelle === "dwd" ? b : a;
+    };
+    const out = [];
+    list.forEach(x => {
+      const k = key(x), on = t(x.onset), ex = t(x.expires);
+      const hit = out.find(o => o._k === k && (o.ex == null || on == null || on <= o.ex)
+                              && (ex == null || o.on == null || o.on <= ex));
+      if (hit) {
+        if (on != null && (hit.on == null || on < hit.on)) { hit.on = on; hit.onset = x.onset || hit.onset; }
+        if (ex != null && (hit.ex == null || ex > hit.ex)) { hit.ex = ex; hit.expires = x.expires || hit.expires; }
+        hit.text = better(hit.text, x.text, x.quelle);
+        hit.anzahl += 1;
+        if (x.quelle === "bbk") hit.bbk = true;
+        return;
+      }
+      out.push({ _k: k, label: x.label, sev: x.sev, text: x.text, quelle: x.quelle,
+        onset: x.onset, expires: x.expires, on, ex, anzahl: 1, bbk: x.quelle === "bbk" });
+    });
+    out.sort((a, b) => (a.on == null ? -Infinity : a.on) - (b.on == null ? -Infinity : b.on));
+    return out.map(o => ({ label: o.label, sev: o.sev, text: o.text, onset: o.onset, expires: o.expires,
+      anzahl: o.anzahl, bbk: o.bbk, quelle: o.quelle }));
+  }
+
   // Gewitter-Konsens mehrerer Modelle: nur ab der aktuellen Stunde (i0), damit
   // vergange Stunden keinen Konsens vortaeuschen. Modellreihen, die fehlen,
   // zaehlen nicht in die Gesamtzahl.
@@ -381,5 +438,5 @@
     }
     return {...fc, hourly:norm};
   }
-  return { DWD_LV, LVWORD, LV_COL, scoreLevel, cap, riskScore, windowStats, mergeDwd, stormVotes, dwdAlerts, analyze, detailFor, nowIndex, normalizeFc, CAT_GROUP, trendDays, wmoText };
+  return { DWD_LV, LVWORD, LV_COL, scoreLevel, cap, riskScore, windowStats, mergeDwd, stormVotes, dwdAlerts, combineAlerts, analyze, detailFor, nowIndex, normalizeFc, CAT_GROUP, trendDays, wmoText };
 });
