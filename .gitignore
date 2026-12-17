@@ -7,3 +7,4 @@ shot/img/ci-*.png
 # Lokale Blick- und Messlaeufe (shot/look.cjs, shot/mess.cjs) — nur im Lauf, nicht im Repo
 shot/img/look-*.png
 shot/img/ganz-*.png
+shot/img/balken*.png

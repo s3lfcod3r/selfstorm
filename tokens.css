@@ -61,6 +61,15 @@
   --self-lv-warn: #f5892f;     /* Stufe 3   - Warnung     */
   --self-lv-severe: #e5484d;   /* Stufe 4   - Unwetter    */
 
+  /* Temperatur-Skala (nur der Spielraum-Balken in „So geht es weiter").
+     Eigene Toene, ganz bewusst NICHT die vier Ampelfarben oben: der Balken
+     beschreibt, wie kalt oder warm ein Tag liegt, und soll in einer Zeile, die
+     ausdruecklich keine Warnung traegt, nicht wie eine aussehen. Das warme
+     Orange ist deshalb ein eigener Ton und nicht --self-lv-warn (#f5892f).
+     tests/forecast.cjs prueft, dass beide von LV_COL verschieden bleiben. */
+  --self-temp-cold: #4a90d9;   /* tief / kuehl  */
+  --self-temp-warm: #f0a35e;   /* hoch / mild   */
+
   /* Bevoelkerungsschutz (BBK/MoWaS) - eigene Farbe, damit es nie wie eine
      Wetterwarnung aussieht. */
   --self-bbk: #c084fc;

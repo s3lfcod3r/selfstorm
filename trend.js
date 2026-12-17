@@ -191,7 +191,13 @@
       (t.hoch || []).forEach(h => { if (isNum(h)) kant.push(h); });
     });
     if (kant.length < 2) kant.push(0, 10);
-    const sc = scale(kant.map(v => ({ lo: v, hi: v })));
+    // OHNE Polster: der kaelteste Tag beruehrt den Fuss, der waermste die Decke.
+    // Die Rampe der Kalender-Matrix polstert (dort geht es um Ton-Unterschiede);
+    // ein 15 px-hoher Balken verschenkt mit 14 % Polster sofort ein Drittel —
+    // gemessen fuellte ein Tag dann nur 4 von 15 px und war als Aussage verloren.
+    let lo = Math.min.apply(null, kant), hi = Math.max.apply(null, kant);
+    if (hi - lo < 4) hi = lo + 4;
+    const sc = { lo, hi, span: hi - lo, p: v => (hi - v) / (hi - lo) * 100 };
     const karten = ctx.tage.map(t => {
       const off = offen(t);
       const w = wetter(t);
@@ -212,7 +218,12 @@
         const top = Math.round(y(Math.min(kante, sc.hi)));
         const bot = Math.round(y(Math.max(t.lo, sc.lo)));
         bar = `<span class="tr-k-ba" data-achse="${escapeHtml(grad(sc.lo) + "\u2026" + grad(sc.hi))}" title="${escapeHtml(`Spielraum ${grad(t.lo)} bis ${grad(kante)} · Achse ${grad(sc.lo)} bis ${grad(sc.hi)}`)}" aria-hidden="true">`
-          + `<i style="top:${top}px;height:${Math.max(2, bot - top)}px;background:${ton(kante, sc)}"></i></span>`;
+          // Der Farbverlauf gehoert zur SKALA, nicht zum Stueck: er liegt ueber
+          // die volle Trackhoehe und wird um den Abstand des Tages nach oben
+          // geschoben. Ein Tag oben im Track ist deshalb warm, einer unten kalt
+          // – dieselbe Skala, acht mal ausgeschnitten.
+          + `<i style="top:${top}px;height:${Math.max(2, bot - top)}px;`
+          + `background-position:0 ${-top}px"></i></span>`;
       }
       const proz = isNum(t.prob) && t.prob >= PROZEPT_AB
         ? `<div class="tr-k-p">💧${t.probUneins ? "bis " : ""}${Math.round(t.prob)}%</div>` : "";

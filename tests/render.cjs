@@ -205,6 +205,12 @@ const MESS = () => {
       const r = i.getBoundingClientRect();
       return r.height > 1.5 && r.width > 1.5;
     }).length : 0,
+    // Der Balken fuehlt sich nur als Aussage, wenn er einen Teil des Tracks
+    // fuellt — mit zu großem Achs-Polster fraeße er sich auf 2 px zusammen.
+    balkenFuellung: sec ? Math.max(...[...sec.querySelectorAll('.tr-k-ba')].map(e => {
+      const t = e.getBoundingClientRect(), i = e.querySelector('i').getBoundingClientRect();
+      return t.height ? Math.round(i.height / t.height * 100) / 100 : 0;
+    })) : 0,
     balkenAchse: sec ? new Set([...sec.querySelectorAll('.tr-k-ba')].map(e => e.getAttribute('data-achse') || '')).size : -1,
     feldEinig: sec ? [...sec.querySelectorAll('.tr-k-f')].filter(e => /einig/.test(e.textContent)).length : 0,
     symbole: sec ? [...sec.querySelectorAll('.tr-k-s')].filter(e => e.textContent.trim() && e.textContent.trim() !== '—').length : 0,
@@ -286,6 +292,7 @@ async function lauf(browser, base, name, opts) {
     meld(m.karten === 8, name + ': Tageskarten zeigen acht Karten', 'Karten: ' + m.karten);
     meld(m.symbole >= 3, name + ': ein Tag mit gleichem Code zeigt ein Symbol', 'Symbole: ' + m.symbole);
     meld(m.balken === 8, name + ': jeder Tag hat einen sichtbaren Spielraum-Balken', 'Balken: ' + m.balken + '/8');
+    meld(m.balkenFuellung >= 0.5, name + ': der waermste Tag fuellt mindestens die haelfte des Balkens', 'Fuellung: ' + m.balkenFuellung);
     meld(m.balkenAchse === 1, name + ': alle Balken teilen sich eine Achse', 'Achsen: ' + m.balkenAchse);
     meld(m.feldEinig >= 1, name + ': einiger Tag zeigt "einig" im grauen Feld', 'einig: ' + m.feldEinig);
     meld(m.gear === '30x30', name + ': Zahnrad ist ein 30x30-Tipp-Ziel', m.gear);
