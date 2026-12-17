@@ -204,8 +204,56 @@ function report(matrix) {
     lines.push("Keine Schaetzungen: jede Stunde stammt aus amtlichen DWD-Stundenmesswerten "
       + "(opendata.dwd.de — weather_phenomena = WW-Codes, precipitation = mm/h). Das Unwetterkataster-"
       + "Portal (data.catastre.de) und der Warnkatalog waren zum Pruefzeitpunkt nicht erreichbar, "
-      + "warum einzelne Faelle unbewertet bleiben, steht im Messbefund der Faelle (tools/cases.json).\n\n" 
-      + "Zeitkonvention: die DWD-Stundentermine stehen in UTC, die Fixtures in Ortszeit Europe/Berlin; alle Wahrheitsstunden sind mit MESZ = UTC+2 bzw. MEZ = UTC+1 umgerechnet.");
+      + "warum einzelne Faelle unbewertet bleiben, steht im Messbefund der Faelle (tools/cases.json).");
+    lines.push("");
+    lines.push("### Wo die Daten herkommen und wie die Zeit gerechnet wird");
+    lines.push("");
+    lines.push("Der frueher hier dokumentierte Pfad `observations_10_climate/...` ist abgeschaltet");
+    lines.push("(404). Die offenen Stundensaetze liegen heute unter");
+    lines.push("");
+    lines.push("    opendata.dwd.de/climate_environment/CDC/observations_germany/climate/hourly/");
+    lines.push("    <parameter>/historical/stundenwerte_<Kuerzel>_<Station>_<von>_<bis>_hist.zip");
+    lines.push("");
+    lines.push("geprueft fuer air_temperature (TU), precipitation (RR), visibility (VV) und");
+    lines.push("weather_phenomena (WW). Das ZIP enthaelt keine CSV, sondern eine TXT mit Semikolon");
+    lines.push("als Trennzeichen; der Dateiname beginnt mit `produkt_`. Spalten:");
+    lines.push("");
+    lines.push("Spalten und ihre amtliche Bedeutung (aus `Metadaten_Parameter_*.txt` im selben ZIP):");
+    lines.push("");
+    lines.push("| Satz | Guete | Wert | amtliche Beschreibung |");
+    lines.push("|---|---|---|---|");
+    lines.push("| produkt_tu_stunde | `QN_9` | `TT_TU` | Lufttemperatur, °C |");
+    lines.push("| produkt_rr_stunde | `QN_8` | `R1` | stdl. Niederschlagshöhe, mm |");
+    lines.push("| produkt_rr_stunde | `QN_8` | `RS_IND` | Indikator Niederschlag ja/nein |");
+    lines.push("| produkt_rr_stunde | `QN_8` | `WRTR` | stdl. Niederschlagsform |");
+    lines.push("| produkt_vv_stunde | `QN_8` | `V_VV` | Sichtweite, m |");
+    lines.push("| produkt_ww_stunde | `QN_8` | `WW` (+ `WW_Text`) | stündliches beobachtetes Wetter, Code |");
+    lines.push("");
+    lines.push("Das Guete-Merkmal hat je Satz einen anderen Namen (`QN_9` bei der Temperatur,");
+    lines.push("`QN_8` bei Niederschlag, Sicht und Wettercode). In den hier genutzten");
+    lines.push("Temperatur-Reihen steht die 3 fuer \"in sich geschlossene Daten\"; welche Ziffer");
+    lines.push("wovon bedeutet, steht in den Metadaten des jeweiligen Satzes und wird");
+    lines.push("mitgelesen, nicht ueberschrieben. Stationsname und Geographie stecken nicht im");
+    lines.push("Datensatz, sondern in `Metadaten_Geographie_*.txt` und");
+    lines.push("`Metadaten_Stationsname_*.txt` desselben ZIP.");
+    lines.push("");
+    lines.push("**Zeitkonvention — die haufigste Fehlerquelle in dieser Kalibrierung.** Der Spalte");
+    lines.push("`MESS_DATUM` (`YYYYMMDDHH`) ist der **Termin in UTC**; das sagen die Metadaten des");
+    lines.push("Satzes in der Spalte Zusatz-Info wörtlich (\"in UTC\"). Die Fall-Fixtures und damit");
+    lines.push("die App-Rechnung stehen in **Ortszeit Europe/Berlin**. Wahrheitsstunden werden");
+    lines.push("umgerechnet, und beide Formen bleiben belegt: `tools/truth-*.json` fuehrt `dwd` in");
+    lines.push("Ortszeit (das vergleicht die Matrix) und `utc_terms` in UTC (der Originaltermin aus");
+    lines.push("`MESS_DATUM`). Der Offset ist nicht geraten, sondern Kalenderwert: Sommer MESZ =");
+    lines.push("UTC+2, Winter MEZ = UTC+1. tests/calibration.js (testUtcConversion) prueft ihn gegen");
+    lines.push("die echte Zone Europe/Berlin — ein im Dezembertext behauptetes \"MESZ\" faellt dort");
+    lines.push("auf, auch wenn die Stunden selbst stimmen. Zwei Faellen hatte die Notiz ein falsches");
+    lines.push("Datum (E4, E8): Lage richtig, Tag falsch. Ohne die Umrechnung und den Abgleich mit");
+    lines.push("den Stationswerten waere das unentdeckt geblieben.");
+    lines.push("");
+    lines.push("**Stufen-Vergleich:** die Matrix setzt die App-Stufe (0-4) gegen `cat - 1` der");
+    lines.push("DWD-Kategorie (1-5) und zaehlt in der Reihenfolge des Spaltenkopfs:");
+    lines.push("ok / zu hoch / zu niedrig.");
+    lines.push("");
     lines.push(...belege.sort());
   }
   const unbe = loadCases().filter(c => !c.synthetisch && !c.dwd).map(c => c.id);

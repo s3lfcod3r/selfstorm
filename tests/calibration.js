@@ -77,6 +77,28 @@ for (const c of cases) byId[c.id] = c;
   ok("Konfusion delta nicht NaN", !Number.isNaN(m.delta));
 })();
 
+// --- Der erklaerte Datenweg darf nicht wieder verschwinden ---
+// Die Doku wird von report() erzeugt. Stand die Zeitkonvention nur manuell in
+// docs/KALIBRIERUNG.md, war sie beim naechsten "--md" weg — und damit das
+// Wissen, dass MESS_DATUM UTC ist. Genau daraus kamen die Fehler 0.9.3/0.9.4.
+(function testDokuZeitkonvention() {
+  const fs = require("node:fs");
+  const path = require("node:path");
+  const { report, evaluate } = require("../tools/calibrate-run.js");
+  const text = report(evaluate());
+  ok("Doku erklaert die Zeitkonvention", /Zeitkonvention/.test(text));
+  ok("Doku nennt UTC als Termin-Zeit", /`MESS_DATUM`[^\n]*UTC|UTC[^\n]*`MESS_DATUM`/.test(text));
+  ok("Doku nennt den aktuellen DWD-Pfad", /observations_germany\/climate\/hourly/.test(text));
+  ok("Doku warnt vor dem toten Altpfad", /observations_10_climate/.test(text));
+  ok("Doku erklaert die Stufenreihenfolge", /ok \/ zu hoch \/ zu niedrig/.test(text));
+  // Und die geschriebene Datei enthaelt es wirklich, nicht nur der Report.
+  const doc = path.join(__dirname, "..", "docs", "KALIBRIERUNG.md");
+  if (fs.existsSync(doc)) {
+    const md = fs.readFileSync(doc, "utf8");
+    ok("docs/KALIBRIERUNG.md erklaert UTC", /Zeitkonvention[\s\S]{0,600}UTC/.test(md));
+  }
+})();
+
 // --- Stufen-Spalte: Reihenfolge muss zum Spaltenkopf passen ---
 // Der Kopf sagt "Stufe ok/zu hoch/zu niedrig". Gezaehlt wurde frueher in einer
 // anderen Reihenfolge (zuerst "zu hoch"), wodurch jede Doku-Zeile drei Zahlen

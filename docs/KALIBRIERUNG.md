@@ -32,7 +32,54 @@ Hinweis: Open-Meteo Archive = Analysedaten, keine echten Forecasts — die Werte
 
 Keine Schaetzungen: jede Stunde stammt aus amtlichen DWD-Stundenmesswerten (opendata.dwd.de — weather_phenomena = WW-Codes, precipitation = mm/h). Das Unwetterkataster-Portal (data.catastre.de) und der Warnkatalog waren zum Pruefzeitpunkt nicht erreichbar, warum einzelne Faelle unbewertet bleiben, steht im Messbefund der Faelle (tools/cases.json).
 
-Zeitkonvention: die DWD-Stundentermine stehen in UTC, die Fixtures in Ortszeit Europe/Berlin; alle Wahrheitsstunden sind mit MESZ = UTC+2 bzw. MEZ = UTC+1 umgerechnet.
+### Wo die Daten herkommen und wie die Zeit gerechnet wird
+
+Der frueher hier dokumentierte Pfad `observations_10_climate/...` ist abgeschaltet
+(404). Die offenen Stundensaetze liegen heute unter
+
+    opendata.dwd.de/climate_environment/CDC/observations_germany/climate/hourly/
+    <parameter>/historical/stundenwerte_<Kuerzel>_<Station>_<von>_<bis>_hist.zip
+
+geprueft fuer air_temperature (TU), precipitation (RR), visibility (VV) und
+weather_phenomena (WW). Das ZIP enthaelt keine CSV, sondern eine TXT mit Semikolon
+als Trennzeichen; der Dateiname beginnt mit `produkt_`. Spalten:
+
+Spalten und ihre amtliche Bedeutung (aus `Metadaten_Parameter_*.txt` im selben ZIP):
+
+| Satz | Guete | Wert | amtliche Beschreibung |
+|---|---|---|---|
+| produkt_tu_stunde | `QN_9` | `TT_TU` | Lufttemperatur, °C |
+| produkt_rr_stunde | `QN_8` | `R1` | stdl. Niederschlagshöhe, mm |
+| produkt_rr_stunde | `QN_8` | `RS_IND` | Indikator Niederschlag ja/nein |
+| produkt_rr_stunde | `QN_8` | `WRTR` | stdl. Niederschlagsform |
+| produkt_vv_stunde | `QN_8` | `V_VV` | Sichtweite, m |
+| produkt_ww_stunde | `QN_8` | `WW` (+ `WW_Text`) | stündliches beobachtetes Wetter, Code |
+
+Das Guete-Merkmal hat je Satz einen anderen Namen (`QN_9` bei der Temperatur,
+`QN_8` bei Niederschlag, Sicht und Wettercode). In den hier genutzten
+Temperatur-Reihen steht die 3 fuer "in sich geschlossene Daten"; welche Ziffer
+wovon bedeutet, steht in den Metadaten des jeweiligen Satzes und wird
+mitgelesen, nicht ueberschrieben. Stationsname und Geographie stecken nicht im
+Datensatz, sondern in `Metadaten_Geographie_*.txt` und
+`Metadaten_Stationsname_*.txt` desselben ZIP.
+
+**Zeitkonvention — die haufigste Fehlerquelle in dieser Kalibrierung.** Der Spalte
+`MESS_DATUM` (`YYYYMMDDHH`) ist der **Termin in UTC**; das sagen die Metadaten des
+Satzes in der Spalte Zusatz-Info wörtlich ("in UTC"). Die Fall-Fixtures und damit
+die App-Rechnung stehen in **Ortszeit Europe/Berlin**. Wahrheitsstunden werden
+umgerechnet, und beide Formen bleiben belegt: `tools/truth-*.json` fuehrt `dwd` in
+Ortszeit (das vergleicht die Matrix) und `utc_terms` in UTC (der Originaltermin aus
+`MESS_DATUM`). Der Offset ist nicht geraten, sondern Kalenderwert: Sommer MESZ =
+UTC+2, Winter MEZ = UTC+1. tests/calibration.js (testUtcConversion) prueft ihn gegen
+die echte Zone Europe/Berlin — ein im Dezembertext behauptetes "MESZ" faellt dort
+auf, auch wenn die Stunden selbst stimmen. Zwei Faellen hatte die Notiz ein falsches
+Datum (E4, E8): Lage richtig, Tag falsch. Ohne die Umrechnung und den Abgleich mit
+den Stationswerten waere das unentdeckt geblieben.
+
+**Stufen-Vergleich:** die Matrix setzt die App-Stufe (0-4) gegen `cat - 1` der
+DWD-Kategorie (1-5) und zaehlt in der Reihenfolge des Spaltenkopfs:
+ok / zu hoch / zu niedrig.
+
 - **E1-hagel-berlin-2016** — Amtliche DWD-Stundenmesswerte, Station 00430 Berlin-Tegel (opendata.dwd.de, hourly/weather_phenomena/historical, stundenwerte_WW_00430). Gemeldete WW-Codes am 30.05.2016 in UTC: 13 WW17, 14 WW29, 18 WW97, 19 WW29; ortszeitlich damit 15, 16, 20 und 21 Uhr. WW29 = 'Gewitter in der letzten Stunde an der Station', WW97 = 'Gewitter mit Regen, stark (kein Hagel, kein Graupel)', WW17 = nur entstehendes Gewitter und keine Warnung. Gewitter fuehrt beim DWD zur Warnung (hier cat 3; eine hoehere Stufe laesst sich aus dem Code allein nicht belegen). Hagel (WW96/99) wurde an keiner der gepueften Berliner Stationen gemeldet, WW97 schliesst Hagel ausdruecklich aus - der Fall prueft deshalb eine GEWITTER- und keine Hagel-Lage. Hinweis: die fruehere Hagel-Annahme war nicht gedeckt.  Zeitsprung beachtet: die DWD-Stundendaten stehen in UTC (Metadaten-Text 'in UTC'), die Fall-Fixtures in Ortszeit Europe/Berlin; umgerechnet mit MESZ = UTC+2. 
 - **E10-nebel-2023** — Amtliche DWD-Stundenmesswerte, Station 01766 Muenster/Osnabrueck (opendata.dwd.de, hourly/visibility/historical, stundenwerte_VV_01766). Sichtweiten: 26.10.2023 beim Termin 20 UTC = 350 m, 22 UTC = 200 m, 23 UTC = 140 m; 27.10. 00 UTC = 220 m, 02 UTC = 810 m. Ortszeitlich (MESZ = UTC+2): 26.10. 22 Uhr (350 m), 27.10. 00 Uhr (200 m), 01 Uhr (140 m), 02 Uhr (220 m), 04 Uhr (810 m). Kategorie nach amtlicher Nebeldefinition: unter 200 m = dichter Nebel (cat 3), unter 1000 m = Nebel (cat 2). Dichten Nebel erreichte die Station nur in der Stunde 27.10. 01 Uhr ortszeit (140 m). Die WW-Codes 120/130 ('Nebel') am 26.10. ab 18 UTC und 27.10. bis 03 UTC bestaetigen die Lage. Das urspruenglich notierte Fenster 22.-26.10.2023 enthaelt amtlich keinen Nebel unter 1000 m (Tagesminima 1730-12390 m) - der Nebel setzte erst am 26.10. abends ein, der Fall wurde auf 26.-28.10.2023 gesetzt.  Zeitsprung beachtet: die DWD-Stundendaten stehen in UTC (Metadaten-Text 'in UTC'), die Fall-Fixtures in Ortszeit Europe/Berlin; umgerechnet mit MESZ = UTC+2. WICHTIG fuer die Bewertung: das Archiv von Open-Meteo liefert fuer diese Jahre KEINE Sichtweite (visibility = null, Wettercode 45/48 ebenfalls nicht gesetzt). Die App kann Nebel in der Kalibrierung deshalb nicht erkennen, obwohl sie im Live-Betrieb (Vorhersache-API mit Sichtweite) funktionieren wuerde - der Fall prueft eine Datenluecke, keine Logik.
 - **E11-hitze-rheinhessen-2020** — Amtliche DWD-Stundenmesswerte, Station 00150 Alzey (opendata.dwd.de, observations_germany/climate/hourly/air_temperature/historical, stundenwerte_TU_00150). Lufttemperatur >= 33 C: 2020-08-08 in den UTC-Terminen 12-17 Uhr (Maximum 34.4 C); 2020-08-09 in den UTC-Terminen 10-16 Uhr (Maximum 35.7 C); 2020-08-11 in den UTC-Terminen 13-15 Uhr (Maximum 35.4 C). Als Hitze-Warnstunde gilt dieselbe Regel wie in E7 und E8 (T >= 33 C = cat 3); das ist die Konvention dieser Kalibrierung, keine abrufbare Kataster-Meldung — das Unwetterkataster war nicht erreichbar. Zeitsprung beachtet: die DWD-Stundendaten stehen in UTC (Metadaten-Text 'in UTC'), die Fall-Fixtures in Ortszeit Europe/Berlin; umgerechnet mit MESZ = UTC+2. Der 10.08.2020 bleibt unter der Marke (Maximum 32,9 C) und zaehlt nicht als Warnstunde. Alle verwendeten Stunden tragen das Qualitaetsmerkmal QN_9 = 3 (in sich geschlossene Daten). Hinweis zur Schwellenfrage: die Open-Meteo-Archivwerte desselben Punktes liegen im Mittel 1,3 C hoeher als die Station und ueberschreiten 30 C in 39 Stunden — der Fall ist der dritte Vergleichsfall fuer die Entscheidung 30 C (App) gegen 33 C (Wahrheits-Konvention).

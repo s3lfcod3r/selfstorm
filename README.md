@@ -108,7 +108,8 @@ Open `http://localhost:8080` → the traffic light runs locally.
 - **No API keys** in the website — all weather sources are free and keyless
 - **Content Security Policy** on both pages: scripts only from this domain (no inline scripts), connections only to the listed weather services
 - Warning texts are rendered with `textContent` (no HTML injection from foreign data); DWD requests with 12 s timeout and whitelist
-- **Deliberate trade-offs** (documented): every finding of the audit of 29 Sep 2026 ([docs/PRUEFBERICHT.md](docs/PRUEFBERICHT.md)) is now fixed or obsolete (thunderstorm consensus only looks at future hours; missing temperatures no longer count as 0 °C; later DWD load errors on the map are flagged); remaining: no meteorological calibration
+- **Deliberate trade-offs** (documented): every finding of the audit of 29 Sep 2026 ([docs/PRUEFBERICHT.md](docs/PRUEFBERICHT.md)) is now fixed or obsolete (thunderstorm consensus only looks at future hours; missing temperatures no longer count as 0 °C; later DWD load errors on the map are flagged)
+- **Calibrated, not proven**: the hazard thresholds are not gut feeling left in the code — they are measured against official DWD hourly observations, with a confusion matrix per hazard (hits, false alarms, level agreement) in [docs/KALIBRIERUNG.md](docs/KALIBRIERUNG.md). The table keeps its weak rows visible (wind 37 %, thunderstorm 0 %) and its own limit: it compares against archive *analysis* data, not against an early forecast, so the numbers are a ceiling rather than what day-one warnings will deliver. Hail, snow and black ice stay unrated — no officially documented case was available, and an unrated row is honest where a green one would not be
 
 Security update history → [CHANGELOG.md](CHANGELOG.md) (entries marked 🔒).
 
@@ -132,11 +133,13 @@ Concept and background: [docs/KONZEPT.md](docs/KONZEPT.md).
 **Tests:**
 
 ```bash
-# no framework, plain node — 10 test files, each prints "PASS ..."
-for f in tests/*.cjs; do node "$f"; done
+# no framework, plain node — 12 test files, each exits 0 and reports "PASS ..."
+for f in tests/*.cjs tests/calibration.js; do node "$f"; done
 ```
 
-`tests/forecast.cjs` covers the traffic-light math (`forecast.js`): the 0–100 score, the 24-hour windows, how official DWD warnings raise a day's level, and the model consensus. `tests/hazards.cjs` covers the hazard thresholds (`hazards.js`). Both run in CI on every push (`tests.yml`).
+Note the explicit `tests/calibration.js`: it is plain `.js`, so a `*.cjs` glob silently skips it — the CI loop lists both on purpose, and copying only the glob is how that check goes missing.
+
+`tests/forecast.cjs` covers the traffic-light math (`forecast.js`): the 0–100 score, the 24-hour windows, how official DWD warnings raise a day's level, and the model consensus. `tests/hazards.cjs` covers the hazard thresholds (`hazards.js`). `tests/calibration.js` tests the calibration harness itself — including that every case's UTC terms really convert to the local-time hours it claims. `tests/render.cjs` opens the card in a real browser (Chromium) with mocked weather and fails on overflow, sub-11px text or a stuck "loading" card; it needs a browser, so locally it skips with a note while CI treats a missing one as an error. It is the one file that ends on a count ("71 checks, 0 errors") instead of the word PASS.
 
 **Design rules**
 
@@ -152,7 +155,9 @@ for f in tests/*.cjs; do node "$f"; done
 - [x] **Phase 1** — live traffic-light website (GitHub Pages)
 - [x] ~~**Phase 2** — watcher with push and e-mail notifications~~ (removed in 0.5.0)
 - [x] Official DWD warnings, interactive Germany map, BBK warnings
-- [ ] **Phase 3** — polish, fix open audit findings, app
+- [x] Installable and offline-capable (web manifest + service worker) — this is the "app" phase 3 asked for; a wrapped APK stays deliberately unplanned, the browser version is the product
+- [x] Hazard thresholds calibrated against official DWD hourly observations, with the resulting confusion matrix published rather than hidden
+- [ ] **Phase 3** — remaining open findings live in [docs/OFFEN.md](docs/OFFEN.md): wind is the largest residual error and cannot be calibrated cleanly today, because the open DWD hourly sets carry no gust values for the relevant cases
 
 <p align="right"><a href="#-english">⬆ back to top</a></p>
 
@@ -247,7 +252,8 @@ python -m http.server 8080
 - **Keine API-Keys** in der Webseite — alle Wetterquellen sind kostenlos und ohne Schlüssel
 - **Content-Security-Policy** auf beiden Seiten: Skripte nur von dieser Domain (keine Inline-Skripte), Verbindungen nur zu den genannten Wetterdiensten
 - Warntexte werden per `textContent` ausgegeben (kein HTML aus Fremddaten); DWD-Abfragen mit 12-s-Timeout und Erlaubnisliste
-- **Bewusste Kompromisse** (dokumentiert): Mehrere Befunde des Prüfberichts vom 29.09.2026 ([docs/PRUEFBERICHT.md](docs/PRUEFBERICHT.md)) sind behoben (Gewitterkonsens nur noch zukünftige Stunden, fehlende Temperatur zählt nicht mehr als 0 °C, spätere DWD-Ladefehler auf der Karte werden markiert); offen bleibt: keine meteorologische Kalibrierung
+- **Bewusste Kompromisse** (dokumentiert): Mehrere Befunde des Prüfberichts vom 29.09.2026 ([docs/PRUEFBERICHT.md](docs/PRUEFBERICHT.md)) sind behoben (Gewitterkonsens nur noch zukünftige Stunden, fehlende Temperatur zählt nicht mehr als 0 °C, spätere DWD-Ladefehler auf der Karte werden markiert)
+- **Kalibriert, aber nicht bewiesen**: Die Gefahrenschwellen stehen nicht als Bauchgefühl im Code, sondern sind gegen amtliche DWD-Stundenmesswerte gerechnet — Konfusionsmatrix je Gefahr (Treffer, Fehlalarme, Stufenvergleich) in [docs/KALIBRIERUNG.md](docs/KALIBRIERUNG.md). Die Tabelle behält ihre schwachen Zeilen sichtbar (Wind 37 %, Gewitter 0 %) und ihre eigene Grenze: verglichen wird mit Archiv-*Analysedaten*, nicht mit einem Früh-Forecast — die Zahlen sind eine Obergrenze, nicht das, was eine Warnung am Tag vorher liefern wird. Hagel, Schnee und Glätte bleiben unbewertet, weil kein amtlich belegter Fall vorliegt; eine leere Zeile ist ehrlicher als eine grüne
 
 Verlauf der Sicherheitsupdates → [CHANGELOG.md](CHANGELOG.md) (Einträge mit 🔒).
 
@@ -271,11 +277,13 @@ Konzept und Hintergrund: [docs/KONZEPT.md](docs/KONZEPT.md).
 **Tests:**
 
 ```bash
-# kein Framework, nur node — 10 Test-Dateien, jede meldet "PASS ..."
-for f in tests/*.cjs; do node "$f"; done
+# kein Framework, nur node — 12 Test-Dateien, jede endet mit 0 und meldet "PASS ..."
+for f in tests/*.cjs tests/calibration.js; do node "$f"; done
 ```
 
-Der `tests/forecast.cjs` rechnet die Ampellogik durch (`forecast.js`): Score 0–100, die 24-Stunden-Fenster, wie amtliche DWD-Warnungen eine Tagesstufe anheben und der Modell-Konsens zählt. `tests/hazards.cjs` prüft die Gefahrenschwellen (`hazards.js`). Beide laufen bei jedem Push in CI (`tests.yml`).
+Achtung auf den zweiten Teil: `tests/calibration.js` ist reines `.js` — ein Glob auf `*.cjs` ueberspringt ihn still. Die CI listet beide bewusst auf, und wer nur den Glob kopiert, laeuft ohne die Kalibrierungs-Pruefung mit.
+
+Der `tests/forecast.cjs` rechnet die Ampellogik durch (`forecast.js`): Score 0–100, die 24-Stunden-Fenster, wie amtliche DWD-Warnungen eine Tagesstufe anheben und der Modell-Konsens zählt. `tests/hazards.cjs` prüft die Gefahrenschwellen (`hazards.js`). `tests/calibration.js` prüft die Kalibrierung selbst — auch, dass die UTC-Termine jedes Falls wirklich auf die Ortszeit-Stunden kommen, die sie behauptet. `tests/render.cjs` öffnet die Karte in einem echten Browser (Chromium) mit gemocktem Wetter und scheitert an Überlauf, Text unter 11 px oder einer Karte, die auf „Lädt" stehen bleibt; dafür braucht es einen Browser, lokal überspringt der Test mit Hinweis, in der CI gilt ein fehlender als Fehler. Als einzige Datei endet er mit einer Zahl („71 Prüfungen, 0 Fehler") statt mit dem Wort PASS.
 
 **Design-Regeln**
 
@@ -291,7 +299,9 @@ Der `tests/forecast.cjs` rechnet die Ampellogik durch (`forecast.js`): Score 0�
 - [x] **Phase 1** — Live-Ampel-Webseite (GitHub Pages)
 - [x] ~~**Phase 2** — Wächter mit Push- und E-Mail-Benachrichtigung~~ (entfernt in 0.5.0)
 - [x] Amtliche DWD-Warnungen, interaktive Deutschlandkarte, BBK-Warnungen
-- [ ] **Phase 3** — Feinschliff, offene Prüfbefunde beheben, App
+- [x] Installierbar und offline-fähig (Web-Manifest + Service Worker) — das ist die „App" aus Phase 3; eine gepackte APK bleibt bewusst nicht geplant, die Browser-Version ist das Produkt
+- [x] Gefahrenschwellen gegen amtliche DWD-Stundenmesswerte kalibriert, die Konfusionsmatrix veröffentlicht statt versteckt
+- [ ] **Phase 3** — die offenen Punkte stehen in [docs/OFFEN.md](docs/OFFEN.md): Wind ist der größte Restfehler und heute nicht sauber kalibrierbar, weil die offenen DWD-Stundensätze für die betreffenden Fälle keine Böenwerte tragen
 
 <p align="right"><a href="#-deutsch">⬆ nach oben</a></p>
 

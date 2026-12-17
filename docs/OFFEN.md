@@ -1,6 +1,6 @@
 # Offene Punkte — Kalibrierung & Auswertung
 
-Stand: 2026-12-18 · nach 0.9.10. Punkte 1–2 sind erledigt, Punkte 3–5 offen.
+Stand: 2026-12-18 · nach 0.9.10. Punkte 1, 2, 4 und 5 sind erledigt; offen: Punkt 3 (Wind, blockiert).
 Punkt 5 (Rendering-Test in der CI) ist erledigt — siehe unten.
 Grundlage: amtliche DWD-Stundenmesswerte; belegte Faelle E1, E3, E5–E8, E10.
 E2, E4, E9 bewusst unbewertet (Begruendung in tools/cases.json).
@@ -125,12 +125,32 @@ dafuer seltener daneben.
   Wirkung: in allen 12 Fixtures genau eine Stunde (E5 20:00 Lv3→Lv2), und die
   Wind-Zeile rueckt von 2/1/38 auf 3/0/38 (eine "zu hoch" wurde "ok").
 
-## 4. Doku
+## 4. Doku — ERLEDIGT (2026-12-18)
 
-- Die Zeitkonvention (UTC → Ortszeit, `utc_offset` je truth-Datei,
-  Test `tests/calibration.js`) ist nur im Test erzwungen, nicht erklaert.
-  Kurzer Abschnitt in docs/KALIBRIERUNG.md, damit der Fehler aus 0.9.3/0.9.4
-  nicht erneut eingebaut wird.
+**Zeitkonvention war nur erzwungen, nicht erklaert.** Sie steht jetzt in
+docs/KALIBRIERUNG.md, Abschnitt "Wo die Daten herkommen und wie die Zeit
+gerechnet wird": welcher DWD-Pfad heute gilt (der alte `observations_10_climate`
+ist 404), welches Format die ZIPs haben, welche Spalte welchen Wert traegt und
+dass `MESS_DATUM` UTC ist — woher das wissen alle vier betroffenen Faelle.
+
+Der Abschnitt steht bewusst im Generator (`tools/calibrate-run.js`) und nicht
+nur in der Markdown-Datei: die Doku wird aus dem Harness neu geschrieben, eine
+manuelle Zeile waere beim naechsten `--md` wieder weg gewesen.
+
+**Mitberichtigt:** zwei eigene Annahmen, die beim Nachmessen falsch waren —
+`RS_IND` ist laut DWD-Metadaten "Indikator Niederschlag ja/nein" (nicht
+"Schnee-Anteil"), und das Guete-Merkmal heisst bei Niederschlag/Sicht/Wetter
+`QN_8`, nicht `QN_9`. Eine nicht verifizierte Schluessel-Nummer ist rausgefallen,
+statt erfunden weitergeschrieben zu werden.
+
+**README** sagte seit 0.9.4 pauschal "keine meteorologische Kalibrierung" —
+seit 0.9.4/0.9.10 falsch. Ersetzt durch einen Absatz, der die Kalibrierung
+nennt und ihre Grenze gleich mit (Analysedaten, keine Frueh-Prognose; Hagel/
+Schnee/Glaette unbewertet). Dazu: Test-Loop korrigiert (der dokumentierte
+Glob `tests/*.cjs` ueberspringt `tests/calibration.js` still — die CI macht es
+richtig, die README nicht), Testzahl 10 → 12, und "Phase 3 / App" auf den
+echten Stand: PWA ist laengst da (Manifest + Service Worker, offline-faehig),
+eine APK bleibt bewusst ungeplant.
 
 ## Bewusst NICHT offen (nicht vergessen)
 
