@@ -56,7 +56,12 @@
     if (gust >= 90) hits.push([4, "Orkanböen"]); else if (gust >= 70) hits.push([3, "Sturmböen"]); else if (gust >= 55) hits.push([2, "Windböen"]);
     if (pr >= 15) hits.push([3, "Starkregen"]); else if (pr >= 5) hits.push([2, "kräftiger Regen"]);
     if (t != null) {
-      if (t >= 36) hits.push([3, "starke Hitze"]); else if (t >= 30) hits.push([2, "Hitze"]);
+      // Stufe 3 ab 33 C — dieselbe Marke, die die Kalibrierung als amtliche
+      // Hitze-Warnung zaehlt (E7/E8/E11, DWD-Stundenmesswerte). Vorher 36 C:
+      // da meldete die App "starke Hitze" spaeter als der DWD "Warnung".
+      // Stufe 2 bleibt bei 30 C — "warm, viel trinken" ist ab dort sinnvoll,
+      // auch wenn der DWD bei 30 C noch keine Warnung herausgibt.
+      if (t >= 33) hits.push([3, "starke Hitze"]); else if (t >= 30) hits.push([2, "Hitze"]);
     }
     // Glatteis am Wettercode (gefrierender Regen) — unabhängig von der Temperatur.
     // Glättegefahr nur bei bekannter Temperatur knapp über/unter null mit Niederschlag.

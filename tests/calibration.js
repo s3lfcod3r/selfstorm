@@ -77,6 +77,30 @@ for (const c of cases) byId[c.id] = c;
   ok("Konfusion delta nicht NaN", !Number.isNaN(m.delta));
 })();
 
+// --- Stufen-Spalte: Reihenfolge muss zum Spaltenkopf passen ---
+// Der Kopf sagt "Stufe ok/zu hoch/zu niedrig". Gezaehlt wurde frueher in einer
+// anderen Reihenfolge (zuerst "zu hoch"), wodurch jede Doku-Zeile drei Zahlen
+// in falscher Reihenfolge zeigte — sichtbar erst an der Hitze nach 0.9.10,
+// wo "ok" und "zu hoch" fast gleich gross waren.
+(function testStufenReihenfolge() {
+  const zeile = (lv, cat, event) =>
+    confusion([{ time: "t", top: { lv, label: event === "hitze" ? "starke Hitze" : "Gewitter" },
+                 score: 60, v: {}, dwdHour: { cat, event } }], event);
+  // DWD cat 3 -> dwd4 = 2. App Lv2 = gleiche Stufe -> "ok" (Index 0).
+  const gleich = zeile(2, 3, "hitze");
+  ok("Stufe ok landet an Index 0", gleich.stufen[0] === 1 && gleich.stufen[1] === 0);
+  // App Lv3 gegen cat 3 -> eine Stufe hoeher -> "zu hoch" (Index 1).
+  const hoch = zeile(3, 3, "hitze");
+  ok("Stufe zu hoch landet an Index 1", hoch.stufen[1] === 1 && hoch.stufen[0] === 0);
+  // App Lv2 gegen cat 5 (dwd4 = 4) -> tiefer -> "zu niedrig" (Index 2).
+  const tief = zeile(2, 5, "gewitter");
+  ok("Stufe zu niedrig landet an Index 2", tief.stufen[2] === 1 && tief.stufen[0] === 0);
+  // Und die report-Zeile druckt sie in derselben Reihenfolge, wie sie heisst.
+  const { evaluate, report } = require("../tools/calibrate-run.js");
+  const text = report(evaluate());
+  ok("report beschriftet die Spalte", /Stufe ok\/zu hoch\/zu niedrig/.test(text));
+})();
+
 // --- Event-Zeilen der Matrix brauchen ihr eigenes Ø-Stufe-Feld ---
 // Faengt den Bug aus docs/OFFEN.md Punkt 1: report() liest m.delta, das es nur
 // pro Fall gab. Auf der Event-Aggregat-Zeile fehlte es — "Ø Stufe" war damit

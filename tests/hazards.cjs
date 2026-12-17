@@ -27,9 +27,18 @@ assert.ok(!has(labels(0, 0, 54, 0, 20, 0, 0), 'Windböen'), 'Böen < 55 -> nicht
 // ---------- Schwellwerte: Regen / Hitze ----------
 assert.ok(has(labels(0, 0, 0, 15, 20, 0, 0), 'Starkregen'), 'pr >= 15');
 assert.ok(has(labels(0, 0, 0, 5, 20, 0, 0), 'kräftiger Regen'), 'pr >= 5');
-assert.ok(has(labels(0, 0, 0, 0, 36, 0, 0), 'starke Hitze'), 'temp >= 36');
+assert.ok(has(labels(0, 0, 0, 0, 33, 0, 0), 'starke Hitze'), 'temp >= 33');
+assert.ok(has(labels(0, 0, 0, 0, 36, 0, 0), 'starke Hitze'), 'temp 36');
 assert.ok(has(labels(0, 0, 0, 0, 30, 0, 0), 'Hitze'), 'temp >= 30');
 assert.ok(!has(labels(0, 0, 0, 0, 29, 0, 0), 'Hitze'), 'temp < 30 -> keine Hitze');
+// Stufe 3 beginnt genau bei der amtlichen Hitze-Marke 33 C, nicht frueher.
+assert.ok(!has(labels(0, 0, 0, 0, 32.9, 0, 0), 'starke Hitze'), 'temp 32,9 -> keine Stufe-3-Hitze');
+assert.ok(has(labels(0, 0, 0, 0, 32.9, 0, 0), 'Hitze'), 'temp 32,9 -> Stufe 2 Hitze');
+// Die Warnung darf nicht hoeher sein als ihr Beleg: 30..32,9 C bleibt Stufe 2.
+for (const t of [30, 31, 32, 32.9]) {
+  const hit = labels(0, 0, 0, 0, t, 0, 0).find((x) => x.endsWith('Hitze'));
+  assert.ok(hit === '2:Hitze', `temp ${t} -> 2:Hitze, nicht ${hit}`);
+}
 
 // ---------- Schwellwerte: Frost / Glätte / Schnee / Nebel ----------
 assert.ok(has(labels(66, 0, 0, 0, -1, 0, 0), 'Glatteis'), 'code 66 -> Glatteis');

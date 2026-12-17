@@ -10,10 +10,12 @@
 // Bei einem neuen Deploy CACHE_NAME (VERSION) hochsaetzen; der activate-
 // Handler unten raumt alte Caches beim naechsten Oeffnen auf.
 
+// v7: hazards.js — "starke Hitze" (Lv3) beginnt jetzt bei 33 C statt 36 C,
+// dieselbe Marke, die die Kalibrierung als amtliche Hitze-Warnung zaehlt.
 // v6: hazards.js — "starker Schneefall" (Lv3) verlangt jetzt eine Menge als
 // Beleg. Die Heuristik liegt im Shell-Cache, ohne neuen Stand rechneten offene
 // Tabs weiter mit der alten Stufe (derselbe Fall wie bei 0.9.1).
-const VERSION = "selfstorm-v6";
+const VERSION = "selfstorm-v7";
 const SHELL_CACHE = VERSION + "-shell";
 const RUNTIME_CACHE = VERSION + "-runtime";
 

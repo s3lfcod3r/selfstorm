@@ -94,7 +94,10 @@ function confusion(rows, event) {
       const self4 = Math.min(4, selfLv);
       const dwd4 = Math.min(4, Math.max(0, (d.cat || 0) - 1));
       const diff = self4 - dwd4;
-      if (diff > 0) m.stufen[0]++; else if (diff < 0) m.stufen[2]++; else m.stufen[1]++;
+      // Reihenfolge wie im Spaltenkopf: ok / zu hoch / zu niedrig.
+      // (Vorher zahlte stufen[0] auf "zu hoch" — die Matrix druckte seither
+      //  jede Spalte in einer anderen Reihenfolge als sie beschriftet war.)
+      if (diff === 0) m.stufen[0]++; else if (diff > 0) m.stufen[1]++; else m.stufen[2]++;
       m.deltaSum += diff; m.deltaN++;
     } else if (selfPassend) {
       m.self++;

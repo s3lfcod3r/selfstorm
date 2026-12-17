@@ -1,6 +1,6 @@
 # Offene Punkte — Kalibrierung & Auswertung
 
-Stand: 2026-12-17 · nach 0.9.8. Punkt 1 ist erledigt, Punkte 2–4 offen.
+Stand: 2026-12-18 · nach 0.9.10. Punkte 1–2 sind erledigt, Punkte 3–5 offen.
 Punkt 5 (Rendering-Test in der CI) ist erledigt — siehe unten.
 Grundlage: amtliche DWD-Stundenmesswerte; belegte Faelle E1, E3, E5–E8, E10.
 E2, E4, E9 bewusst unbewertet (Begruendung in tools/cases.json).
@@ -27,7 +27,40 @@ gruen (970 Behauptungen).
 starkregen -2,0 · hitze 0,0 · nebel -2,0. Hagel/Schnee/Glätte bleiben
 "keine Daten" — dafür liegt nichts Belegtes vor (siehe unten).
 
-## 2. Kalibrierungs-Frage: Hitze-Schwelle 30 °C (App) vs. 33 °C (Wahrheit)
+## 2. Hitze-Schwelle — ERLEDIGT (0.9.10, Entscheidung Sven)
+
+Lv3 "starke Hitze" beginnt jetzt bei 33 °C statt 36 °C — genau dort, wo die
+Kalibrierung amtliche Hitze zählt (E7/E8/E11). Lv2 "Hitze" bleibt bei 30 °C.
+
+**Gemessene Wirkung (42 amtliche Hitze-Stunden, drei Faelle):** Treffer und
+Fehlalarme bleiben unveraendert (40 / 46), denn die Matrix zaehlt Lv >= 2.
+
+**Ungefilterter Nebenbefund — die Stufen-Spalte wird formal SCHLECHTER:**
+vorher 36/4/2 (ok = 36, Ø 0,0), jetzt 9/31/2 (ok = 9, Ø +0,6). Grund ist die
+Abbildung in tools/calibrate-run.js: `dwd4 = cat - 1` macht DWD-Kat 3 aus
+App-Stufe 2. Die Hitze-Wahrheit besteht aber ausschliesslich aus cat-3-Stunden.
+Meldet die App jetzt Lv3 ("Warnung"), gilt das in der Matrix als eine Stufe zu
+hoch — obwohl "Warnung" genau das Wort ist, das der DWD fuer Kat 3 benutzt.
+
+Zusatzbefund beim Nachmessen: die Matrix druckte diese Spalte in einer anderen
+Reihenfolge als sie beschriftet war (Kopf "ok/zu hoch/zu niedrig", Zaehler
+startete mit "zu hoch"). Jede Stufe-Zahl in Aelterem CHANGELOG und in
+docs/KALIBRIERUNG.md war damit verkehrt herum gelabelt — bei der Wind-Zeile
+unsichtbar, weil beide Werte klein waren. In 0.9.10 korrigiert, mit
+Regressionstest (tests/calibration.js: "Stufen-Spalte: Reihenfolge muss zum
+Spaltenkopf passen"). Die fruehere 0.9.9-Aussage "eine zu hoch wurde ok"
+stimmt auch nach der Korrektur.
+
+Das ist eine echte Abweichung und kein Anzeigefehler: die Stufen-Hoehe der
+Hitze war in dieser Kalibrierung nie unabhaengig belegt (kein Katasterwert,
+nur die Temperatur-Konvention). Die Vorhersagequalitaet (Treffer/Fehlalarm)
+beruehrt die Aenderung nicht. Wer die Matrix-Zahl als Mass nimmt, muss
+entscheiden, ob Hitze in der Matrix auf cat3 → Lv3 statt cat3 → Lv2 gehört.
+Das ist eine Entscheidung ueber die Abbildung, nicht ueber die App.
+
+Die Vorlage mit allen durchgerechneten Schwellen steht unten in Abschnitt 2a.
+
+## 2a. Entscheidungsvorlage Hitze (Archiv, Stand vor 0.9.10)
 
 **Dritter Fall ist belegt (2026-12-18):** E11-hitze-rheinhessen-2020 — Alzey,
 Station 00150, 08.–11.08.2020. Amtliche DWD-Stundenmesswerte, alle Stunden mit
@@ -90,7 +123,7 @@ dafuer seltener daneben.
   Alleingang Lv3 "starker Schneefall" — real bei 1,05 cm/h und +2,5 °C
   (Matsch). Lv3 verlangt jetzt ≥ 5 cm/h, der nackte Code gibt Lv2.
   Wirkung: in allen 12 Fixtures genau eine Stunde (E5 20:00 Lv3→Lv2), und die
-  Wind-Zeile rueckt von 1/2/38 auf 0/3/38 (eine "zu hoch" wurde "ok").
+  Wind-Zeile rueckt von 2/1/38 auf 3/0/38 (eine "zu hoch" wurde "ok").
 
 ## 4. Doku
 

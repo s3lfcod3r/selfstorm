@@ -7,9 +7,9 @@ Hinweis: Open-Meteo Archive = Analysedaten, keine echten Forecasts — die Werte
 |---|---|---|---|---|---|---|
 | hagel | – | – | – | – | – | keine Daten |
 | gewitter | 3 | 0 (0%) | 3 | 0 | 0/0/3 | -2.0 |
-| wind | 41 | 15 (37%) | 26 | 1 | 0/3/38 | -1.7 |
+| wind | 41 | 15 (37%) | 26 | 1 | 3/0/38 | -1.7 |
 | starkregen | 1 | 0 (0%) | 1 | 4 | 0/0/1 | -2.0 |
-| hitze | 42 | 40 (95%) | 2 | 46 | 4/36/2 | 0.0 |
+| hitze | 42 | 40 (95%) | 2 | 46 | 9/31/2 | 0.6 |
 | glaette | – | – | – | – | – | keine Daten |
 | schnee | – | – | – | – | – | keine Daten |
 | nebel | 1 | 0 (0%) | 1 | 0 | 0/0/1 | -2.0 |
@@ -22,9 +22,9 @@ Hinweis: Open-Meteo Archive = Analysedaten, keine echten Forecasts — die Werte
 | E5-orkan-paul-2017 | wind | 28 | 15 | 1 | -1.4 |
 | E6-fabienne-2023 | wind | 13 | 0 | 0 | -2.3 |
 | E3-starkregen-ahrweiler-2021 | starkregen | 1 | 0 | 4 | -2.0 |
-| E11-hitze-rheinhessen-2020 | hitze | 16 | 16 | 23 | 0.0 |
-| E7-hitze-berlin-2019 | hitze | 10 | 9 | 18 | -0.2 |
-| E8-hitze-brandenburg-2022 | hitze | 16 | 15 | 5 | 0.1 |
+| E11-hitze-rheinhessen-2020 | hitze | 16 | 16 | 23 | 0.9 |
+| E7-hitze-berlin-2019 | hitze | 10 | 9 | 18 | 0.3 |
+| E8-hitze-brandenburg-2022 | hitze | 16 | 15 | 5 | 0.6 |
 | E5-orkan-paul-2017 | schnee | 0 | 0 | 4 | – |
 | E10-nebel-2023 | nebel | 1 | 0 | 0 | -2.0 |
 
