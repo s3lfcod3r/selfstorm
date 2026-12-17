@@ -10,6 +10,10 @@
 // Bei einem neuen Deploy CACHE_NAME (VERSION) hochsaetzen; der activate-
 // Handler unten raumt alte Caches beim naechsten Oeffnen auf.
 
+// v9: der Ansichten-Umschalter waechst von fuenf auf zehn Lesarten. Keine neue
+// Datei (app.js bleibt unveraendert, es liest TR.ANSICHTEN), aber index.html
+// und trend.js sind geaendert — neue Version, damit ein offener Tab nicht das
+// alte Popup mit den fuenf Eintraegen aus dem Cache weiterserviert.
 // v8: trend.js ist eine neue Datei im Shell-Cache ("So geht es weiter" ist in
 // fuenf Ansichten umschaltbar). Ohne neuen Stand liefen offene Tabs weiter ohne
 // die neue Datei — dieselbe Fallstelle wie bei v2 und v6.
@@ -18,7 +22,7 @@
 // v6: hazards.js — "starker Schneefall" (Lv3) verlangt jetzt eine Menge als
 // Beleg. Die Heuristik liegt im Shell-Cache, ohne neuen Stand rechneten offene
 // Tabs weiter mit der alten Stufe (derselbe Fall wie bei 0.9.1).
-const VERSION = "selfstorm-v8";
+const VERSION = "selfstorm-v9";
 const SHELL_CACHE = VERSION + "-shell";
 const RUNTIME_CACHE = VERSION + "-runtime";
 

@@ -329,6 +329,68 @@
   .tr-micro i.fehlt{height:13px;background:transparent;opacity:1;border:1px dotted var(--border-strong)}
   .tr-micro em{font-style:normal;font-size:.7rem;color:var(--muted)}
   .tr-micro s{text-decoration:none;font-size:.7rem;height:13px;line-height:13px}
+  /* Ansicht F · Auf und ab — Aenderung zum Vortag. Der Balken liegt ueber oder
+     unter der Mittellinie; Fallend ist nur Kontur, damit dafuer keine zweite
+     Farbfamilie noetig ist. */
+  .tr-h4{height:86px}
+  .tr-nums.delta span{font-variant-numeric:tabular-nums}
+  .tr-legend i.full{background:var(--self-ice-deep);height:9px;width:11px;border-radius:2px}
+  .tr-legend i.hohl{background:transparent;border:1.4px solid var(--self-ice-deep);height:9px;width:11px;border-radius:2px}
+  /* Ansicht G · Kompaktliste — eine Zeile pro Tag. Fuer schmale Screens gebaut:
+     hier ist der Tag eine Zeile, nicht eine 34 px breite Spalte. */
+  .tr-liste{list-style:none;margin:2px 0 0;padding:0;display:grid;gap:3px}
+  .tr-tg{display:grid;grid-template-columns:62px 44px 44px 50px minmax(0,1fr);align-items:center;gap:6px;
+    border:1px solid var(--border);border-radius:9px;padding:6px 9px;background:var(--surface);min-height:32px}
+  .tr-tg[data-offen]{border-style:dashed;border-width:1.5px}
+  .tr-tg-d{font-size:.76rem;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  /* Explizite Groesse: ohne sie greift die Browser-Grundregel small{.8em} und
+     das Datum fiele unter 11 px. */
+  .tr-tg-d small{color:var(--muted);font-weight:400;margin-left:3px;font-size:.7rem}
+  .tr-tg-hi{font-size:.84rem;font-weight:650;color:var(--self-ice-bright);font-variant-numeric:tabular-nums;text-align:right}
+  .tr-tg-lo{font-size:.8rem;color:var(--muted);font-variant-numeric:tabular-nums;text-align:right}
+  .tr-tg-n{font-size:.74rem;color:var(--self-blue);font-variant-numeric:tabular-nums;text-align:right;
+    overflow:hidden;white-space:nowrap}
+  .tr-tg-o{text-align:right;min-width:0}
+  .tr-tg-o em{font-style:normal;font-size:.72rem;color:var(--muted);border:1px dashed var(--border-strong);
+    border-radius:999px;padding:1px 7px;white-space:nowrap}
+  /* Ansicht H · Frost und Naeche — zwei Zeilen, Temperatur tritt zurueck */
+  .tr-fz{border:1px solid var(--border);border-radius:8px;padding:7px 2px;text-align:center;min-width:0}
+  .tr-fz[data-kalt]{background:rgba(157,189,208,.16);border-color:var(--self-ice-deep)}
+  .tr-fz[data-offen]{border-style:dashed;border-width:1.5px}
+  .tr-fz b{font-size:.78rem;font-weight:600;color:var(--text);font-variant-numeric:tabular-nums}
+  .tr-grid-w{align-items:end}
+  .tr-wz{height:44px;display:grid;justify-items:center;align-content:end;gap:2px;min-width:0}
+  .tr-wz i{width:58%;background:var(--self-blue);opacity:.62;border-radius:2px 2px 0 0;display:block}
+  .tr-wz small{font-size:.7rem;color:var(--muted);font-variant-numeric:tabular-nums;line-height:1}
+  .tr-wz u{text-decoration:none;color:var(--border-strong);font-size:.9rem;line-height:1}
+  .tr-legend b.kalt{width:11px;height:11px;border-radius:3px;background:rgba(157,189,208,.16);
+    border:1px solid var(--self-ice-deep)}
+  /* Ansicht I · Zwei Haelfften */
+  .tr-halften{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:3px}
+  .tr-half{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:9px 11px;min-width:0}
+  .tr-half u{display:block;text-decoration:none;font-size:.72rem;color:var(--muted);font-variant-numeric:tabular-nums}
+  .tr-half-days{display:flex;gap:4px;margin:6px 0 8px}
+  .tr-half-days span{flex:1;text-align:center;font-size:.72rem;color:var(--text);
+    border:1px solid var(--border);border-radius:6px;padding:2px 0;min-width:0}
+  .tr-half-days span[data-offen]{border-style:dashed;border-width:1.5px}
+  .tr-half b{display:block;font-size:1.02rem;font-weight:680;color:var(--self-ice-bright);
+    font-variant-numeric:tabular-nums;line-height:1.3}
+  .tr-half b small{font-size:.7rem;font-weight:400;color:var(--muted);margin-left:4px}
+  .tr-half-f{display:block;margin-top:6px;font-size:.72rem;color:var(--muted);line-height:1.4}
+  /* Ansicht J · Nur die Offenheit */
+  .tr-spalte{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px;margin-top:4px;align-items:end}
+  .tr-sp{display:grid;justify-items:center;gap:3px;min-width:0}
+  .tr-sp-bar{height:78px;display:grid;align-items:end;justify-items:center;width:100%}
+  .tr-sp-bar i{width:66%;max-width:30px;background:var(--self-ice-deep);opacity:.55;border-radius:3px 3px 0 0;display:block}
+  .tr-sp[data-offen] .tr-sp-bar i{opacity:.9}
+  .tr-sp-bar i.max{outline:1.5px solid var(--self-ice-bright);outline-offset:1px}
+  .tr-sp b{font-size:.74rem;font-weight:600;color:var(--text);font-variant-numeric:tabular-nums;line-height:1}
+  .tr-sp em{font-style:normal;font-size:.7rem;color:var(--muted);line-height:1}
+  .tr-legend b.spmax{width:11px;height:11px;border-radius:3px;background:var(--self-ice-deep);opacity:.9;
+    outline:1.5px solid var(--self-ice-bright);outline-offset:1px}
+  /* Popup mit zehn Eintraegen: eigene Scrollhohe, damit es auf dem Handy nicht
+     ueber den Rand waechst. */
+  .trv-menu{max-height:min(66vh,470px);overflow-y:auto}
   /* Der Umschalter: ⚙ rechts in der Status-Leiste, darunter das Popup. */
   /* Der Ort fuellt die Zeile (flex:1), das Zahnrad sitzt rechts daneben, das
      Entfernen-Kreuz wie bisher ganz rechts. Das Popup haengt an der Status-Leiste
@@ -349,6 +411,11 @@
   .trv-pick{appearance:none;border:1px solid transparent;background:transparent;color:inherit;
     border-radius:10px;padding:8px 9px;display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px;
     align-items:start;cursor:pointer;text-align:left;width:100%}
+  /* Abschnitts-Label im Popup. Bei zehn Eintraegen ohne Abschnitte wird aus
+     einem Menu eine Liste — diese Zeilen gliedern sie. */
+  .trv-g{font-size:.7rem;color:var(--self-ice-deep);text-transform:uppercase;letter-spacing:.06em;
+    padding:9px 9px 3px;margin-top:3px;border-top:1px solid var(--border)}
+  .trv-g:first-of-type{margin-top:0;border-top:0;padding-top:2px}
   .trv-pick:hover,.trv-pick:focus-visible{background:rgba(157,189,208,.09);outline:none}
   .trv-pick[aria-checked=true]{border-color:rgba(157,189,208,.5);background:rgba(157,189,208,.11)}
   .trv-k{width:24px;height:24px;border-radius:7px;display:grid;place-items:center;font-size:.72rem;

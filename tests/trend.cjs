@@ -1,4 +1,4 @@
-// Test fuer trend.js — die fuenf Ansichten von "So geht es weiter".
+// Test fuer trend.js — die zehn Ansichten von "So geht es weiter".
 // trend.js ist eine reine Funktion (Tage hinein, HTML heraus), laeuft deshalb
 // hier ohne Browser. Gezaehlt wird, was im echten Leben kaputtgehen kann:
 //   - jede Ansicht zeigt wirklich alle acht Tage und die Zahlen des Kerns
@@ -9,6 +9,8 @@
 // Aufruf: node tests/trend.cjs
 'use strict';
 const assert = require('node:assert/strict');
+const isnum = v => Number.isFinite(v);
+const vor = d => (Math.round(d) === 0 ? 'mittig' : (Math.round(d) > 0 ? '+' : '−') + Math.abs(Math.round(d)) + '°');
 const T = require('../trend.js');
 const F = require('../forecast.js');
 
@@ -30,13 +32,13 @@ assert.equal(TAGE.length, 8, 'Unterlage: acht Tage aus dem echten Kern');
 const OFFENE = TAGE.filter(t => t.spread >= 4);
 assert.ok(OFFENE.length >= 2, 'Unterlage: offene Tage dabei');
 
-// ---------- 1) Umschalter: fuenf Ansichten, Standard D ----------
-assert.deepEqual(T.IDS, ['A','B','C','D','E'], 'fuenf Ansichten A-E');
+// ---------- 1) Umschalter: zehn Ansichten in vier Abschnitten, Standard D ----------
+assert.deepEqual(T.IDS, ['A','B','C','D','E','F','G','H','I','J'], 'zehn Ansichten A-J');
 assert.equal(T.STANDARD, 'D', 'Standard ist D (Kalender-Matrix)');
-assert.equal(T.ANSICHTEN.length, 5, 'ANSICHTEN und IDS gleich lang');
+assert.equal(T.ANSICHTEN.length, 10, 'ANSICHTEN und IDS gleich lang');
 assert.ok(T.ANSICHTEN.every(a => a.name && a.kurz), 'jede Ansicht hat Namen und Kurztext');
-assert.ok(T.isAnsicht('A') && T.isAnsicht('E'), 'gueltige IDs werden erkannt');
-assert.ok(!T.isAnsicht('F') && !T.isAnsicht('') && !T.isAnsicht(null) && !T.isAnsicht(undefined),
+assert.ok(T.isAnsicht('A') && T.isAnsicht('J'), 'gueltige IDs werden erkannt (auch die neuen)');
+assert.ok(!T.isAnsicht('K') && !T.isAnsicht('') && !T.isAnsicht(null) && !T.isAnsicht(undefined),
   'unbekannte Ansichten abgelehnt (sonst landet "undefined" im localStorage)');
 
 // ---------- 2) Jede Ansicht zeigt alle acht Tage ----------
@@ -50,7 +52,7 @@ for (const id of T.IDS) {
 }
 // Kopfnote: C nennt ihre eigene Mitte, die anderen bleiben beim Mittelkurs-Hinweis
 assert.ok(T.notiz('C', ctx()).includes('Mitte'), 'C: Kopfnote nennt die Mitte');
-for (const id of ['A','B','D','E']) assert.ok(T.notiz(id, ctx()).includes('keine Warnung'), id + ': Kopfnote sagt "keine Warnung"');
+for (const id of ['A','B','D','E','F','G','H','I','J']) assert.ok(T.notiz(id, ctx()).includes('keine Warnung'), id + ': Kopfnote sagt "keine Warnung"');
 
 // ---------- 3) Keine Stufenfarbe, kein Stufenwort, kein Score ----------
 const STUFEN = ['f4c534','f5892f','e5484d','3fb56b','244, 197, 52','245, 137, 47','229, 72, 77','63, 181, 107'];
@@ -162,7 +164,17 @@ assert.ok(T.render('E', ctx()).includes('\ud83c\udf27'), 'E: Regensymbol an nass
 
 // ---------- 8) Popup ----------
 const men = T.menu('D');
-assert.equal((men.match(/role="menuitemradio"/g) || []).length, 5, 'Popup: fuenf Radio-Eintraege');
+assert.equal((men.match(/role="menuitemradio"/g) || []).length, 10, 'Popup: zehn Radio-Eintraege');
+// Zehn Eintraege ohne Abschnitte waeren eine Liste. Die Abschnitte kommen aus
+// GRUPPEN, nicht aus der id-Reihenfolge — sonst erschiene "Zahlen" dreimal.
+const abs = (men.match(/class="trv-g">([^<]*)/g) || []).map(x => x.slice(14));
+assert.deepEqual(abs, T.GRUPPEN, 'Popup: jeder Abschnitt genau einmal, in GRUPPEN-Reihenfolge');
+assert.equal(new Set(abs).size, abs.length, 'Popup: kein Abschnitt doppelt');
+assert.deepEqual(T.GRUPPEN, ['Kurs', 'Zahlen', 'Kurz gesagt', 'Bewegung und Sicherheit'], 'Abschnitte wie beschriftet');
+assert.ok(T.ANSICHTEN.every(a => T.GRUPPEN.includes(a.grp)), 'jede Ansicht hat einen bekannten Abschnitt');
+// Reihenfolge im Popup: erst alle Kurs-, dann alle Zahlen-Eintraege
+const seq = (men.match(/data-trv="(\w)"/g) || []).map(x => x.match(/"(\w)"/)[1]);
+assert.deepEqual(seq, ['A','B','C','D','G','I','E','H','F','J'], 'Popup-Reihenfolge folgt den Abschnitten');
 assert.equal((men.match(/aria-checked="true"/g) || []).length, 1, 'Popup: genau einer ist gewaehlt');
 assert.ok(/data-trv="D"[\s\S]*?aria-checked="true"/.test(men), 'Popup: D ist voreingestellt');
 assert.ok(/data-trv="A"[\s\S]*?aria-checked="true"/.test(T.menu('A')), 'Popup: gewaehlte Ansicht kommt an');
@@ -213,5 +225,76 @@ assert.equal((T.render('E', ctx({ tage: mitLoch(3) })).match(/class="fehlt"/g) |
 const zA = (T.render('A', ctx({ tage: mitLoch(3) })).match(/d="M[^"]*(?= L1[0-9]|")/g) || []);
 assert.ok(T.render('A', ctx({ tage: mitLoch(3) })).split('vector-effect').length
   > T.render('A', ctx()).split('vector-effect').length - 1, 'A: Linien bleiben auch im Loch-Fall gezeichnet');
+
+// ---------- 12) F · Aenderung zum Vortag ----------
+assert.deepEqual(T.deltas(TAGE).length, 8, 'F: deltas() liefert pro Tag einen Wert');
+assert.equal(T.deltas(TAGE)[0], null, 'F: erster Tag ohne Vergleich (Tag 4 liegt nicht im Fenster)');
+assert.equal(T.deltas(TAGE)[1], TAGE[1].hi - TAGE[0].hi, 'F: Differenz = heute minus gestern');
+assert.equal(T.deltas([]).length, 0, 'F: deltas() von leer ist leer');
+const hf = T.render('F', ctx());
+assert.equal((hf.match(/<rect/g) || []).length, 7, 'F: sieben Balken, der erste Tag hat keinen Vergleich');
+assert.ok(!/°°/.test(hf), 'F: kein doppeltes Grad-Zeichen');
+// Zahl im Balken muss zur Zahl im Titel passen
+const dl = T.deltas(TAGE).filter(isnum);
+dl.forEach(d => assert.ok(hf.includes(vor(d)), 'F: ' + vor(d) + ' steht als Zahl da'));
+
+// ---------- 13) G · Kompaktliste ----------
+const hg = T.render('G', ctx());
+assert.equal((hg.match(/<li /g) || []).length, 8, 'G: eine Zeile pro Tag');
+TAGE.forEach(t => {
+  assert.ok(hg.includes(Math.round(t.hi) + '°'), 'G: Tageshoch ' + Math.round(t.hi) + '° in der Liste');
+  assert.ok(hg.includes(Math.round(t.lo) + '°'), 'G: Tiefstwert ' + Math.round(t.lo) + '° in der Liste');
+});
+assert.equal((hg.match(/<em title="Modelle uneins/g) || []).length, OFFENE.length,
+  'G: ±-Wert nur bei den Tagen, die der Kern offen nennt');
+
+// ---------- 14) H · Frost und Naeche ----------
+const hFrost = T.render('H', ctx());
+const kaltTage = TAGE.filter(t => isnum(t.lo) && t.lo < 0).length;
+assert.equal((hFrost.match(/data-kalt="1"/g) || []).length, kaltTage,
+  'H: Kasten "unter null" genau bei den Nachten unter null (' + kaltTage + ')');
+assert.ok(hFrost.includes(kaltTage ? kaltTage + ' von 8 Nächten' : 'Keine der 8 Nächte'),
+  'H: der Satz zaehlt dieselben Naechte wie die Kaesten');
+assert.ok(!/data-offen="1"[^>]*class="tr-wz"/.test(hFrost) && (hFrost.match(/data-offen=/g) || []).length === OFFENE.length,
+  'H: Nässe-Spalte traegt keine zweite Markierung (sonst waere sie doppelt gezaehlt)');
+
+// ---------- 15) I · Zwei Hälften ----------
+const hHaelft = T.render('I', ctx());
+const erste = TAGE.slice(0, 4), zweite = TAGE.slice(4);
+assert.ok(hHaelft.includes('Tag 5–8'), 'I: erste Haelffte heisst Tag 5–8');
+assert.ok(hHaelft.includes('Tag 9–12'), 'I: zweite Haelffte heisst Tag 9–12');
+assert.equal((hHaelft.match(/<div class="tr-half"/g) || []).length, 2, 'I: genau zwei Haelften');
+const m1 = T.mitte(erste.map(t => t.hi)), m2 = T.mitte(zweite.map(t => t.hi));
+assert.ok(hHaelft.includes(Math.round(m1) + '°'), 'I: Median der ersten Haelffte steht da (' + Math.round(m1) + '°)');
+assert.ok(hHaelft.includes(Math.round(m2) + '°'), 'I: Median der zweiten Haelffte steht da (' + Math.round(m2) + '°)');
+// Der Satz enthaelt genau die Zahl, die der Kern gerechnet hat
+// Das + in "+3°" ist ein Regex-Quantifier — ohne Escape prueft der Satz nichts.
+const diffSatz = Math.round(m2 - m1);
+// Der Satz nennt den BETRAG plus Richtung ("liegt 3° über"), kein Vorzeichen
+// vor der Richtung — "liegt +3° über" waere doppelt.
+const erwartet = diffSatz === 0 ? 'beieinander'
+  : 'liegt ' + Math.abs(diffSatz) + '° ' + (diffSatz > 0 ? 'über' : 'unter');
+assert.ok(hHaelft.includes(erwartet), 'I: Vergleichssatz nennt die gerechnete Differenz (' + erwartet + ')');
+// Und umgekehrt: ist die zweite Haelfte KAELTER, darf dort nicht "ueber" stehen.
+// "liegt -1° ueber der ersten" war der Fehler, den genau diese Zeile prueft.
+const KALT = TAGE.map((t, i) => Object.assign({}, t, { hi: t.hi - (i >= 4 ? 6 : 0), hoch: t.hoch.map(v => v - (i >= 4 ? 6 : 0)) }));
+const hKalt = T.render('I', ctx({ tage: KALT }));
+const satzKalt = (hKalt.match(/<p class="tr-sub">([^<]*)/) || [])[1] || '';
+assert.ok(/unter der ersten/.test(satzKalt), 'I: kaeltere zweite Haelffte heisst "unter", nicht "ueber" — ' + satzKalt.slice(0, 70));
+assert.ok(!/−\d+° (über|unter)|-\d+° (über|unter)/.test(satzKalt), 'I: keine Vorzeichen-Zahl vor einer Richtung');
+// Median der ersten Haelffte 5.5, der zweiten 2.5 -> genau 3 Grad darunter
+assert.ok(/liegt 3° unter der ersten/.test(satzKalt), 'I: Richtungssatz nennt den gerechneten Betrag (3°)');
+
+// Haelfte mit offenem Tag = der Tag traegt die Markierung, nicht die Kaste
+assert.equal((hHaelft.match(/<div class="tr-half"[^>]*data-offen/g) || []).length, 0,
+  'I: keine ganze Haelffte gilt als offen, nur der einzelne Tag');
+
+// ---------- 16) J · Abstand der Modelle ----------
+const hj = T.render('J', ctx());
+TAGE.forEach(t => assert.ok(hj.includes(Math.round(t.spread) + '°'),
+  'J: Abstand ' + Math.round(t.spread) + '° an dem Tag steht da'));
+assert.equal((hj.match(/class="max"/g) || []).length, 1, 'J: genau ein groesster Abstand markiert');
+const weiteste = TAGE.reduce((a, t) => t.spread > a.spread ? t : a, TAGE[0]);
+assert.ok(hj.includes('Am weitesten'), 'J: Satz nennt den weitesten Tag, wenn es offene gibt');
 
 console.log('PASS trend');

@@ -274,15 +274,18 @@ async function lauf(browser, base, name, opts) {
     const men = await page.evaluate(() => ({
       eintraege: [...document.querySelectorAll('.trv-pick')].map(b => b.dataset.trv),
       gewaehlt: (document.querySelector('.trv-pick[aria-checked=true]') || {}).dataset?.trv || null,
+      gruppen: [...document.querySelectorAll('.trv-g')].map(e => e.textContent.trim()),
       menuBreite: Math.round(document.querySelector('.trv-menu').getBoundingClientRect().right),
       karteBreite: Math.round(document.querySelector('.card').getBoundingClientRect().right)
     }));
-    meld(men.eintraege.join('') === 'ABCDE', name + ': Popup zeigt die fuelf Ansichten A-E', men.eintraege.join(','));
+    // Zehn Eintraege, in Abschnitten geordnet — nicht in id-Reihenfolge.
+    meld(men.eintraege.join('') === 'ABCDGIEHFJ', name + ': Popup zeigt die zehn Ansichten A-J', men.eintraege.join(','));
+    meld(men.gruppen.length === 4, name + ': Popup gliedert in vier Abschnitte', men.gruppen.join(' / '));
     meld(men.gewaehlt === 'D', name + ': Popup markiert die aktuelle Ansicht', men.gewaehlt);
     meld(men.menuBreite <= men.karteBreite + 1, name + ': Popup bleibt in der Kartenbreite',
       men.menuBreite + ' vs ' + men.karteBreite);
 
-    for (const id of ['A', 'B', 'C', 'E', 'D']) {
+    for (const id of ['A', 'B', 'C', 'E', 'F', 'G', 'H', 'I', 'J', 'D']) {
       await page.click('.trv-pick[data-trv="' + id + '"]');
       await page.waitForFunction(a => document.querySelector('.tr-sec')?.getAttribute('data-trv') === a,
         id, { timeout: 4000 }).catch(() => { });

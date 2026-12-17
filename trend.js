@@ -33,14 +33,22 @@
   const OFFEN_SPREAD = 4;
 
   const ANSICHTEN = [
-    { id: "A", name: "Kursband", kurz: "Eine zusammenhängende Fläche über alle Tage – der Kurs als Linie statt acht Stäbe." },
-    { id: "B", name: "Zwei Modelle", kurz: "ECMWF und GFS als eigene Linien – der Abstand selbst ist die Aussage." },
-    { id: "C", name: "Gegen die Mitte", kurz: "Grauer Schatten = Mitte dieser acht Tage – welcher Tag heraussticht, sieht man sofort." },
-    { id: "D", name: "Kalender-Matrix", kurz: "Zwei Zeilen Tag und Nacht in Eis-Tönen, dazu die Nassemenge – ohne Diagramm." },
-    { id: "E", name: "Satz zuerst", kurz: "Erst die Aussage in Sprache, der Balken nur noch als Beleg darunter." }
+    { id: "A", grp: "Kurs", name: "Kursband", kurz: "Eine zusammenhängende Fläche über alle Tage – der Kurs als Linie statt acht Stäbe." },
+    { id: "B", grp: "Kurs", name: "Zwei Modelle", kurz: "ECMWF und GFS als eigene Linien – der Abstand selbst ist die Aussage." },
+    { id: "C", grp: "Kurs", name: "Gegen die Mitte", kurz: "Grauer Schatten = Mitte dieser acht Tage – welcher Tag heraussticht, sieht man sofort." },
+    { id: "D", grp: "Zahlen", name: "Kalender-Matrix", kurz: "Zwei Zeilen Tag und Nacht in Eis-Tönen, dazu die Nassemenge – ohne Diagramm." },
+    { id: "E", grp: "Kurz gesagt", name: "Satz zuerst", kurz: "Erst die Aussage in Sprache, der Balken nur noch als Beleg darunter." },
+    { id: "F", grp: "Bewegung und Sicherheit", name: "Auf und ab", kurz: "Über jedem Tag die Änderung zum Vortag – wo der Kurs steigt und wo er fällt." },
+    { id: "G", grp: "Zahlen", name: "Kompaktliste", kurz: "Eine Zeile pro Tag mit Hoch, Tief und Nässe – die schnellste Lesart, auch auf dem Handy." },
+    { id: "H", grp: "Kurz gesagt", name: "Frost und Nässe", kurz: "Zwei Zeilen: friert es nachts, und wie viel kommt runter? Die Temperatur ist nur Beiwerk." },
+    { id: "I", grp: "Zahlen", name: "Zwei Hälften", kurz: "Tag 5–8 gegen Tag 9–12 – die Antwort auf „wird es später anders oder bleibt es so?" },
+    { id: "J", grp: "Bewegung und Sicherheit", name: "Offene Tage", kurz: "Nur der Abstand der Modelle, Tag für Tag – welcher Kurs noch nicht gesetzt ist." }
   ];
   const IDS = ANSICHTEN.map(a => a.id);
   const STANDARD = "D";
+  // Reihenfolge der Abschnitte im Popup. Sie steht hier, weil sie nicht aus der
+  // Reihenfolge der ids folgt.
+  const GRUPPEN = ["Kurs", "Zahlen", "Kurz gesagt", "Bewegung und Sicherheit"];
 
   function isAnsicht(v) { return IDS.indexOf(v) >= 0; }
   function num(v) { return (v == null || isNaN(v)) ? 0 : +v; }
@@ -332,7 +340,148 @@
       ${fuss(ctx.tage, ctx.modelle, "Balken = Höhe des Tageshochs über der Achse dieser acht Tage.")}`;
   }
 
-  const BAU = { A, B, C, D, E };
+  // ---------- F · Aenderung zum Vortag ----------
+  // Nicht der Kurs selbst, sondern die Bewegung: wo dreht er, und wie hart.
+  // Der erste Tag bleibt ohne Balken — Verglichen wird nur, was zwei benachbarte
+  // Tage wirklich liefert. Tag 4 liegt ausserhalb dieses Fensters, eine
+  // Referenz von dort waere eine erfundene Zahl.
+  function deltas(tage) {
+    return (tage || []).map((t, i) => {
+      if (!i || !isNum(t.hi) || !isNum(tage[i - 1].hi)) return null;
+      return t.hi - tage[i - 1].hi;
+    });
+  }
+  function F(ctx) {
+    const T = ctx.tage, H = 100, st = W / T.length, cx = i => i * st + st / 2;
+    const D = deltas(T);
+    const maxAbs = Math.max(2, ...D.filter(isNum).map(Math.abs));
+    const halb = H / 2;
+    const balken = D.map((d, i) => {
+      if (!isNum(d)) return "";
+      const h = Math.max(2, Math.abs(d) / maxAbs * (halb - 6));
+      const x = (cx(i) - st * 0.28).toFixed(1);
+      // Fallend = nur Kontur, steigend = gefuellt. Keine zweite Farbfamilie:
+      // ein warmer Ton waer hier eine Warnung, die niemand ausgesprochen hat.
+      return d >= 0
+        ? `<rect x="${x}" y="${(halb - h).toFixed(1)}" width="${(st * 0.56).toFixed(1)}" height="${h.toFixed(1)}" fill="var(--self-ice-deep)" opacity=".75"><title>${wd(T[i].date)}: ${vorzeichen(d)} gegen ${wd(T[i - 1].date)}</title></rect>`
+        : `<rect x="${x}" y="${(halb + 1).toFixed(1)}" width="${(st * 0.56).toFixed(1)}" height="${h.toFixed(1)}" fill="none" stroke="var(--self-ice-deep)" stroke-width="1.4"><title>${wd(T[i].date)}: ${vorzeichen(d)} gegen ${wd(T[i - 1].date)}</title></rect>`;
+    }).join("");
+    const off = T.map((t, i) => !offen(t) ? "" :
+      `<circle data-offen="1" cx="${cx(i).toFixed(1)}" cy="4" r="3" fill="none" stroke="var(--self-ice-bright)" stroke-width="1.4"/>`).join("");
+    const reg = D.map((d, i) => `<span${isNum(d) ? ` title="${wd(T[i].date)} gegen ${wd(T[i - 1].date)}"` : ""}>${isNum(d) ? vorzeichen(d) : "—"}</span>`).join("");
+    return `<div class="tr-band tr-h4"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">
+        <line x1="0" y1="${halb}" x2="${W}" y2="${halb}" stroke="var(--self-line-strong)" stroke-dasharray="3 4"/>
+        ${balken}${off}</svg></div>
+      <div class="tr-nums delta">${reg}</div>
+      ${achse(T, "all")}
+      <div class="tr-legend"><span><i class="full"></i>hoch gegen den Vortag</span><span><i class="hohl"></i>runter gegen den Vortag</span></div>
+      ${fuss(T, ctx.modelle, `Balken = Änderung des Tageshochs zum Vortag, größte Bewegung hier ${Math.round(maxAbs)}°. Der erste Tag hat keinen Vergleich in diesem Fenster.`)}`;
+  }
+
+  // ---------- G · Kompaktliste ----------
+  // Die Lesart ohne Diagramm: eine Zeile pro Tag, von oben nach unten durch-
+  // gegangen. Fuer das Handy gebaut, wo ein Diagramm nur 300 px breit wird.
+  function G(ctx) {
+    const T = ctx.tage;
+    return `<ul class="tr-liste">${T.map(t => `<li class="tr-tg" data-tday="${escapeHtml(t.date)}"${offen(t) ? ' data-offen="1"' : ""}>
+        <span class="tr-tg-d">${wd(t.date)} <small>${dtag(t.date)}</small></span>
+        <span class="tr-tg-hi">${grad(t.hi)}</span>
+        <span class="tr-tg-lo">${grad(t.lo)}</span>
+        <span class="tr-tg-n">${num(t.pr) > 0 ? `${t.pr} mm` : "&nbsp;"}</span>
+        <span class="tr-tg-o">${offen(t) ? `<em title="Modelle uneins ueber ${Math.round(t.spread)}°">±${Math.round(t.spread)}°</em>` : ""}</span>
+      </li>`).join("")}</ul>
+      ${fuss(T, ctx.modelle, "Eine Zeile pro Tag: Tageshoch, Tiefstwert, Nassemenge. Der Wert rechts nennt den Abstand der Modelle, wenn er groß ist.")}`;
+  }
+
+  // ---------- H · Frost und Naeche ----------
+  // Zwei Fragen, die im Alltag mehr zaehlen als der Mittelwert: wird es nachts
+  // frostig, und wie viel kommt runter? Dafuer rueckt die Temperatur zurueck.
+  // "Unter null Grad" ist hier eine gerechnete Tatsache aus dem Tiefstwert,
+  // keine Kategorie und keine Warnung.
+  function H(ctx) {
+    const T = ctx.tage;
+    const mm = Math.max(1, ...T.map(t => num(t.pr)));
+    const frost = T.map(t => {
+      const kalt = isNum(t.lo) && t.lo < 0;
+      return `<div class="tr-fz"${kalt ? ' data-kalt="1"' : ""}${offen(t) ? ' data-offen="1"' : ""} data-tday="${escapeHtml(t.date)}"
+        title="${wd(t.date)} ${dtag(t.date)}: tiefste ${grad(t.lo)}${kalt ? " — unter null Grad" : ""}"><b>${grad(t.lo)}</b></div>`;
+    }).join("");
+    const wasser = T.map(t => {
+      const h = num(t.pr) > 0 ? Math.max(3, Math.min(30, num(t.pr) / mm * 30)) : 0;
+      // Kein data-offen hier: die Frostzeile direkt darueber traegt den Tag und
+      // seine Markierung. Zweimal dieselbe Markierung waere eine doppelte Aussage.
+      return `<div class="tr-wz">
+        ${h ? `<i style="height:${h.toFixed(0)}px"></i><small>${t.pr}</small>` : `<u>·</u>`}</div>`;
+    }).join("");
+    const nachte = T.filter(t => isNum(t.lo) && t.lo < 0).length;
+    return `<div class="tr-zeile"><span class="tr-rowl">unter 0°</span><div class="tr-grid">${frost}</div></div>
+      <div class="tr-zeile"><span class="tr-rowl">Nässe mm</span><div class="tr-grid tr-grid-w">${wasser}</div></div>
+      <div class="tr-legend"><span><b class="kalt"></b>Nacht unter null Grad</span><span><b class="nass"></b>Nässemenge, größter Wert ${mm.toFixed(mm < 10 ? 1 : 0)} mm</span><span class="tr-offen">gestrichelt = Modelle uneins</span></div>
+      <p class="tr-sub">${nachte ? `${nachte} von ${T.length} Nächten gehen in diesem Fenster unter null Grad.` : `Keine der ${T.length} Nächte geht in diesem Fenster unter null Grad.`} Die Tageshöchstwerte stehen in einer anderen Ansicht — hier zählt, was über Nacht passiert.</p>
+      ${fuss(T, ctx.modelle, "Gefüllte Kästen = Tiefstwert unter null Grad; Balken = Nässe des Tages in mm.")}`;
+  }
+
+  // ---------- I · Zwei Hälften ----------
+  // Die Frage hinter der Zeile ist fast immer: wird es spaeter anders? "spaeter"
+  // schreibt diese Ansicht deshalb nicht — sie vergleicht zwei feste Haelfften
+  // und nennt die Zahl, die sie selbst gerechnet hat.
+  function hoelfte(T, from, to) {
+    const t = T.slice(from, to);
+    const hi = mitte(t.map(x => x.hi)), lo = mitte(t.map(x => x.lo));
+    const na = t.map(x => x.hi).filter(isNum);
+    return { t, hi, lo,
+      span: na.length ? Math.max(...na) - Math.min(...na) : 0,
+      nass: t.reduce((a, x) => a + (isNum(x.pr) ? x.pr : 0), 0),
+      offen: t.filter(offen).length };
+  }
+  function I(ctx) {
+    const T = ctx.tage, h = Math.floor(T.length / 2);
+    const A1 = hoelfte(T, 0, h), B1 = hoelfte(T, h, T.length);
+    const tag = x => `${dtag(x[0].date)}–${dtag(x[x.length - 1].date)}`;
+    const kaste = (n, d) => `<div class="tr-half">
+        <u>${n}</u>
+        <div class="tr-half-days">${d.t.map(x => `<span data-tday="${escapeHtml(x.date)}"${offen(x) ? ' data-offen="1"' : ""}>${wd(x.date)}</span>`).join("")}</div>
+        <b>${isNum(d.hi) ? grad(d.hi) : "—"} <small>Median hoch</small></b>
+        <b>${isNum(d.lo) ? grad(d.lo) : "—"} <small>Median tief</small></b>
+        <span class="tr-half-f">Spanne ${Math.round(d.span)}° · Nässe ${d.nass.toFixed(d.nass < 10 ? 1 : 0)} mm · ${d.offen ? d.offen + " Tage offen" : "Modelle einig"}</span>
+      </div>`;
+    let sag;
+    if (!isNum(A1.hi) || !isNum(B1.hi)) sag = "Zu wenige Werte für einen Vergleich der beiden Hälften.";
+    else {
+      const d = B1.hi - A1.hi, r = Math.round(d);
+      sag = Math.abs(r) < 1
+        ? `Beide Hälften liegen beieinander: ${grad(A1.hi)} gegen ${grad(B1.hi)} im Median.`
+        : `Die zweite Hälfte liegt ${Math.abs(Math.round(r))}° ${r > 0 ? "über" : "unter"} der ersten (${grad(A1.hi)} gegen ${grad(B1.hi)} im Median).`;
+      const dn = B1.nass - A1.nass;
+      if (Math.abs(dn) >= 2) sag += ` Nässe: ${dn > 0 ? "mehr" : "weniger"} in der zweiten Hälfte (${A1.nass.toFixed(0)} gegen ${B1.nass.toFixed(0)} mm).`;
+    }
+    return `<div class="tr-halften">${kaste(`Tag ${ctx.von + 1}–${ctx.von + h} · ${tag(T.slice(0, h))}`, A1)}${kaste(`Tag ${ctx.von + h + 1}–${ctx.bis + 1} · ${tag(T.slice(h))}`, B1)}</div>
+      <p class="tr-sub">${sag}</p>
+      ${fuss(T, ctx.modelle, `Die Haelften sind die ersten und die letzten ${h} Tage dieses Fensters; verglichen wird der Median, nicht ein einzelner Tag.`)}`;
+  }
+
+  // ---------- J · Wie offen ist der Kurs ----------
+  // Alles ausser der Unsicherheit ist weggelassen: ein Balken pro Tag, so hoch
+  // wie der Abstand der Modelle. Wo nichts steht, sind sie einig.
+  function J(ctx) {
+    const T = ctx.tage, H = 88, st = W / T.length, cx = i => i * st + st / 2;
+    const maxS = Math.max(1, ...T.map(t => num(t.spread)));
+    const offensten = T.reduce((a, t) => (num(t.spread) > num(a.spread) ? t : a), T[0]);
+    const stäbe = T.map((t, i) => {
+      const h = Math.max(2, num(t.spread) / maxS * (H - 12));
+      return `<div class="tr-sp" data-tday="${escapeHtml(t.date)}"${offen(t) ? ' data-offen="1"' : ""} title="${wd(t.date)} ${dtag(t.date)}: Abstand ${Math.round(num(t.spread))}°${offen(t) ? " — Kurs offen" : " — Modelle einig"}">
+        <div class="tr-sp-bar"><i style="height:${h.toFixed(0)}px"${t.date === offensten.date ? ' class="max"' : ""}></i></div>
+        <b>${Math.round(num(t.spread))}°</b><em>${wd(t.date)}</em></div>`;
+    }).join("");
+    return `<div class="tr-spalte">${stäbe}</div>
+      <div class="tr-legend"><span><b class="spmax"></b>größter Abstand in diesem Fenster</span><span class="tr-offen">ab ${Math.round(OFFEN_SPREAD)}° gilt der Kurs als offen</span></div>
+      <p class="tr-sub">${T.filter(offen).length
+        ? `Am weitesten ${wd(offensten.date)} ${dtag(offensten.date)}: ${Math.round(num(offensten.spread))}° zwischen den Modellen. Der Kurs ist dort keine Zahl, sondern eine Spanne.`
+        : `Kein Tag weicht mehr als ${Math.round(OFFEN_SPREAD)}° ab — die Modelle ziehen in diesem Fenster an einem Strang.`}</p>
+      ${fuss(T, ctx.modelle, "Balken = Abstand der beiden Modelle an dem Tag. Die Temperatur selbst steht hier nicht — nur, wie sicher sie ist.")}`;
+  }
+
+  const BAU = { A, B, C, D, E, F, G, H, I, J };
 
   // Kopfnotiz je Ansicht: C verspricht keinen Vergleich mit einem Klima, sondern
   // die Mitte der gezeigten Tage — und die ist immer da, weil sie aus denselben
@@ -363,13 +512,22 @@
 
   // Das Popup des Umschalters. role=menuitemradio, weil es genau eine Antwort ist.
   function menu(active) {
-    return `<div class="trv-h">Ansicht „So geht es weiter“</div>`
-      + ANSICHTEN.map(a => `<button type="button" role="menuitemradio" class="trv-pick" data-trv="${a.id}"
+    // Zehn Eintraege sind eine Liste, kein Menü, wenn sie ohne Abschnitt
+    // untereinander stehen. Geordnet wird NACH Gruppen — sonst erschiene
+    // "Zahlen" dreimal, weil die ids in ihrer Entwicklungsreihenfolge
+    // zwischen den Gruppen liegen (D, dann G, dann I).
+    const out = [`<div class="trv-h">Ansicht „So geht es weiter“</div>`];
+    GRUPPEN.forEach(g => {
+      const kinder = ANSICHTEN.filter(a => a.grp === g);
+      if (!kinder.length) return;
+      out.push(`<div class="trv-g">${escapeHtml(g)}</div>`);
+      kinder.forEach(a => out.push(`<button type="button" role="menuitemradio" class="trv-pick" data-trv="${a.id}"
           aria-checked="${String(a.id === active)}"><span class="trv-k">${a.id}</span>
-          <span class="trv-t"><b>${a.name}</b><span>${a.kurz}</span></span></button>`).join("")
-      + `<div class="trv-f">Gilt für alle Orte und wird im Browser gemerkt.</div>`;
+          <span class="trv-t"><b>${a.name}</b><span>${a.kurz}</span></span></button>`));
+    });
+    return out.join("") + `<div class="trv-f">Gilt für alle Orte und wird im Browser gemerkt.</div>`;
   }
 
-  return { ANSICHTEN, IDS, STANDARD, isAnsicht, render, body, menu, scale, ton, notiz,
-    mitte, wochenMitte, vorzeichen, MODELL_NAME, OFFEN_SPREAD };
+  return { ANSICHTEN, IDS, STANDARD, GRUPPEN, isAnsicht, render, body, menu, scale, ton, notiz,
+    mitte, wochenMitte, vorzeichen, deltas, MODELL_NAME, OFFEN_SPREAD };
 });
