@@ -306,7 +306,9 @@
      auseinandertreibt. Kein .8em-Kleingedrucktes: .7rem bleibt die Untergrenze. */
   .tr-k-w{font-size:.7rem;color:var(--text);line-height:1.25;height:2.5em;overflow:hidden;
     display:-webkit-box;-webkit-line-clamp:2;line-clamp:2;-webkit-box-orient:vertical;
-    word-break:normal;hyphens:none}
+    hyphens:none;overflow-wrap:anywhere}
+  /* Ein langes Wort („Schneeschauer") darf die Karte nie aufbrechen: es bricht
+     innerhalb der zwei Zeilen um. onwhitespace allein reicht dafuer nicht. */
   .tr-k-p{font-size:.7rem;color:var(--self-blue);font-variant-numeric:tabular-nums;
     line-height:1.3;min-height:1.3em}
   .tr-k-f{font-size:.7rem;color:var(--muted);line-height:1.25}
