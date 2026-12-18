@@ -494,6 +494,10 @@ async function lauf(browser, base, name, opts) {
   // Kein Unicode-Emoji in der Oberflaeche — Begruendung beim Messen (emoji:).
   // Gilt fuer jedes Szenario, auch Ausfall: ein Hinweistext aus einer andern
   // Zeile soll nicht ploetzlich ein Emoji zeigen.
+  // Bekannte Grenze: die Radar-Karte malt ihre Symbole mit fillText IN einen
+  // Canvas. Ein Canvas haelt Pixel, kein SVG, und sein Inhalt steht in keinem
+  // Textknoten — diese Pruefung kann ihn per Bauart nicht sehen. Geprueft wird
+  // alles, was die Oberflaeche als Text und Bild im DOM zeigt.
   meld(m.emoji.length === 0, name + ': Oberflaeche zeigt kein Unicode-Emoji',
     m.emoji.slice(0, 6).join(', ') || 'sauber');
   meld(netzFehler.length === 0, name + ': keine fehlende eigene Datei', netzFehler.slice(0, 2).join(' | ') || 'sauber');

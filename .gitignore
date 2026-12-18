@@ -11,3 +11,6 @@ shot/img/balken*.png
 shot/img/merge.png
 shot/img/balken.png
 shot/img/wx-*.png
+
+# Mess-Laeufe der Zeichen-Umstellung (Bild bleibt lokal)
+shot/ui-zeichen.png
