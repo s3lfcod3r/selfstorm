@@ -22,7 +22,7 @@
 // v6: hazards.js — "starker Schneefall" (Lv3) verlangt jetzt eine Menge als
 // Beleg. Die Heuristik liegt im Shell-Cache, ohne neuen Stand rechneten offene
 // Tabs weiter mit der alten Stufe (derselbe Fall wie bei 0.9.1).
-const VERSION = "selfstorm-v13";
+const VERSION = "selfstorm-v14";
 const SHELL_CACHE = VERSION + "-shell";
 const RUNTIME_CACHE = VERSION + "-runtime";
 
@@ -39,6 +39,7 @@ const SHELL = [
   "./bbk-geo.js",
   "./bbk-view.js",
   "./legal.js",
+  "./wxicons.js",
   "./sw-register.js",
   "./bbk.css",
   "./tokens.css",

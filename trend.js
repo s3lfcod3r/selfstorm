@@ -150,13 +150,22 @@
   // EINES Modells und sagt offen welches; der Streit ueber die Naesche bleibt an
   // der Prozentzahl ("bis …%") und der Kurs-Streit an der Kontur stehen.
   // Kein Mittelkurs und kein erratener dritter Wettertyp.
+  // Die Farb-Symbole hängen im Browser an window.SelfStormWx, in Node am
+  // require. Fehlt wxicons.js (Skript nicht geladen), bleibt das Emoji aus
+  // forecast.js als Rueckfalle — ein Bild fehlt lieber als ein Strich.
+  const WX = (typeof module === "object" && module.exports)
+    ? require("./wxicons.js")
+    : (typeof globalThis !== "undefined" ? globalThis.SelfStormWx : null);
+
   function wetter(t) {
     if (!FS || !FS.wmoText || !Array.isArray(t.codes) || !t.codes.length)
       return { sym: "", wort: "", leer: true, beide: [] };
     // Erstes Modell mit einem Code — faellt ECMWF aus, redet GFS.
     const code = t.codes.find(c => isNum(c));
     const w = FS.wmoText(code, true);
-    return { sym: w[0], wort: w[1], leer: false,
+    // sym ist jetzt ein SVG-String, kein Emoji: auf jedem Gerat dasselbe Bild
+    // in denselben Farben (siehe wxicons.js).
+    return { sym: (WX && WX.icon) ? WX.icon(code, true) : w[0], wort: w[1], leer: false,
       beide: t.codes.map(c => FS.wmoText(c, true)[1]) };
   }
 

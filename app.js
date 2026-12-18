@@ -290,9 +290,13 @@
   function nowLineHtml(fc){
     const c=fc&&fc.current; if(!c) return "";
     const [ic,txt]=wmoText(c.weather_code, c.is_day==null?1:c.is_day);
+    // Gleiches Symbol wie die Tageskarten — eigene SVGs statt Emoji, damit es
+    // auf jedem Gerat dieselben Farben zeigt (wxicons.js).
+    const WX=(typeof SelfStormWx!=="undefined")?SelfStormWx:null;
+    const sym=(WX&&WX.icon)?WX.icon(c.weather_code,c.is_day==null?1:c.is_day):ic;
     return `<div class="now-line">
       <span class="now-temp">${Math.round(num(c.temperature_2m))}°</span>
-      <span class="now-wx">${ic} ${txt}</span>
+      <span class="now-wx">${sym}${txt}</span>
       <span class="now-x">gefühlt ${Math.round(num(c.apparent_temperature))}°</span>
       <span class="now-x">🌬 ${Math.round(num(c.wind_gusts_10m))} km/h</span>
     </div>`;

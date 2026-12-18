@@ -213,7 +213,13 @@ const MESS = () => {
     })) : 0,
     balkenAchse: sec ? new Set([...sec.querySelectorAll('.tr-k-ba')].map(e => e.getAttribute('data-achse') || '')).size : -1,
     feldEinig: sec ? [...sec.querySelectorAll('.tr-k-f')].filter(e => /einig/.test(e.textContent)).length : 0,
-    symbole: sec ? [...sec.querySelectorAll('.tr-k-s')].filter(e => e.textContent.trim() && e.textContent.trim() !== '—').length : 0,
+    symbole: sec ? [...sec.querySelectorAll('.tr-k-s')].filter(e =>
+      e.querySelector('svg path') || (e.textContent.trim() && e.textContent.trim() !== '—')).length : 0,
+    // Symbole sind eigene SVGs (wxicons.js), keine Emojis: ein Emoji malt das
+    // Betriebssystem, auf manchen Geraten einfarbig weiss — dann ist Niesel von
+    // Schnee nicht zu unterscheiden. Die Farbe muss also aus unsern Dateien kommen.
+    farbig: sec ? [...sec.querySelectorAll('.tr-k-s svg')].filter(v =>
+      /fill="#(4a90d9|f0b429|eaf4fb|8ea6ba|c3d3e0|7fd6e8|9fb3c2)"/.test(v.innerHTML)).length : 0,
     trendDa: !!sec, stufenFarben,
     fehlerKasten: !!document.querySelector('.card .err')
   };
@@ -291,6 +297,9 @@ async function lauf(browser, base, name, opts) {
     meld(m.ansicht === 'K', name + ': Ansicht K (Tageskarten) ist der Standard', 'Ansicht: ' + m.ansicht);
     meld(m.karten === 8, name + ': Tageskarten zeigen acht Karten', 'Karten: ' + m.karten);
     meld(m.symbole >= 3, name + ': ein Tag mit gleichem Code zeigt ein Symbol', 'Symbole: ' + m.symbole);
+    meld(m.symbole === 0 || m.farbig >= Math.ceil(m.symbole * 0.6),
+      name + ': die Symbole tragen Farbe aus unsern Dateien (kein weisses Emoji)',
+      'farbig: ' + m.farbig + '/' + m.symbole);
     meld(m.balken === 8, name + ': jeder Tag hat einen sichtbaren Spielraum-Balken', 'Balken: ' + m.balken + '/8');
     meld(m.balkenFuellung >= 0.5, name + ': der waermste Tag fuellt mindestens die haelfte des Balkens', 'Fuellung: ' + m.balkenFuellung);
     meld(m.balkenAchse === 1, name + ': alle Balken teilen sich eine Achse', 'Achsen: ' + m.balkenAchse);

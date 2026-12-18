@@ -78,14 +78,20 @@ const hK = T.render('K', ctx());
 assert.equal((hK.match(/<div class="tr-k"/g) || []).length, 8, 'K: acht Karten');
 // 21.12.: beide Modelle Code 3 -> Symbol + Wort
 const k5 = karte(hK, '2026-12-21');
-assert.ok(/<div class="tr-k-s"[^>]*>[^<—]/.test(k5), 'K: einhelliger Code zeigt ein Symbol');
+assert.ok(/<div class="tr-k-s"[^>]*><svg/.test(k5), 'K: einhelliger Code zeigt ein Symbol (SVG)');
 assert.ok(k5.includes('bedeckt'), 'K: Wort zum Code ("bedeckt")');
 assert.ok(!k5.includes('data-uneins'), 'K: einhelliger Tag ohne "uneins"-Hinweis');
 // 22.12.: 61 gegen 80. GEMESSEN sind die Modelle fast jeden Tag uneins, deshalb
 // zeigt die Karte das Wetter EINES Modells und benennt es — kein "uneins"-Stempel
 // auf halb acht Karten, aber beide Meinungen stehen im Titel.
 const k6 = karte(hK, '2026-12-22');
-assert.ok(/<div class="tr-k-s"[^>]*>🌧<\/div>/.test(k6), 'K: ein Symbol aus dem erstgenannten Modell');
+// Regen-Icon: eigene Vektordatei statt Emoji — dasselbe Bild auf jedem Gerat.
+// Prueft den Inhalt, nicht die Elementreihenfolge: die Wolke ist eine Gruppe
+// (<g fill> aus Kreisen), der fallende Tropfen ein Pfad in Regenblau.
+const sym6 = (k6.match(/<div class="tr-k-s"[^>]*>([\s\S]*?)<\/div>/) || ['', ''])[1];
+assert.ok(sym6.startsWith('<svg'), 'K: das Symbol ist ein SVG (kein Emoji)');
+assert.ok(sym6.includes('fill="#8ea6ba"'), 'K: Wolke im Nass-Ton des Tages');
+assert.ok(sym6.includes('#4a90d9'), 'K: Regentropfen in Regenblau');
 assert.ok(!k6.includes('>uneins<'), 'K: kein "uneins"-Stempel in der Wortzeile');
 assert.ok(/Modelle: Regen \//.test(k6), 'K: beide Modell-Meinungen stehen im Titel');
 assert.ok(hK.includes('Symbol und Wort nach ECMWF'), 'K: die Quelle des Symbols steht offen da');
