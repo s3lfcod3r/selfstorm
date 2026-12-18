@@ -230,10 +230,16 @@
 
   /* Nowcast (Regen in X Min) */
   .nowcast{padding:11px 18px;border-top:1px solid var(--border);display:flex;flex-wrap:wrap;align-items:center;gap:12px}
-  .nowcast.dry{color:var(--muted);font-size:.9rem}
+  .nowcast.dry{color:var(--muted);font-size:.9rem;display:flex;align-items:center;gap:8px}
   /* "Regen — lässt in ~45 Min nach" ist lang: ohne Umbrechen drueckte der Text
      die Achse rechts ueber die Kartenkante (gemessen +34px bei 360px). */
-  .nc-msg{font-weight:600;font-size:.92rem;flex:1 1 140px;min-width:0;overflow-wrap:anywhere}
+  .nc-msg{font-weight:600;font-size:.92rem;flex:1 1 140px;min-width:0;overflow-wrap:anywhere;
+    display:flex;align-items:center;gap:8px}
+  /* Das Nowcast-Symbol ist ein eigenes SVG (wxicons.js), kein Emoji — und eine
+     eigene Klasse, damit die Groesse das Balken-Diagramm (.nc-svg, stretcht
+     absichtlich ueber die ganze Breite) nicht mit veraendert. */
+  .nc-i{display:inline-flex;align-items:center;flex:none}
+  .nc-i svg{width:23px;height:27px;display:block}
   .nc-svg{height:30px;flex:1 1 60px;min-width:50px}
   .nc-ax{display:flex;flex-direction:column;font-size:.7rem;color:var(--muted);gap:10px;text-align:right;white-space:nowrap;flex:none}
   /* Ausblick: drei Fenster + Risikoverlauf */

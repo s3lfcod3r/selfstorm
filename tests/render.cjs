@@ -221,6 +221,24 @@ const MESS = () => {
     farbig: sec ? [...sec.querySelectorAll('.tr-k-s svg')].filter(v =>
       /fill="#(4a90d9|f0b429|eaf4fb|8ea6ba|c3d3e0|7fd6e8|9fb3c2)"/.test(v.innerHTML)).length : 0,
     trendDa: !!sec, stufenFarben,
+    // Nowcast-Zeile: eigenes Symbol statt Emoji, und das Balken-Diagramm
+    // daneben darf dadurch nicht in seiner Groesse geaendert werden.
+    ncDa: !!document.querySelector('.nowcast'),
+    ncSvg: !!document.querySelector('.nowcast .nc-i svg'),
+    ncFarbe: (() => { const v = document.querySelector('.nowcast .nc-i svg');
+      return v ? /#(4a90d9|f0b429|c3d3e0|8ea6ba|eaf4fb|9fb3c2|7fd6e8|dbe6f0)/.test(v.innerHTML) : false; })(),
+    ncEmoji: (() => { const e = document.querySelector('.nowcast');
+      return e ? /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(e.textContent) : false; })(),
+    // Bild und Wort muessen dasselbe sagen: "Regen --" (faellt gerade) nur mit
+    // einem Niederschlag-Symbol, "Kein Regen" nie mit einem. Die drei Farben
+    // stecken nur im fallenden Teil der Symbole (Tropfen, Flocken, Blitz-Ersatz).
+    ncNass: (() => { const v = document.querySelector('.nowcast .nc-i svg');
+      return v ? /#(4a90d9|7fd6e8|eaf4fb)/.test(v.innerHTML) : null; })(),
+    ncText: (document.querySelector('.nowcast') || {}).textContent || '',
+    ncStreckung: (() => { const v = document.querySelector('.nc-svg');
+      if (!v) return null; const b = v.getBoundingClientRect();
+      return b.height ? Math.round(b.width / b.height * 10) / 10 : 0; })(),
+
     fehlerKasten: !!document.querySelector('.card .err')
   };
 };
@@ -276,6 +294,21 @@ async function lauf(browser, base, name, opts) {
     meld(!!m.statusWort && !/Lädt/.test(m.statusWort), name + ': Statuswort gesetzt', JSON.stringify(m.statusWort));
     meld(!/failed/.test(m.karte || '') && !m.fehlerKasten, name + ': Karte zeigt Daten (kein "nicht abrufbar")', m.karte);
     meld(m.fenster === 3, name + ': drei 24-Stunden-Fenster', 'ol-item: ' + m.fenster);
+    // Nowcast: eigenes SVG in unsern Farben, kein Emoji mehr, und das
+    // Balken-Diagramm stretcht weiterhin ueber die Breite (Icon-Regel hin oder her).
+    meld(m.ncDa, name + ': Nowcast-Zeile vorhanden');
+    if (m.ncDa) {
+      meld(m.ncSvg, name + ': Nowcast-Symbol ist ein eigenes SVG', 'nc-i svg: ' + m.ncSvg);
+      meld(m.ncFarbe, name + ': Nowcast-Symbol traegt unsere Farben');
+      meld(!m.ncEmoji, name + ': in der Nowcast-Zeile steht kein Emoji mehr');
+      meld(!/^Regen\s*—/.test(m.ncText.trim()) || m.ncNass === true,
+        name + ': "Regen —" (faellt gerade) zeigt ein Niederschlag-Symbol', JSON.stringify(m.ncText.trim().slice(0, 26)));
+      meld(!/Kein Regen/.test(m.ncText) || m.ncNass === false,
+        name + ': "Kein Regen" zeigt KEIN Niederschlag-Symbol', JSON.stringify(m.ncText.trim().slice(0, 26)));
+      meld(m.ncStreckung === null || m.ncStreckung > 2,
+        name + ': das Balken-Diagramm bleibt breiter als hoch (Icon-CSS fasst es nicht an)',
+        'Breite/Hoehe: ' + m.ncStreckung);
+    }
   }
 
   // --- Stufe ---

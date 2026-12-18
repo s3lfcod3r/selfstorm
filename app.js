@@ -617,10 +617,32 @@
     let msg;
     if(rainNow){ const st=slice.findIndex((v,k)=>k>0&&v<=0.1); msg=st>0?`Regen — lässt in ~${st*15} Min nach`:"Regen — hält vorerst an"; }
     else { const st=slice.findIndex(v=>v>0.1); msg=st>0?`Regen in ~${st*15} Min`:"Kein Regen in der nächsten Stunde"; }
-    if(!hasRain) return `<div class="nowcast dry">🌤 ${msg}</div>`;
+    // Symbol: eigenes SVG statt Emoji (wxicons.js) — ein Emoji zeichnet das
+    // Betriebssystem und erscheint auf manchen Geraten als weisse Umriss-
+    // zeichnung. Trockene Stunde: das Symbol des AKTUELLEN Wetters, nicht eine
+    // gemalte Sonne — "kein Regen" ist auch bei Nebel wahr, und ein Symbol darf
+    // nichts behaupten, das die Daten nicht hergeben. Regenstunde: Regen, denn
+    // genau das steht im Text daneben.
+    const WX=(typeof SelfStormWx!=="undefined")?SelfStormWx:null;
+    const tag=!(fc&&fc.current&&fc.current.is_day===0);
+    // Eigene Klasse am Icon: die Nowcast-Zeile enthaelt ausserdem das
+    // Balken-Diagramm (.nc-svg), und eine Regel wie ".nowcast svg" wuerde dessen
+    // gestreckte Groesse mit zerstoeren.
+    const ico=n=>WX?`<span class="nc-i" aria-hidden="true">${WX.icon(n,tag)}</span>`:"";
+    // Der aktuelle Wettercode, soweit die Antwort ihn hergibt.
+    const jetzt=(fc&&fc.current&&Number.isFinite(+fc.current.weather_code))?(+fc.current.weather_code):null;
+    if(!hasRain) return `<div class="nowcast dry">${ico(jetzt==null?2:jetzt)}<span>${msg}</span></div>`;
+    // Faellt gerade Niederschlag, muss das Symbol Niederschlag zeigen — auch
+    // wenn current.weather_code aus einer anderen Modellspur "klar" meldet.
+    // Ein Sonnensymbol neben "Regen — haelt vorerst an" wuerde die Aussage der
+    // Minutenkurve unterschlagen. Laesst der Regen nach oder kommt er erst,
+    // zeigt das Symbol das aktuelle Wetter, weil genau das gerade draussen ist.
+    // Codes ab 51 sind Niederschlag (Niesel, Regen, Eis, Schnee, Gewitter).
+    const nass=jetzt!=null&&jetzt>=51;
+    const icoRegen=rainNow?(nass?jetzt:61):(jetzt==null?61:jetzt);
     const W=100,H=30,bw=W/slice.length,mx=Math.max(0.4,...slice);
     let bars=""; slice.forEach((v,k)=>{ const h=Math.max(1.5,v/mx*H); bars+=`<rect x="${(k*bw+0.4).toFixed(1)}" y="${(H-h).toFixed(1)}" width="${(bw-0.8).toFixed(1)}" height="${h.toFixed(1)}" rx="1" fill="url(#ncg)"/>`; });
-    return `<div class="nowcast"><div class="nc-msg">🌧 ${msg}</div>
+    return `<div class="nowcast"><div class="nc-msg">${ico(icoRegen)}<span>${msg}</span></div>
       <svg class="nc-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${bars}</svg>
       <div class="nc-ax"><span>jetzt</span><span>+2 Std</span></div></div>`;
   }

@@ -59,15 +59,28 @@ function fcMain(){const t=[];const d=new Date();d.setMinutes(0,0,0);
  const info=await p.evaluate(()=>{
    const sec=document.querySelector('.tr-sec');
    const svg=[...(sec||document).querySelectorAll('.tr-k-s svg')];
-   const cols=[...new Set(svg.flatMap(v=>[...v.querySelectorAll('[fill],[stroke]')].map(e=>e.getAttribute('fill')||e.getAttribute('stroke'))))].filter(c=>c&&c!=='none');
-   const k=document.querySelector('.tr-k');
+   const nc=document.querySelector('.nowcast');
+   const ncSvg=nc?nc.querySelector('.nc-i svg'):null;
+   const balken=document.querySelector('.nc-svg');
+   const bb=balken?balken.getBoundingClientRect():null;
    return {karten:(sec||document).querySelectorAll('.tr-k').length,
      symbole:svg.length,
-     groesse:svg[0]?(svg[0].getBoundingClientRect().width|0)+'x'+(svg[0].getBoundingClientRect().height|0):'-',
-     farben:cols.join(' '),
-     jetztSvg:!!document.querySelector('.now-wx svg'),
-     jetzt:(document.querySelector('.now-wx')||{}).textContent||'',
-     kartenHoehe:k?(k.getBoundingClientRect().height|0):0};
+     farben:svg.length?[...new Set(svg.flatMap(v=>[...v.querySelectorAll('[fill],[stroke]')].map(e=>e.getAttribute('fill')||e.getAttribute('stroke'))))].filter(c=>c&&c!=='none').join(' '):'',
+     // Nowcast: eigenes SVG? kein Emoji? passt das Symbol zum AKTUELLEN Code?
+     ncSvg:!!ncSvg,
+     ncIstCode:(()=>{ if(!ncSvg) return null;
+        const ist=ncSvg.outerHTML, a=SelfStormWx.icon(61,true), b=SelfStormWx.icon(61,false);
+        if(ist===a) return 'tag'; if(ist===b) return 'nacht';
+        // kleiner Diff fuer die Meldung: erste abweichende Stelle
+        const ref=ist.length<=a.length?a:b; let k=0; while(k<ist.length&&ist[k]===ref[k])k++;
+        return 'DIFF@'+k+' dom:'+ist.slice(Math.max(0,k-14),k+22)+' | expected:'+ref.slice(Math.max(0,k-14),k+22);
+      })(),
+     ncEmoji:nc?/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(nc.textContent):null,
+     ncText:nc?nc.textContent.trim().slice(0,44):'',
+     ncFarbe:ncSvg?/#(4a90d9|f0b429|c3d3e0|8ea6ba|eaf4fb|9fb3c2|7fd6e8|dbe6f0)/.test(ncSvg.innerHTML):null,
+     // Das Balken-Diagramm daneben darf durch die Icon-Regel nicht schrumpfen
+     ncBalken:bb?Math.round(bb.width)+'x'+Math.round(bb.height):'-',
+     ncGestreckt:bb?(bb.width/bb.height).toFixed(1):'-'};
  });
  console.log(JSON.stringify(info,null,1));
  console.log('Konsolenfehler:',cons.length?cons.slice(0,6).join(' | '):'keine');
