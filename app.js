@@ -138,8 +138,20 @@
   const lvCol=l=>(LV_COL&&LV_COL[l])||LV0;
   // detailFor, HAZ_GROUP und analyze stehen jetzt im Rechen-Kern
   // forecast.js (FS) — dort sind sie ohne DOM und ohne Netzwerk getestet.
-  const GROUP_NAME={gth:"⛈ Gewitter & Hagel",wind:"🌬 Sturm",rain:"💧 Starkregen",
-                    heat:"🌡 Hitze",frost:"🧊 Frost & Glätte",snow:"❄ Schnee",fog:"🌫 Nebel"};
+  // Kategorien der Risiko-Chips. Das Wort steht NACKT da, das Bild kommt aus
+  // wxicons.js (ui()) — ein Emoji neben "Sturm" malt das Betriebssystem, und
+  // auf Geraten ohne Farb-Emoji-Schrift ist es ein weisser Umriss, der neben
+  // dem Wort nichts erklaert. Der Name ist Schluessel: fehlt das Zeichen, bleibt
+  // nur das Wort uebrig, statt dass ein falsches Symbol erklaert.
+  const UI=(typeof SelfStormWx!=="undefined"&&SelfStormWx.ui)?SelfStormWx.ui:(()=>""),
+        UI_C={gth:"gewitter",wind:"wind",rain:"rain",heat:"hitze",frost:"frost",snow:"schnee",fog:"nebel"},
+        GROUP_NAME={gth:"Gewitter & Hagel",wind:"Sturm",rain:"Starkregen",
+                    heat:"Hitze",frost:"Frost & Glätte",snow:"Schnee",fog:"Nebel"};
+  // Chip = Zeichen + Wort. aria-hidden am Bild, weil das Wort schon alles sagt.
+  const groupChip=g=>`<span class="rchip-svg" aria-hidden="true">${UI(UI_C[g]||"")}</span>`;
+  // Wrapper-Span mit Groessen-Regel: ein nacktes Inline-SVG ohne eigene CSS-
+  // Regel ist 300x150 px gross und sprengt jeden Knopf.
+  const uiSpan=n=>`<span class="ui-i" aria-hidden="true">${UI(n)}</span>`;
   // Fenster und Score kommen aus forecast.js (siehe FS oben).
   function scoreColor(score,lv){
     if(lv>=4||score>=75) return "var(--red)";
@@ -283,8 +295,16 @@
     const groups=[...a.groupLv.entries()].sort((x,y)=>y[1]-x[1]);
     if(!groups.length) return "";
     return `<div class="chips" style="margin-top:9px">`
-      +groups.map(([g,glv])=>`<span class="rchip ${glv>=3?"high":"mid"}">${GROUP_NAME[g]||escapeHtml(g)}</span>`).join("")+`</div>`;
+      +groups.map(([g,glv])=>`<span class="rchip ${glv>=3?"high":"mid"}">${groupChip(g)}${GROUP_NAME[g]||escapeHtml(g)}</span>`).join("")+`</div>`;
   }
+
+  // Boegen: eigenes Strichzeichen in Textfarbe statt 🌬
+  function windIcon(){ return `<span class="ui-i" aria-hidden="true">${UI("wind")}</span>`; }
+  // "amtlich" trug ein ⚠ als Textzeichen. Der Block bleibt lesbar, wenn das
+  // Zeichen fehlt, und die Warnung selbst steht im Wort — das Bild ist nur die
+  // Hand-Marke dafuer, dass sie vom DWD kommt.
+  function amtlichIcon(){ return `<span class="ui-i ui-i-warn" aria-hidden="true">${UI("gefahr")}</span>`; }
+  function amtlichText(){ return amtlichIcon()+" amtlich:"; }
 
   // „Jetzt“-Zeile: Temperatur, Wetter, gefühlt, Böen
   function nowLineHtml(fc){
@@ -298,7 +318,7 @@
       <span class="now-temp">${Math.round(num(c.temperature_2m))}°</span>
       <span class="now-wx">${sym}${txt}</span>
       <span class="now-x">gefühlt ${Math.round(num(c.apparent_temperature))}°</span>
-      <span class="now-x">🌬 ${Math.round(num(c.wind_gusts_10m))} km/h</span>
+      <span class="now-x">${windIcon()}${Math.round(num(c.wind_gusts_10m))} km/h</span>
     </div>`;
   }
 
@@ -333,14 +353,18 @@
   function outlookHtml(a){
     if(!a.windows||!a.windows.length) return "";
     const name=w=>w.from===0?"Nächste 24 Std":`In ${w.from}–${w.to} Std`;
-    const icon=l=>{ const g=FS&&FS.CAT_GROUP?FS.CAT_GROUP[l]:0; return g?GROUP_NAME[g].split(" ")[0]:"⚠"; };
+    // Zeichen fuer die Gefahr, die am hoechsten bewertet. Vorher holte sich das
+    // Emoji den ersten Wortteil aus GROUP_NAME ("⛈ Gewitter & Hagel" -> "⛈");
+    // seit die Worte nackt dastehen, waere das "Gewitter" — ein Wort als Bild
+    // neben einem Wort. Also direkt der Gruppen-Schluessel.
+    const icon=l=>{ const g=FS&&FS.CAT_GROUP?FS.CAT_GROUP[l]:0; return g?groupChip(g):amtlichIcon(); };
     return `<div class="outlook">${a.windows.map(w=>{
       const col=scoreColor(w.score,w.peak);
       return `<div class="ol-item">
         <div class="ol-h">${name(w)}</div>
         <div class="ol-row"><span class="ol-lamp" style="background:${col}" aria-hidden="true"></span>
           <span class="ol-word" style="color:${col}">${lvWord(w.peak)}</span></div>
-        <div class="ol-s">${w.peak>=2?`${w.official?"⚠ amtlich:":icon(w.peakLabel)} ${escapeHtml(w.peakLabel)} · ab ${fmtShort(w.peakTime)}`:"keine Gefahr in Sicht"}</div>
+        <div class="ol-s">${w.peak>=2?`${w.official?amtlichText():icon(w.peakLabel)} ${escapeHtml(w.peakLabel)} · ab ${fmtShort(w.peakTime)}`:"keine Gefahr in Sicht"}</div>
       </div>`; }).join("")}</div>`;
   }
   // Amtliche DWD-Warnungen in die 3-Tage-Ampeln einrechnen: forecast.js (mergeDwd)
@@ -398,7 +422,7 @@
     if(!TR) return "";
     return `<span class="trv-wrap">
         <button class="iconbtn trv-gear" type="button" data-trv-gear aria-haspopup="true" aria-expanded="false"
-                title="Ansicht für „So geht es weiter” wählen" aria-label="Ansicht für die Trend-Zeile wählen">⚙</button>
+                title="Ansicht für „So geht es weiter” wählen" aria-label="Ansicht für die Trend-Zeile wählen">${uiSpan("zahnrad")}</button>
         <div class="trv-menu" data-trv-menu role="menu" hidden></div>
       </span>`;
   }
@@ -694,7 +718,10 @@
       const r=box.getBoundingClientRect(), k=Math.max(0,Math.min(n-1,Math.round((e.clientX-r.left)/r.width*(n-1)))), row=rows[k];
       const x=k/(n-1)*100, y=14+(1-(row[1]-tmin)/span)*52;
       cur.hidden=false; cur.style.left=x+"%"; dot.style.top=y+"%";
-      lab.innerHTML=`<b>${row[0]}</b> · ${Math.round(row[1])}° · 💧 ${row[2]} %${row[3]>0?" · "+row[3]+" mm":""}`;
+      // Gleiches Regenzeichen wie in den Tageskarten: es steht fuer den
+      // Niederschlag dieser Stunde. Das mm-Feld dahinter behaelt seinen Text —
+      // "0 mm" ist etwas anderes als "nichts", und dafuer waere ein Bild zu viel.
+      lab.innerHTML=`<b>${row[0]}</b> · ${Math.round(row[1])}° · <span class="ui-i" aria-hidden="true">${UI("rain")}</span> ${row[2]} %${row[3]>0?" · "+row[3]+" mm":""}`;
       lab.style.transform=`translateX(${x>70?"-100%":x<30?"0":"-50%"})`;
     };
     box.addEventListener("pointermove",show);
@@ -895,9 +922,9 @@
     else geoBtn.onclick=()=>{
       geoBtn.disabled=true; geoBtn.textContent="…";
       navigator.geolocation.getCurrentPosition(
-        pos=>{ geoBtn.disabled=false; geoBtn.textContent="📍";
+        pos=>{ geoBtn.disabled=false; geoBtn.innerHTML=uiSpan("standort");
           addLocation({name:"Mein Standort", lat:+pos.coords.latitude.toFixed(4), lon:+pos.coords.longitude.toFixed(4), sub:""}); },
-        ()=>{ geoBtn.disabled=false; geoBtn.textContent="📍"; $("#hint").textContent="Standort nicht verfügbar — bitte Ort oder PLZ eingeben."; },
+        ()=>{ geoBtn.disabled=false; geoBtn.innerHTML=uiSpan("standort"); $("#hint").textContent="Standort nicht verfügbar — bitte Ort oder PLZ eingeben."; },
         {enableHighAccuracy:false, timeout:8000, maximumAge:300000}
       );
     };

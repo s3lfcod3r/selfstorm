@@ -199,3 +199,20 @@ html[data-theme="light"] {
     scroll-behavior: auto !important;
   }
 }
+
+/* ---------- UI-Zeichen neben Worten (aus wxicons.js) ----------
+   Wind, Nass, Warnung, Standort, Zahnrad, Kanne … sind eigene Inline-SVGs in
+   currentColor, kein Unicode-Emoji: ein Emoji malt das Betriebssystem, und auf
+   einem Gerat ohne Farb-Emoji-Schrift (Svens Desktop) ist es ein weisser Umriss,
+   der nichts erklaert. currentColor uebernimmt die Textfarbe, die ihre Zeile
+   schon hat. .ui-i-warn ist die einzige Ausnahme (amtliche Warnung): sie faerbt
+   sich wie der Text daneben, denn die Stufe faerbt bereits die Lampe — ein
+   zweites Rot an dieser Stelle waere eine doppelte Warnung. Bewusst EIGENE
+   Klassen statt ".rchip svg": die Legende der Kalender-Matrix (.tr-legend i) hat
+   eigene 14x3-px-Farbbaelkchen, und eine pauschale svg-Regel wuerde die zerstoeren. */
+.ui-i{display:inline-flex;align-items:center;flex:none}
+.ui-i svg{width:1.05em;height:1.05em;display:block}
+.ui-i-warn{color:#fca5a5}
+.ui-i-nass{color:var(--self-blue,#1db8d4)}
+.rchip-svg{display:inline-flex;align-items:center;flex:none}
+.rchip-svg svg{width:1.1em;height:1.1em;display:block}

@@ -134,5 +134,75 @@
     return wrap(day ? sun(12, 13, 5.4, true) : moon(12, 13, 5.6));
   }
 
-  return { icon, C };
+  // ---------- Zeichen fuer Kategorien und Knopfe (kein Wetter-Code) ----------
+  // Andere Aufgabe als die Wetter-Symbole: diese Zeichen stehen neben Worten in
+  // der Oberflaeche ("Sturm", "amtlich", "mein Standort") und ersetzen ein
+  // Emoji. Sie sind deshalb als Strichzeichnung in currentColor gebaut — sie
+  // uebernehmen die Textfarbe, die ihre Zeile schon hat, statt wie ein Emoji
+  // eine eigene mitzubringen. Ein Deichsel-Warnzeichen faerbt sich so von selbst
+  // rot, wo die Zeile rot ist, und dezent grau, wo sie grau ist.
+  //
+  // 24x24 (nicht 24x28 wie die Wetter-Symbole): diese Zeichen stehen in einer
+  // Textzeile, nicht ueber einer Zahl, und brauchen keinen fallenden Teil.
+  const U = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" '
+          + 'stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">';
+  const UI = {
+    // Sturm: drei Stoesse, der vordere mit Haken — liest sich als Wind, nicht als Liste
+    wind: () => U + '<path d="M2.5 8h11.5a2.6 2.6 0 1 0-2.6-2.6"/>'
+      + '<path d="M2.5 12h15a2.6 2.6 0 1 1-2.6 2.6"/>'
+      + '<path d="M2.5 16h7.5"/></svg>',
+    // Nass: EIN Tropfen. Steht fuer Niederschlag und Regenwahrscheinlichkeit —
+    // dieselbe Form wie die fallenden Tropfen der Wetter-Symbole.
+    rain: () => U + '<path d="M12 3.6c0 0-6 6.7-6 10.4a6 6 0 0 0 12 0c0-3.7-6-10.4-6-10.4z"/></svg>',
+    gewitter: () => U + '<path d="M13.4 2.6 6.2 12.9h4.4L9.4 21.4l7.6-10.6h-4.6z"/></svg>',
+    // Hitze: Thermometer. Absichtlich kein orangeflaechiges Emoji — die Stufe
+    // faerbt bereits die Lampe daneben, das Zeichen soll nicht doppelt warnen.
+    hitze: () => U + '<path d="M13.8 14.2V5.2a2.3 2.3 0 0 0-4.6 0v9a4.4 4.4 0 1 0 4.6 0z"/>'
+      + '<path d="M11.5 8.6v6.9"/></svg>',
+    // Frost: Eiskristall mit sechs Speichen und je zwei Kurzarmen
+    frost: () => U + '<path d="M12 2.8v18.4M4 7.4l16 9.2M20 7.4 4 16.6"/>'
+      + '<path d="M9.6 4.9 12 2.8l2.4 2.1M9.6 19.1 12 21.2l2.4-2.1"/></svg>',
+    // Schnee: drei Achsen ohne Kurzarme — bei 14 px unterscheidbar von Frost
+    schnee: () => U + '<path d="M12 3.4v17.2M4.5 7.7l15 8.6M19.5 7.7l-15 8.6"/></svg>',
+    // Nebel: vier Baender, nach unten kuerzer werdend (wie im Wetter-Symbol)
+    nebel: () => U + '<path d="M4 8.5h16M6 12h12M5 15.5h13M7.5 19h8"/></svg>',
+    // Warnung: Dreieck mit Ausrufezeichen. Kein Rot von hier aus — wo es steht,
+    // faerbt die Zeile (und die Ampel-Farbe kommt aus forecast.js LV_COL).
+    gefahr: () => U + '<path d="M12 3.6 21.4 20H2.6z"/><path d="M12 9.4v4.4"/><path d="M12 16.9h.01"/></svg>',
+    // Standort: Pin mit Loch
+    standort: () => U + '<path d="M12 21.4s7-6.1 7-11a7 7 0 1 0-14 0c0 4.9 7 11 7 11z"/>'
+      + '<path d="M12 12.6a2.4 2.4 0 1 0 0-4.8 2.4 2.4 0 0 0 0 4.8z"/></svg>',
+    // Datenschutz: Schloss
+    schloss: () => U + '<path d="M6.4 10.6h11.2v9.4H6.4z"/><path d="M8.6 10.6V7.8a3.4 3.4 0 0 1 6.8 0v2.8"/>'
+      + '<path d="M12 14.2v2.4"/></svg>',
+    // Ansicht waehlen: Zahnrad. ⚙ als Schriftzeichen wird auf manchen Geraten
+    // als farbiges Emoji gezeichnet — dasselbe Problem wie bei den Wetter-Emojis.
+    zahnrad: () => U + '<circle cx="12" cy="12" r="3.2"/>'
+      + '<path d="M12 2.6v2.6M12 18.8v2.6M4.7 4.7l1.9 1.9M17.4 17.4l1.9 1.9M2.6 12h2.6'
+      + 'M18.8 12h2.6M4.7 19.3l1.9-1.9M17.4 6.6l1.9-1.9"/></svg>',
+    // Kaffee: Tasse mit Henkel und zwei Dampfschwaden
+    tasse: () => U + '<path d="M4.6 9.4h11.6v5.2a4.2 4.2 0 0 1-4.2 4.2H8.8a4.2 4.2 0 0 1-4.2-4.2z"/>'
+      + '<path d="M16.2 10.6h2a2.4 2.4 0 0 1 0 4.8h-2"/>'
+      + '<path d="M8.2 6.6c1.1-.9.2-2 1.1-2.9M12 6.6c1.1-.9.2-2 1.1-2.9"/></svg>',
+    // Impressum/Recht: Waage
+    recht: () => U + '<path d="M12 3.6v16.8M6.6 20.4h10.8M4 8.4h16"/>'
+      + '<path d="M4 8.4 1.8 14h4.4zM20 8.4 17.8 14h4.4z"/></svg>'
+  };
+  // Name -> Zeichen. Der Name ist der Schluessel, damit ein fehlendes Zeichen
+  // leer bleibt statt ein falsches zu zeigen (kein Raten in der Oberflaeche).
+  function ui(name) { const f = UI[name]; return f ? f() : ""; }
+
+  // Statische Stellen im HTML ([data-ico="…"]) fuellt dieses Modul selbst.
+  // Warum hier und nicht in app.js: die Radarseite (karte.html) laedt KEIN
+  // app.js, aber BEIDE Seiten laden diese Datei — ein Mechanismus fuer beide.
+  // In Node (tests/) existiert kein document, das Modul bleibt dort rein.
+  if (typeof document !== "undefined") {
+    const fuelle = () => document.querySelectorAll("[data-ico]").forEach(e => {
+      if (!e.firstChild) { const z = ui(e.dataset.ico); if (z) e.innerHTML = z; }
+    });
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", fuelle);
+    else fuelle();
+  }
+
+  return { icon, ui, C };
 });

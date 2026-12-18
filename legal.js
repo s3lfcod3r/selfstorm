@@ -106,7 +106,8 @@
       'box-shadow:0 30px 80px rgba(0,0,0,.6);font-family:var(--self-font-sans,system-ui,sans-serif)}' +
       '.sbl-hd{display:flex;align-items:center;gap:10px;padding:16px 18px 13px;' +
       'border-bottom:1px solid var(--self-line,rgba(157,189,208,.18))}' +
-      '.sbl-hd .sbl-ic{font-size:18px}.sbl-hd h3{margin:0;font-size:17px;letter-spacing:-.01em;flex:1}' +
+      '.sbl-hd .sbl-ic{font-size:18px;display:inline-flex;align-items:center}' +
+      '.sbl-hd .sbl-ic svg{width:1.15em;height:1.15em;display:block}.sbl-hd h3{margin:0;font-size:17px;letter-spacing:-.01em;flex:1}' +
       '.sbl-x{appearance:none;border:0;background:transparent;color:var(--self-text-2,#8a9caa);' +
       'font-size:18px;cursor:pointer;line-height:1;padding:4px;border-radius:8px}' +
       '.sbl-x:hover{color:var(--self-text,#eef4f7);background:var(--self-bg-2,#161b22)}' +
@@ -133,7 +134,12 @@
     document.addEventListener('keydown', onKey);
     ov.addEventListener('click', function (e) { if (e.target === ov) close(); });
 
-    var ic = kind === 'datenschutz' ? '🔒' : '⚖️'; // 🔒 / ⚖️
+    // Zeichen aus wxicons.js (Strichzeichnung in currentColor) statt 🔒/⚖️:
+    // die Emojis malt das Betriebssystem, und in einem hellen Popup-Kopf sehen
+    // weisse Umrisse aus wie ein Renderfehler. Fehlt das Modul, bleibt der Kopf
+    // ohne Bild — die ueberschrift sagt ohnehin, was es ist.
+    var WX = (typeof SelfStormWx !== 'undefined') ? SelfStormWx : null;
+    var ic = WX && WX.ui ? WX.ui(kind === 'datenschutz' ? 'schloss' : 'recht') : '';
     ov.innerHTML = '<div class="sbl-card">' +
       '<div class="sbl-hd"><span class="sbl-ic">' + ic + '</span><h3>' + TITLE[kind] + '</h3>' +
       '<button class="sbl-x" aria-label="Schließen">✕</button></div>' +

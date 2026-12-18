@@ -157,6 +157,15 @@
     ? require("./wxicons.js")
     : (typeof globalThis !== "undefined" ? globalThis.SelfStormWx : null);
 
+  const nassIcon = () => (WX && WX.ui)
+    ? `<span class="ui-i ui-i-nass" aria-hidden="true">${WX.ui("rain")}</span>` : "";
+
+  // Das Nass-Zeichen (Regentropfen) ist dasselbe wie in wxicons.js, nur ohne
+  // Wolke: es steht fuer Niederschlag bzw. Regenwahrscheinlichkeit, nicht fuer
+  // einen ganzen Wettertyp. Bewusst kein 💧 — das malt das Betriebssystem und
+  // ist auf manchen Geraten einfarbig weiss. Fehlt wxicons.js, bleibt die Stelle
+  // leer und die Zahl steht allein; erfunden wird nichts.
+
   function wetter(t) {
     if (!FS || !FS.wmoText || !Array.isArray(t.codes) || !t.codes.length)
       return { sym: "", wort: "", leer: true, beide: [] };
@@ -235,7 +244,10 @@
           + `background-position:0 ${-top}px"></i></span>`;
       }
       const proz = isNum(t.prob) && t.prob >= PROZEPT_AB
-        ? `<div class="tr-k-p">💧${t.probUneins ? "bis " : ""}${Math.round(t.prob)}%</div>` : "";
+        // Nass-Zeichen: eigenes SVG (wxicons.js) statt 💧 — dasselbe Zeichen wie
+        // in den Karten darueber, und in Regenblau statt in Betriebssystemfarben.
+        // Fehlt wxicons (alter Cache, Test ohne Modul), steht nur die Zahl da.
+        ? `<div class="tr-k-p">${nassIcon()}${t.probUneins ? "bis " : ""}${Math.round(t.prob)}%</div>` : "";
       const titelText = `${wd(t.date)} ${dtag(t.date)} · Tageshoch ${grad(hHi)}`
         + (weit ? ` (Modelle ${grad(hLo)}–${grad(hHi)})` : "") + ` · Nacht ${grad(t.lo)}`
         + (w.wort ? ` · ${w.wort}` : "")
@@ -262,7 +274,7 @@
     return `<div class="tr-karten">${karten}</div>`
       + `<p class="tr-sub">Balken = Spielraum von Tief bis Hoch, alle acht Tage auf derselben Achse`
         + ` · Symbol und Wort nach ${escapeHtml(na[0] || "dem ersten Modell")}`
-        + ` · 💧 ab ${PROZEPT_AB} % Regentag · gestrichelte Karte = Modelle uneins über dem Hoch</p>`
+        + ` · ${nassIcon()} ab ${PROZEPT_AB} % Regentag · gestrichelte Karte = Modelle uneins über dem Hoch</p>`
       + `<p class="tr-fuss">Zwei Zahlen = Tageshoch und Tief; das graue Feld = was die`
         + ` ${na.length} Modelle (${na.map(escapeHtml).join(" und ")}) über dem Tageshoch auseinanderliegen. ${escapeHtml(kern)}`
         + ` Böen, Hagel oder Starkregen sind ab Tag 4 nicht mehr vorhersagbar — dafür endet die Ampel bei 72 Stunden.</p>`;
@@ -286,10 +298,14 @@
         <span><b style="background:${ton((sc.lo + sc.hi) / 2, sc)}"></b>Mitte</span>
         <span><b style="background:${ton(sc.hi, sc)}"></b>mild</span>
         <span><b class="nass"></b>Tagesnass</span>
+        <span>${nassIcon()}ab 1 mm</span>
         <span class="tr-offen">gestrichelt = Modelle uneins</span></div>
       ${fuss(ctx.tage, ctx.modelle,
         "Kein Diagramm, nur Werte: Spalte = ein Tag, obere Zeile Tageshoch, untere Tiefstwert, darunter die Nassemenge.",
-        "Die Zellenfarbe reicht von kühl bis mild innerhalb dieser acht Tage, 🌧 ab 1 mm Tagesnass.")}`;
+        // Das Regenzeichen steht in der Legende direkt ueber diesem Satz — im
+        // Fuss waere es ein zweites Zeichen fuer dasselbe, und fuss() escaped
+        // den Text, ein Bild koennte hier also nur als kaputter Markup-Rest stehen.
+        "Die Zellenfarbe reicht von kühl bis mild innerhalb dieser acht Tage, Tagesnass ab 1 mm.")}`;
   }
 
   const BAU = { K: K, D: D };

@@ -180,7 +180,8 @@
   .now-temp{font-size:1.6rem;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
   .now-wx{font-size:.95rem;font-weight:600;display:inline-flex;align-items:center;gap:6px}
   .now-wx svg{width:21px;height:24px;display:block}
-  .now-x{font-size:.82rem;color:var(--muted);white-space:nowrap}
+  .now-x{font-size:.82rem;color:var(--muted);white-space:nowrap;display:inline-flex;align-items:center;gap:4px}
+  /* Die UI-Zeichen (.ui-i …) liegen in tokens.css — die lädt auch karte.html. */
   .loc-main{flex:1;min-width:0}
   .rchip{
     font-size:.78rem;font-weight:600;padding:5px 11px;border-radius:999px;
@@ -202,7 +203,11 @@
 
   .dwd{border-bottom:1px solid var(--border);padding:13px 18px;background:color-mix(in srgb, var(--red) 8%, transparent)}
   .dwd-h{font-size:.76rem;text-transform:uppercase;letter-spacing:.05em;color:#fca5a5;font-weight:700;margin-bottom:9px;display:flex;align-items:center;gap:6px}
-  .dwd-h::before{content:"⚠"}
+  /* Warnzeichen aus CSS gezeichnet (Dreieck mit Stab), nicht als content:"⚠":
+     ein Unicode-Warnzeichen wird auf manchen Geraten als farbiges Emoji
+     gezeichnet und laesst sich in CSS weder faerben noch skalieren. */
+  .dwd-h::before{content:"";width:0;height:0;flex:none;
+    border-left:6px solid transparent;border-right:6px solid transparent;border-bottom:10px solid currentColor}
   .dwd-item{padding:9px 0;border-top:1px dashed var(--border)}
   .dwd-h+.dwd-item{border-top:0;padding-top:0}
   /* Bevoelkerungsschutz (BBK) andersfarbig wie die Kartenebene, damit man sieht:
@@ -527,7 +532,8 @@
     color:var(--text);text-decoration:none;font-size:.9rem;line-height:1.45;transition:border-color .2s var(--ease)}
   .kofi-box:hover{border-color:#FF5E5B}
   .kofi-box b{font-weight:700}
-  .kofi-cup{font-size:1.6rem;flex:none}
+  .kofi-cup{flex:none;color:var(--self-ice-bright)}
+  .kofi-cup svg{width:1.7em;height:1.7em}
   .kofi-go{margin-left:auto;flex:none;font-weight:700;color:#FF5E5B;white-space:nowrap}
   @media(max-width:520px){.kofi-go{display:none}}
 
@@ -558,7 +564,7 @@
   <section class="search">
     <div class="search-row">
       <input id="q" type="text" placeholder="Ort oder PLZ" aria-label="Ort oder Postleitzahl" autocomplete="off" />
-      <button class="btn ghost" id="geo" title="Meinen Standort verwenden" aria-label="Meinen Standort verwenden">📍</button>
+      <button class="btn ghost" id="geo" title="Meinen Standort verwenden" aria-label="Meinen Standort verwenden"><span class="ui-i" data-ico="standort" aria-hidden="true"></span></button>
       <button class="btn" id="add">Suchen</button>
     </div>
     <div class="hint" id="hint">Tipp: Ort oder Postleitzahl, auch mehrere. Beispiele:</div>
@@ -632,13 +638,13 @@
   </details>
 
   <div class="disclaimer">
-    ⚠️ <b>SelfStorm ist ein freies Hobby-Projekt und ersetzt keine amtliche Warnung.</b>
+    <span class="ui-i ui-i-warn" data-ico="gefahr" aria-hidden="true"></span> <b>SelfStorm ist ein freies Hobby-Projekt und ersetzt keine amtliche Warnung.</b>
     Die Einschätzung beruht auf öffentlichen Wettermodellen und kann sich kurzfristig ändern.
     Im Ernstfall gilt immer der Deutsche Wetterdienst (WarnWetter-App / NINA).
   </div>
 
   <a class="kofi-box" href="https://ko-fi.com/s3lfcod3r" target="_blank" rel="noopener">
-    <span class="kofi-cup" aria-hidden="true">☕</span>
+    <span class="kofi-cup ui-i" data-ico="tasse" aria-hidden="true"></span>
     <span><b>SelfStorm ist kostenlos und werbefrei.</b><br>Wenn es dir hilft: Spendier mir einen Kaffee auf Ko-fi.</span>
     <span class="kofi-go" aria-hidden="true">Ko-fi →</span>
   </a>

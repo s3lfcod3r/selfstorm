@@ -239,6 +239,37 @@ const MESS = () => {
       if (!v) return null; const b = v.getBoundingClientRect();
       return b.height ? Math.round(b.width / b.height * 10) / 10 : 0; })(),
 
+    // Die zentrale Aussage der letzten drei Schritte: die Oberflaeche zeigt kein
+    // Unicode-Emoji mehr. Ein Emoji malt das Betriebssystem — auf einem Gerat
+    // ohne Farb-Emoji-Schrift ist es ein weisser Umriss, und Regen sieht aus wie
+    // Schnee. Gezaehlt wird der GERENDERTE Text (innerText) und die Bild-Texte
+    // der Knopfe (title, aria-label, placeholder), nicht document.title: der
+    // Tab-Titel kann kein SVG sein, dort ist 🟡 die einzige Moglichkeit.
+    emoji: (() => {
+      // Ausnahmen: reine Textzeichen ohne Variation Selector. ✕ (Entfernen,
+      // Schliessen) ist ein Malzeichen, kein Bild — ein SVG-Kreuz waere in
+      // einem 30-px-Knopf schwerer zu treffen. ← → ↑ ↓ ▾ · sind Pfeile.
+      // ✕ (2715) und ✓ (2713) sind Text-Malzeichen: monochrom, sie nehmen die
+      // Textfarbe mit und werden NICHT als Farb-Emoji gezeichnet — genau das,
+      // was wir bei den Wetterbildern wollten. ← → ↑ ↓ ▾ · sind Pfeile/zeichen.
+      const ERLAUBT = new Set(['\u2715', '\u2713']);
+      const TRIFFT = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\uFE0F]/u;
+      const funde = [];
+      const bei = (wo, s) => {
+        for (const ch of String(s || ''))
+          if (TRIFFT.test(ch) && !ERLAUBT.has(ch)) funde.push(wo + ' ' + ch.codePointAt(0).toString(16));
+      };
+      bei('text', document.documentElement.innerText);
+      document.querySelectorAll('[title],[aria-label],[placeholder]').forEach(e => {
+        bei('title', e.getAttribute('title'));
+        bei('aria', e.getAttribute('aria-label'));
+        bei('ph', e.getAttribute('placeholder'));
+      });
+      return funde;
+    })(),
+    // Die UI-Zeichen sind da und nehmen die Farbe ihrer Zeile mit
+    uiZeichen: document.querySelectorAll('svg[stroke="currentColor"]').length,
+
     fehlerKasten: !!document.querySelector('.card .err')
   };
 };
@@ -460,6 +491,11 @@ async function lauf(browser, base, name, opts) {
     echtJs = echtJs.filter(t => !/SelfStorm: Error: HTTP 500/.test(t));
   }
   meld(echtJs.length === 0, name + ': keine JavaScript-Fehler', echtJs.slice(0, 2).join(' | ') || 'sauber');
+  // Kein Unicode-Emoji in der Oberflaeche — Begruendung beim Messen (emoji:).
+  // Gilt fuer jedes Szenario, auch Ausfall: ein Hinweistext aus einer andern
+  // Zeile soll nicht ploetzlich ein Emoji zeigen.
+  meld(m.emoji.length === 0, name + ': Oberflaeche zeigt kein Unicode-Emoji',
+    m.emoji.slice(0, 6).join(', ') || 'sauber');
   meld(netzFehler.length === 0, name + ': keine fehlende eigene Datei', netzFehler.slice(0, 2).join(' | ') || 'sauber');
 
   await page.screenshot({ path: path.join(ROOT, 'shot', 'img', 'ci-' + name.replace(/[^\w-]/g, '') + '.png') });

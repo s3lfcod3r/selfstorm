@@ -77,25 +77,32 @@ function pfadPunkte(d) {
   const teile = d.match(/[a-zA-Z]|-?\d*\.?\d+/g) || [];
   let i = 0;
   const zahl = () => parseFloat(teile[i++]);
+  // Zahl der Zahlenpaare pro Befehl. C braucht drei, S und Q zwei, T eines —
+  // wer hier zu viel liest, verschluckt die Zahl des naechsten Befehls und
+  // bekommt eine Unsinnsspanne (ein frueherer Versuch meldete "34" in einem
+  // 24er-Raster, weil der Pin mit einem s-Segment gezeichnet ist).
+  const PAARE = { M: 1, L: 1, H: 0, V: 0, C: 3, S: 2, Q: 2, T: 1 };
   while (i < teile.length) {
     if (/[a-zA-Z]/.test(teile[i])) { befehl = teile[i++]; continue; }
     const rel = befehl === befehl.toLowerCase();
     const px = v => (rel ? x : 0) + v, py = v => (rel ? y : 0) + v;
-    switch (befehl.toUpperCase()) {
-      case 'M': case 'L': {
-        x = px(zahl()); y = py(zahl()); pts.push([x, y]); break;
-      }
-      case 'H': { x = px(zahl()); pts.push([x, y]); break; }
-      case 'V': { y = py(zahl()); pts.push([x, y]); break; }
-      case 'C': case 'S': { for (let k = 0; k < 4; k++) pts.push([px(zahl()), py(zahl())]); x = pts[pts.length - 1][0]; y = pts[pts.length - 1][1]; break; }
-      case 'Q': case 'T': { for (let k = 0; k < 2; k++) pts.push([px(zahl()), py(zahl())]); x = pts[pts.length - 1][0]; y = pts[pts.length - 1][1]; break; }
-      case 'A': { const rx = zahl(), ry = zahl(); zahl(); zahl(); zahl();
-        x = px(zahl()); y = py(zahl()); pts.push([x, y]);
-        // Der Bogen kann bis zu rx/ry ueber seinen Endpunkt hinausreichen.
-        pts.push([x - rx, y - ry], [x + rx, y + ry]); break;
-      }
-      case 'Z': { break; }
-      default: { i++; break; }
+    const B = befehl.toUpperCase();
+    if (B === 'A') {
+      const rx = zahl(), ry = zahl(); zahl(); zahl(); zahl();   // rx ry rotation large sweep
+      x = px(zahl()); y = py(zahl()); pts.push([x, y]);
+      // Der Bogen kann bis zu rx/ry ueber seinen Endpunkt hinausreichen.
+      pts.push([x - rx, y - ry], [x + rx, y + ry]);
+      continue;
+    }
+    if (B === 'Z') { continue; }
+    if (!(B in PAARE)) { i++; continue; }
+    if (B === 'H') { x = px(zahl()); pts.push([x, y]); continue; }
+    if (B === 'V') { y = py(zahl()); pts.push([x, y]); continue; }
+    // M, L, C, S, Q, T koennen mehrere Paare haben; das letzte ist der neue Punkt
+    for (let k = 0; k < PAARE[B]; k++) {
+      const a = px(zahl()), b = py(zahl());
+      pts.push([a, b]);
+      if (k === PAARE[B] - 1) { x = a; y = b; }
     }
   }
   return pts;
@@ -129,6 +136,20 @@ for (const c of CODES) for (const day of [true, false]) {
 }
 // Gegenprobe: der Test muss ein kaputtes Symbol wirklich erwischen
 const kaputt = umrand('<circle cx="90" cy="9" r="4"/>');
+assert.ok(kaputt.hi[0] > 27, 'Gegenprobe: ein Kreis bei cx=90 wird gefunden');
+// Gegenprobe am Parser selbst: ein relatives s-Segment fuehrt den Punkt ab dem
+// letzten Endpunkt weiter. Wer die Zahlen alle vom Ursprung aus rechnet, bekommt
+// hier Werte weit ausserhalb des Rasters — genau der Fehler, der den Standort-Pin
+// mit "35" in einem 24er-Kasten gemeldet hat.
+const rel = pfadPunkte('M12 21.4s7-6.1 7-11');
+assert.equal(rel.length, 3, 'Gegenprobe: M + s ergeben drei Punkte');
+assert.equal(rel[0].join(','), '12,21.4', 'Gegenprobe: Start sitzt');
+assert.ok(rel.every(p => Math.abs(p[0]) <= 26 && Math.abs(p[1]) <= 26),
+  'Gegenprobe: relative Kette bleibt im Raster, Punkte: ' + JSON.stringify(rel));
+// Absolute und relative Schreibweise desselben Bogens muessen denselben Endpunkt geben
+const abs2 = pfadPunkte('M12 21.4S19 15.3 19 10.4')[2];
+assert.ok(Math.abs(abs2[0] - rel[2][0]) < 1e-9 && Math.abs(abs2[1] - rel[2][1]) < 1e-9,
+  'Gegenprobe: S und s fuehren zum selben Punkt (' + abs2 + ' vs ' + rel[2] + ')');
 assert.ok(kaputt.hi[0] > 27, 'Gegenprobe: ein Punkt bei cx=90 wird gefunden');
 
 // ---------- 6) kaputte und fehlende Eingaben ----------
@@ -174,3 +195,46 @@ assert.equal(W.icon('quatsch', true), LEER, 'kein Zahlenwert: kein Bild');
 assert.equal(F.wmoText('quatsch', true)[0], '\u2014', 'kein Zahlenwert: das Ersatz-Zeichen im Wort');
 
 console.log('PASS wxicons');
+
+// ============================================================
+// Die UI-Zeichen (wxicons.ui) — Wind, Nass, Warnung, Standort …
+// Anderer Auftrag als die Wetter-Symbole: sie stehen neben Worten in der
+// Oberflaeche. Ein Emoji neben "Sturm" erklaert dort nichts, wenn das Gerat es
+// einfarbig weiss malt — die Erklaerung traegt das Wort, das Bild ist die Marke.
+// ============================================================
+const NAMEN = ['wind', 'rain', 'gewitter', 'hitze', 'frost', 'schnee', 'nebel',
+  'gefahr', 'standort', 'schloss', 'recht', 'zahnrad', 'tasse'];
+
+// ---------- 8) jedes Zeichen existiert und zeichnet in currentColor ----------
+for (const n of NAMEN) {
+  const s = W.ui(n);
+  assert.ok(s.startsWith('<svg') && s.endsWith('</svg>'), `${n}: ist ein SVG`);
+  assert.ok(s.includes('stroke="currentColor"'), `${n}: nimmt die Textfarbe der Zeile`);
+  assert.ok(s.includes('aria-hidden="true"'), `${n}: Schmuck neben einem Wort`);
+  assert.ok(/<svg[^>]*viewBox="0 0 24 24"/.test(s), `${n}: 24x24 (Textzeile, kein fallender Teil)`);
+  assert.ok(/<path|<circle/.test(s), `${n}: hat Striche`);
+}
+// Ein unbekannter Name bleibt leer: ein falsches Zeichen neben einem Wort ist
+// schlimmer als keines (es erklaert etwas, das nicht dasteht).
+assert.equal(W.ui('quatsch'), '', 'unbekannter Name: leer');
+assert.equal(W.ui(undefined), '', 'kein Name: leer');
+
+// ---------- 9) die Zeichen sind unterscheidbar ----------
+// Frost und Schnee sind derselbe Stern — mit und ohne Kurzarme. Bei 14 px ist
+// das die einzige Unterscheidung, die bleibt.
+assert.notEqual(W.ui('frost'), W.ui('schnee'), 'Frost und Schnee sind verschiedene Bilder');
+assert.ok(W.ui('frost').length > W.ui('schnee').length, 'Frost hat die Kurzarme, Schnee nicht');
+// Wind und Nebel duerfen nicht gleich aussehen (beides horizontale Linien)
+assert.notEqual(W.ui('wind'), W.ui('nebel'), 'Wind und Nebel sind verschiedene Bilder');
+// Kein UI-Zeichen malt eine Ampelfarbe — die Stufe faerbt die Lampe, nicht das Bild
+for (const n of NAMEN)
+  for (const f of farbenVon(W.ui(n)))
+    assert.ok(!AMPEL.includes(f), `${n}: ${f} ist eine Ampelfarbe`);
+
+// ---------- 10) Geometrie im 24x24 ----------
+for (const n of NAMEN) {
+  const u = umrand(W.ui(n));
+  assert.ok(u.lo[0] >= -2.5 && u.lo[1] >= -2.5 && u.hi[0] <= 26.5 && u.hi[1] <= 26.5,
+    `${n}: Umrandung ${u.lo.map(v => v.toFixed(1))}..${u.hi.map(v => v.toFixed(1))} ausserhalb 24x24`);
+}
+console.log('PASS wxicons-ui');

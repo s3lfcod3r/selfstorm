@@ -18,6 +18,20 @@
   const LVNAME=FS.LVWORD||["Ruhig","Ruhig","Beobachten","Warnung","Unwetter"];
   const HAZ={1:"Gewitter/Hagel",2:"Sturm",3:"Starkregen",4:"Hitze",5:"Frost/Glätte",6:"Schnee",7:"Nebel"};
   const ICON={1:"⛈",2:"🌬",3:"💧",4:"🌡",5:"🧊",6:"❄",7:"🌫"};
+  // wxicons.js haengt im Browser an window.SelfStormWx (laedt vor dieser Datei).
+  // DOM-Icons werden daraus gezeichnet (Strichzeichnung in currentColor, auf
+  // jedem Gerat dieselben Farben); ein Emoji malt das Betriebssystem und ist auf
+  // Geraten ohne Farb-Emoji-Schrift ein weisser Umriss. Fehlt wxicons (alter
+  // Cache), bleibt das Emoji als Rueckfall — ein Bild fehlt lieber als keines.
+  const WXI=(typeof SelfStormWx!=="undefined")?SelfStormWx:null;
+  const HICON={1:"gewitter",2:"wind",3:"rain",4:"hitze",5:"frost",6:"schnee",7:"nebel"};
+  const hico=c=>WXI&&WXI.ui&&HICON[c]?`<span class="ui-i" aria-hidden="true">${WXI.ui(HICON[c])}</span>`:(ICON[c]||"");
+  const warnIco=()=>WXI&&WXI.ui?`<span class="ui-i ui-i-warn" aria-hidden="true">${WXI.ui("gefahr")}</span>`:"⚠";
+  // wx-Raster-Index (0..9 aus grid.json) -> WMO-Code + Tag/Nacht, damit das
+  // Wetter-Symbol dasselbe ist wie in der Ampel (8 = klar bei Nacht).
+  const WXC=[[0,1],[2,1],[3,1],[45,1],[51,1],[61,1],[71,1],[95,1],[0,0],[2,1]];
+  const wico=w=>{const e=WXC[w]; if(!e||!WXI||!WXI.icon) return (WX[w]&&WX[w][0])||"";
+    return `<span class="ui-i" aria-hidden="true">${WXI.icon(e[0],e[1]===1)}</span>`;};
   // Wetter je Stunde (grid.json "wx"): Symbol, Name, Flächenfarbe in der Gemeinde-Ansicht
   const WX=[["☀️","sonnig","rgba(244,197,52,.17)"],["⛅","teils bewölkt","rgba(244,197,52,.08)"],["☁️","bewölkt","rgba(157,189,208,.13)"],
     ["🌫","Nebel","rgba(210,220,230,.22)"],["🌦","Nieselregen","rgba(74,144,217,.08)"],["🌧","Regen","rgba(74,144,217,.12)"],
@@ -648,9 +662,9 @@
     grid.points.forEach(p=>{ if(p.lv[idx]>=2){ if(p.lv[idx]>=3) zones++; if(p.hz[idx]) cats.add(p.hz[idx]); } });
     const off=dwdReady?states.filter(f=>dwdLevel(f.properties.id,hourMs[idx])>=2).length:0;
     const parts=[];
-    if(cats.size) parts.push([...cats].sort().map(c=>`<span class="dk-hz">${ICON[c]} ${HAZ[c]}</span>`).join(""));
+    if(cats.size) parts.push([...cats].sort().map(c=>`<span class="dk-hz">${hico(c)} ${HAZ[c]}</span>`).join(""));
     if(zones) parts.push(`<span class="dk-zones"><b>${zones}</b> Warn-Zonen</span>`);
-    if(off) parts.push(`<span class="dk-off">⚠ ${off} ${off===1?"Land":"Länder"} amtlich</span>`);
+    if(off) parts.push(`<span class="dk-off">${warnIco()} ${off} ${off===1?"Land":"Länder"} amtlich</span>`);
     $("[data-sum]").innerHTML=parts.length?parts.join(""):`<span class="dk-calm">🌤 ruhige Lage</span>`;
     $("[data-playhead]").style.left=pct(idx);
     const st=$("[data-strip]"); st.setAttribute("aria-valuemin","0"); st.setAttribute("aria-valuemax",String(hours.length-1));
@@ -699,7 +713,7 @@
           :off.length?off.map(s=>`<button class="dk-row" data-sel="${s.id}" data-go="${nowIdx}">${sq(s.lv)}<span class="dk-rt"><b>${esc(s.name)}</b><small>${esc([...new Set(s.items.map(i=>cap(i.event)))].slice(0,2).join(", "))} · ${areaTxt(Math.max(...s.items.map(i=>i.cells||0)),s.items[0].unit)}</small></span></button>`).join("")
           :dwdFailed?`<div class="dk-empty">DWD-Warnungen gerade nicht abrufbar.</div>`:`<div class="dk-empty">✓ Aktuell keine amtlichen Warnungen.</div>`)+
         `<div class="dk-sec"><span>Brennpunkte · bis ${fmtH(hours.length-1)}</span></div>`+
-        (hs.length?hs.map(s=>`<button class="dk-row" data-sel="${s.id}" data-go="${s.first}">${sq(s.max)}<span class="dk-rt"><b>${esc(s.name)}</b><small>${[...s.hz].sort().map(c=>ICON[c]+" "+HAZ[c]).join(" · ")}</small></span><span class="dk-when-s">${LVNAME[s.max]}<br><small>${fmtH(s.first)}</small></span></button>`).join("")
+        (hs.length?hs.map(s=>`<button class="dk-row" data-sel="${s.id}" data-go="${s.first}">${sq(s.max)}<span class="dk-rt"><b>${esc(s.name)}</b><small>${[...s.hz].sort().map(c=>hico(c)+" "+HAZ[c]).join(" · ")}</small></span><span class="dk-when-s">${LVNAME[s.max]}<br><small>${fmtH(s.first)}</small></span></button>`).join("")
           :`<div class="dk-empty">🌤 Keine Gefahren in Sicht — ruhige Lage in ganz Deutschland.</div>`)+
         `<div class="dk-hint">Tipp: Auf die Karte tippen, um ein Bundesland heranzuzoomen.</div>`;
     }
@@ -715,16 +729,16 @@
     if(g.failed||!g.list.length) return "";
     const t=hourMs[idx], cnt={}, lvc=[0,0,0,0,0], hits=[];
     g.list.forEach((m,i)=>{ const st=gemState(m,idx); lvc[st.lv]++;
-      if(st.wx>=0){ const k=WX[st.wx][0]; cnt[k]=(cnt[k]||0)+1; }
+      if(st.wx>=0){ const k=st.wx; cnt[k]=(cnt[k]||0)+1; }
       const off=dwdReady?gemWarns(m,t):[];
       if(st.lv>=2||off.length) hits.push({i,m,st,off,lvx:Math.max(st.lv,off.reduce((x,a)=>Math.max(x,SEVLV[a.sev]||2),0))}); });
     const n=g.list.length, danger=lvc[2]+lvc[3]+lvc[4];
-    const wxs=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<span class="dk-wx">${k} ${Math.round(v/n*100)} %</span>`).join("");
+    const wxs=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<span class="dk-wx">${wico(+k)} ${Math.round(v/n*100)} %</span>`).join("");
     hits.sort((a,b)=>b.lvx-a.lvx||b.off.length-a.off.length||a.m.name.localeCompare(b.m.name,"de"));
     return `<div class="dk-sec"><span>${n} Gemeinden · ${fmtH(idx)}</span></div>
       ${wxs?`<div class="dk-wxrow">${wxs}</div>`:""}
       <div class="dk-gemcount">${danger?`⚠ <b>${danger}</b> mit Gefahr${lvc[3]+lvc[4]?` (davon <b style="color:${COL[3]}">${lvc[3]+lvc[4]}</b> Warnung)`:""}`:"🌤 keine Gemeinde mit Gefahr"}</div>
-      ${hits.slice(0,6).map(h=>`<button class="dk-row" data-gem="${h.i}">${sq(h.lvx)}<span class="dk-rt"><b>${esc(h.m.name)}</b><small>${esc(h.m.kreis)} · ${h.st.lv>=2?ICON[h.st.hz]+" "+HAZ[h.st.hz]:""}${h.off.length?`${h.st.lv>=2?" · ":""}⚠ ${esc(cap(h.off[0].event))}`:""}</small></span></button>`).join("")}
+      ${hits.slice(0,6).map(h=>`<button class="dk-row" data-gem="${h.i}">${sq(h.lvx)}<span class="dk-rt"><b>${esc(h.m.name)}</b><small>${esc(h.m.kreis)} · ${h.st.lv>=2?hico(h.st.hz)+" "+HAZ[h.st.hz]:""}${h.off.length?`${h.st.lv>=2?" · ":""}⚠ ${esc(cap(h.off[0].event))}`:""}</small></span></button>`).join("")}
       ${hits.length>6?`<div class="dk-hint" style="margin-top:4px;border:0;padding:0">+ ${hits.length-6} weitere — Gemeinde auf der Karte antippen</div>`:""}`;
   }
   function gemHtml(m){
@@ -738,13 +752,13 @@
       cells.push(`<button data-go="${h}" class="${h===idx?"cur":""}${d.getHours()===0?" day":""}" style="background:${bg}" title="${fmtH(h)} · ${w>=0?WX[w][1]:""}${p.t?" · "+p.t[h]+"°":""}${p.lv[h]>=2?" · "+LVNAME[p.lv[h]]+" "+HAZ[p.hz[h]]:""}"></button>`);
     }
     // Wetter der nächsten Stunden in 3-Std-Schritten
-    const steps=[]; for(let h=idx;h<Math.min(n,idx+24);h+=3){ const w=p.wx?p.wx[h]:-1; steps.push(`<div class="dk-hr"><small>${pad2(new Date(hourMs[h]).getHours())}</small><span>${p.lv[h]>=2?ICON[p.hz[h]]:(w>=0?WX[w][0]:"–")}</span><b>${p.t?p.t[h]+"°":""}</b></div>`); }
+    const steps=[]; for(let h=idx;h<Math.min(n,idx+24);h+=3){ const w=p.wx?p.wx[h]:-1; steps.push(`<div class="dk-hr"><small>${pad2(new Date(hourMs[h]).getHours())}</small><span>${p.lv[h]>=2?hico(p.hz[h]):(w>=0?wico(w):"–")}</span><b>${p.t?p.t[h]+"°":""}</b></div>`); }
     return `<div class="dk-selhead">
         <div><div class="dk-selname">${esc(m.name)}</div><div class="dk-selnow">${esc(m.kreis)} · ${esc(stateById(selected).properties.name)}</div></div>
         <button class="dk-x" data-gemclose aria-label="Zurück zum Bundesland">✕</button>
       </div>
       <div class="dk-gemnow">
-        <span class="dk-gemicon">${st.lv>=2?ICON[st.hz]:(st.wx>=0?WX[st.wx][0]:"🌤")}</span>
+        <span class="dk-gemicon">${st.lv>=2?hico(st.hz):(st.wx>=0?wico(st.wx):"")}</span>
         <div><b>${st.t!=null?st.t+"°":""} ${st.wx>=0?WX[st.wx][1]:""}</b><br><small>${fmtH(idx)} Uhr${st.lv>=2?` · <span style="color:${COL[st.lv]}">${LVNAME[st.lv]}: ${HAZ[st.hz]}</span>`:" · keine Gefahr"}</small></div>
       </div>
       <div class="dk-hours">${steps.join("")}</div>
@@ -759,7 +773,7 @@
       <div class="dk-cells">${cells.join("")}</div>
       <div class="dk-cells-ax"><span>jetzt</span><span>${fmtH(n-1)}</span></div>
       <p class="dk-verdict">${max>=2
-        ?`Höchste Stufe <b style="color:${COL[max]}">${LVNAME[max]}</b> — ${[...hz].sort().map(c=>ICON[c]+" "+HAZ[c]).join(", ")}. Erstmals ${fmtH(first)} Uhr, insgesamt ${cnt} Std betroffen.`
+        ?`Höchste Stufe <b style="color:${COL[max]}">${LVNAME[max]}</b> — ${[...hz].sort().map(c=>hico(c)+" "+HAZ[c]).join(", ")}. Erstmals ${fmtH(first)} Uhr, insgesamt ${cnt} Std betroffen.`
         :"Die Wettermodelle sehen hier bis zum Ende der Vorhersage keine Gefahr. 🌤"}</p>
       <div class="dk-hint">Vorhersage aus dem Modellraster (~20 km) · Warnungen gemeindegenau vom DWD.</div>`;
   }
@@ -776,7 +790,7 @@
     const dwdNow=dwdReady?dwdActive(id,t):[];
     return `<div class="dk-selhead">
         <div><div class="dk-selname">${esc(f.properties.name)}</div>
-        <div class="dk-selnow">${sq(curLv)} ${fmtH(idx)}: <b>${LVNAME[curLv]}</b>${curHz.length?" · "+curHz.map(c=>ICON[c]+" "+HAZ[c]).join(", "):""}</div></div>
+        <div class="dk-selnow">${sq(curLv)} ${fmtH(idx)}: <b>${LVNAME[curLv]}</b>${curHz.length?" · "+curHz.map(c=>hico(c)+" "+HAZ[c]).join(", "):""}</div></div>
         <button class="dk-x" data-close aria-label="Auswahl schließen">✕</button>
       </div>
       ${gemSummaryHtml()}
@@ -792,7 +806,7 @@
       <div class="dk-cells">${cells.join("")}</div>
       <div class="dk-cells-ax"><span>jetzt</span><span>${fmtH(n-1)}</span></div>
       <p class="dk-verdict">${max>=2
-        ?`Höchste Stufe <b style="color:${COL[max]}">${LVNAME[max]}</b> — ${[...hz].sort().map(c=>ICON[c]+" "+HAZ[c]).join(", ")}. Erstmals ${fmtH(first)} Uhr, insgesamt ${cnt} Std betroffen.`
+        ?`Höchste Stufe <b style="color:${COL[max]}">${LVNAME[max]}</b> — ${[...hz].sort().map(c=>hico(c)+" "+HAZ[c]).join(", ")}. Erstmals ${fmtH(first)} Uhr, insgesamt ${cnt} Std betroffen.`
         :"Die Wettermodelle sehen hier bis zum Ende der Vorhersage keine Gefahr. 🌤"}</p>
       <div class="dk-hint">Gemeinde auf der Karte antippen für Details · Kästchen antippen springt zur Stunde.</div>`;
   }
@@ -893,10 +907,10 @@
     let next=-1; for(let h=Math.max(idx+1,nowIdx);h<hours.length;h++) if(p.lv[h]>=2){ next=h; break; }
     hoverPt=null;
     tip.innerHTML=`<b>${esc(m.name)}</b> <small class="dk-tip-k">${esc(m.kreis)}</small>
-      <div class="dk-tip-wx">${st.wx>=0?WX[st.wx][0]+" "+WX[st.wx][1]:""}${st.t!=null?" · "+st.t+"°":""}</div>
-      ${st.lv>=2?`<div>${sq(st.lv)} ${ICON[st.hz]||""} ${HAZ[st.hz]||"Gefahr"} · ${LVNAME[st.lv]}</div>`:""}
+      <div class="dk-tip-wx">${st.wx>=0?wico(st.wx)+" "+WX[st.wx][1]:""}${st.t!=null?" · "+st.t+"°":""}</div>
+      ${st.lv>=2?`<div>${sq(st.lv)} ${hico(st.hz)} ${HAZ[st.hz]||"Gefahr"} · ${LVNAME[st.lv]}</div>`:""}
       ${off.length?`<div class="dk-tip-off">⚠ amtlich: ${esc([...new Set(off.map(a=>cap(a.event)))].slice(0,2).join(", "))}</div>`:""}
-      <div class="dk-tip-src">${st.lv<2?(next>=0?`nächste Gefahr: ${ICON[p.hz[next]]} ${HAZ[p.hz[next]]} ${fmtH(next)}`:"keine Gefahr in Sicht"):""}</div>`;
+      <div class="dk-tip-src">${st.lv<2?(next>=0?`nächste Gefahr: ${hico(p.hz[next])} ${HAZ[p.hz[next]]} ${fmtH(next)}`:"keine Gefahr in Sicht"):""}</div>`;
     placeTip(x,y);
   }
   function showTip(id,x,y){
@@ -910,7 +924,7 @@
       ? warns.filter(w=>isActive(w,t)&&w.parts.some(p=>lon>=p.b[0]&&lon<=p.b[2]&&lat>=p.b[1]&&lat<=p.b[3]&&inGeomHoles(lon,lat,p.g)))
       : dwdActive(id,t);
     tip.innerHTML=`<b>${esc(f.properties.name)}</b>
-      <div>${lv>=2?`${sq(lv)} ${ICON[hz]||""} ${HAZ[hz]||"Gefahr"} · ${LVNAME[lv]}`:"🌤 hier ruhig"}</div>
+      <div>${lv>=2?`${sq(lv)} ${hico(hz)} ${HAZ[hz]||"Gefahr"} · ${LVNAME[lv]}`:"hier ruhigig"}</div>
       ${off.length?`<div class="dk-tip-off">⚠ amtlich${dwdSrc==="geo"?" hier":""}: ${esc([...new Set(off.map(a=>cap(a.event)))].slice(0,2).join(", "))}</div>`:""}`;
     tip.hidden=false;
     const tw=tip.offsetWidth, th=tip.offsetHeight;
