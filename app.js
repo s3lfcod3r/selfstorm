@@ -105,7 +105,7 @@
     examples.innerHTML="";
     ex.forEach(h=>{
       const c=document.createElement("button");
-      c.className="chip"; c.innerHTML=`${h.name} <small>${h.sub}</small>`;
+      c.className="chip"; c.innerHTML=`${escapeHtml(h.name)} <small>${escapeHtml(h.sub)}</small>`;
       c.onclick=()=>addLocation(h); examples.appendChild(c);
     });
   }
@@ -721,7 +721,7 @@
       // Gleiches Regenzeichen wie in den Tageskarten: es steht fuer den
       // Niederschlag dieser Stunde. Das mm-Feld dahinter behaelt seinen Text —
       // "0 mm" ist etwas anderes als "nichts", und dafuer waere ein Bild zu viel.
-      lab.innerHTML=`<b>${row[0]}</b> · ${Math.round(row[1])}° · <span class="ui-i" aria-hidden="true">${UI("rain")}</span> ${row[2]} %${row[3]>0?" · "+row[3]+" mm":""}`;
+      lab.innerHTML=`<b>${escapeHtml(row[0])}</b> · ${Math.round(row[1])}° · <span class="ui-i" aria-hidden="true">${UI("rain")}</span> ${escapeHtml(row[2])} %${row[3]>0?" · "+row[3]+" mm":""}`;
       lab.style.transform=`translateX(${x>70?"-100%":x<30?"0":"-50%"})`;
     };
     box.addEventListener("pointermove",show);
