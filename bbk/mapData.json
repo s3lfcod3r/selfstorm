@@ -1,1 +1,1 @@
-[]
+[{"id":"mow.DE-NI-OS-W100-20261226-000","version":23,"startDate":"2026-12-26T21:13:39+01:00","severity":"Minor","urgency":"Immediate","type":"Alert","i18nTitle":{"de":"Großbrand (Stufe 1) - Stadt Osnabrück","en":"Conflagration","ar":"حريق كبير","es":"Gran incendio","fr":"Incendie de grande ampleur","pl":"Pożar wielkopowierzchniowy","ru":"Крупный пожар","tr":"Büyük yangın"},"transKeys":{"event":"BBK-EVC-034"}}]
