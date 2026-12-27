@@ -173,9 +173,29 @@
   .status-word{font-size:1.16rem;font-weight:800;letter-spacing:.03em;text-transform:uppercase;white-space:nowrap}
   .status-loc{flex:1;min-width:0;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .status-loc small{color:var(--muted);font-weight:400;margin-left:6px}
-  /* Auf dem Handy ist der Ort die Hauptsache, nicht die Region. */
+  /* Auf dem Handy ist der Ort die Hauptsache: nur Punkt und Name. Der Stufenname
+     bleibt im HTML für Vorlesefunktion und am Desktop sichtbar. */
+  @media(max-width:520px){
+    .status{gap:10px;padding-left:15px;padding-right:15px}
+    .status .status-word.warning-word{display:none}
+    .status .lamp{width:13px;height:13px}
+    .status-loc{font-size:1.08rem}
+    /* Die kompakten Ortskarten stehen ohne den gelben Uebersichts-Kasten. */
+    #band{display:none!important}
+  }
   @media(max-width:480px){.status-loc small{display:none}}
   .status .remove{position:static;flex:none;margin-left:auto}
+  /* Jede Ortskarte hat ihren eigenen Einklapp-Knopf. Ort und Ampel bleiben
+     sichtbar; nur die Detailzeilen darunter werden ausgeblendet. */
+  .card-toggle{
+    flex:none;width:34px;height:34px;padding:0;border:1px solid var(--border);
+    border-radius:9px;background:transparent;color:var(--muted);cursor:pointer;
+    font-size:1.25rem;line-height:1;display:inline-grid;place-items:center;
+  }
+  .card-toggle:hover{color:var(--text);border-color:var(--teal)}
+  .card.collapsed .status{border-bottom:0}
+  .card.collapsed>:not(.status){display:none!important}
+  .card.collapsed .trv-wrap{display:none}
   .now-line{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:7px}
   .now-temp{font-size:1.6rem;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
   .now-wx{font-size:.95rem;font-weight:600;display:inline-flex;align-items:center;gap:6px}

@@ -10,6 +10,16 @@
 // Bei einem neuen Deploy CACHE_NAME (VERSION) hochsaetzen; der activate-
 // Handler unten raumt alte Caches beim naechsten Oeffnen auf.
 
+// v21: app.js — die gelbe Uebersicht nennt auf dem Desktop alle Ortsnamen
+// mit ihrer Ampelfarbe, nicht nur die eine hoechste Warnung.
+// v20: index.html — der gelbe Uebersichts-Kasten ist auf dem Handy ausgeblendet;
+// die kompakten Orts-Karten mit Punkt und Name bleiben sichtbar.
+// v19: index.html — auf schmalen Handy-Bildschirmen steht in der Orts-Zeile
+// nur Punkt und Name; der Ampeltext bleibt am Desktop sichtbar.
+// v18: app.js und index.html — jede Orts-Karte hat ihren eigenen
+// Einklapp-Knopf. Ort und Ampel bleiben sichtbar, nur die Details werden ausgeblendet.
+// v17: app.js — beim Hinzufuegen oder Entfernen eines Ortes bleiben die
+// bereits geladenen Karten erhalten, statt auf "Lade Wetterdaten..." zurueckzufallen.
 // v9: der Ansichten-Umschalter waechst von fuenf auf zehn Lesarten. Keine neue
 // Datei (app.js bleibt unveraendert, es liest TR.ANSICHTEN), aber index.html
 // und trend.js sind geaendert — neue Version, damit ein offener Tab nicht das
@@ -22,7 +32,7 @@
 // v6: hazards.js — "starker Schneefall" (Lv3) verlangt jetzt eine Menge als
 // Beleg. Die Heuristik liegt im Shell-Cache, ohne neuen Stand rechneten offene
 // Tabs weiter mit der alten Stufe (derselbe Fall wie bei 0.9.1).
-const VERSION = "selfstorm-v16";
+const VERSION = "selfstorm-v21";
 const SHELL_CACHE = VERSION + "-shell";
 const RUNTIME_CACHE = VERSION + "-runtime";
 

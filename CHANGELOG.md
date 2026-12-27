@@ -5,6 +5,21 @@ Neueste Version zuerst. Die Versionsnummern wurden nachträglich aus der Git-His
 
 ---
 
+## 0.9.22 · Dezember 2026
+- 🇩🇪 **Alle Städte mit der höchsten Stufe in der gelben Zusammenfassung genannt**: Bei mehreren Orten mit derselben höchsten Ampelstufe erscheinen alle diese Namen mit Komma und „und“ vor dem letzten. Orte mit einer anderen Stufe oder ohne Daten stehen in einer eigenen Zeile, damit keine Warnstufe falsch zugeordnet wird. Gefahr, Zeitpunkt und Sprung zur höchsten Warnung bleiben erhalten. Am Desktop mit Hamburg und Berlin geprüft; der Kasten bleibt auf dem Handy ausgeblendet.
+
+## 0.9.21 · Dezember 2026
+- 🇩🇪 **Gelber Übersichtskasten auf dem Handy ausgeblendet**: Bis 520 px Breite bleibt nur die kompakte Liste mit Punkt und Ortsnamen. Am Computer bleibt die Übersicht mit der wichtigsten Warnung sichtbar. Im Handy-Browser geprüft; Orts-Karten und Einklappen bleiben unverändert.
+
+## 0.9.20 · Dezember 2026
+- 🇩🇪 **Mehr Platz für Ortsnamen auf dem Handy**: Bis 520 px Breite steht in der Kopfzeile nur der kleinere farbige Punkt und der Ort; „Beobachten“, „Warnung“ und „Unwetter“ werden dort nicht mehr angezeigt. Am Computer bleibt der Ampeltext unverändert. Lade- und Fehlerhinweise bleiben ebenfalls sichtbar. Mit zwei Orten und Handy-Bildschirm geprüft.
+
+## 0.9.19 · Dezember 2026
+- 🇩🇪 **Jede Orts-Karte lässt sich einzeln einklappen**: In der Kopfzeile steht jetzt ein Knopf mit **−** beziehungsweise **+**. Eingeklappt bleiben Ort und Ampel sichtbar; nur die Details dieser einen Karte verschwinden. Die anderen Orte bleiben unabhängig geöffnet. Auch „Aktualisieren“ behält das Einklappen bei. Im Browser mit zwei Orten geprüft.
+
+## 0.9.18 · Dezember 2026
+- 🇩🇪 **Ortswechsel setzte die übrigen Karten zurück**: Beim Hinzufügen oder Entfernen eines Ortes baute `render()` alle Karten neu und stellte sie auf „Lade Wetterdaten…“, obwohl danach nur der neue Ort neu geladen wurde. Vorhandene Karten bleiben jetzt erhalten; nur fehlende Karten werden angelegt und entfernte entfernt. Auch geöffnete Details und geladene Wetterdaten bleiben so stehen. Im Browser mit Hinzufügen und Entfernen zweier Orte geprüft, ohne „Aktualisieren“.
+
 ## Unveröffentlicht
 - 🇬🇺 **Consistent HTML escaping in the last two spots** — a grep over app.js, sw.js and map/dekarte.js found no eval() and no document.write, but 24 innerHTML uses; almost all run through escapeHtml(). Two did not: the example chips (line 108, static values — made consistent with the search-result chips) and the rain sparkline label (line 724, values straight from the API JSON, now escaped like everywhere else). Defense in depth; no known exploit path.
 - 🇩🇪 **Einheitliches HTML-Escaping an den letzten beiden Stellen** — ein Grep über app.js, sw.js und map/dekarte.js fand kein eval() und kein document.write, aber 24 innerHTML-Stellen; fast alle laufen durch escapeHtml(). Zwei taten es nicht: die Beispiel-Chips (Zeile 108, statische Werte — konsistent zu den Suchtreffer-Chips gemacht) und das Regen-Sparkline-Label (Zeile 724, Werte direkt aus dem API-JSON, jetzt wie überall geescapt). Defense in depth; kein bekannter Ausnutzungspfad.

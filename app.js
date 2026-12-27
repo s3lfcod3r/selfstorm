@@ -245,20 +245,22 @@
       stampUpdate();
     }catch(e){
       console.error("SelfStorm:",e);
-      el.className="card lv-0 failed";
+      const collapsed=el.classList.contains("collapsed");
+      el.className="card lv-0 failed"+(collapsed?" collapsed":"");
       cardLevels.set(id(loc),0); cardPeak.delete(id(loc)); setAlertStatus(); applySort();
       el.innerHTML=statusHtml(loc,0,null,false)+cardHeadHtml("Daten nicht abrufbar",null,null,false)+
         `<div class="err">Konnte die Wetterdaten gerade nicht laden. Später erneut „Aktualisieren".</div>`;
-      attachRemove(el,loc);
+      attachCardControls(el,loc);
     }
   }
 
   function paintCard(el, loc, a, dwd, con, norm, tr){
+    const collapsed=el.classList.contains("collapsed");
     const dwdLvl=(dwd&&dwd.level)||0, lvl=Math.max(a.peak, dwdLvl);
     const verdict=(dwd&&dwd.items&&dwd.items.length && dwdLvl>=a.peak)
       ? `Amtliche Warnung: ${escapeHtml(cap(dwd.items[0].event))} — Hinweise im Kasten oben.`
       : verdictText(a);
-    el.className="card lv-"+lvl;
+    el.className="card lv-"+lvl+(collapsed?" collapsed":"");
     cardLevels.set(id(loc),lvl);
     cardPeak.set(id(loc),{lvl,cid:cssId(loc),name:loc.name,
       label:(dwdLvl>=a.peak&&dwd.items&&dwd.items.length)?cap(dwd.items[0].event):a.peakLabel,
@@ -272,7 +274,7 @@
       +trendSec(loc, tr)
       +`<div class="more" hidden>${trendHtml(a, norm, loc)}${sparkSection(norm)}${sunWindHtml(norm)}${detailsHtml(norm, a, con, dwd)}</div>`
       +detailsFooterHtml();
-    attachRemove(el,loc);
+    attachCardControls(el,loc);
     el.querySelectorAll("[data-spk]").forEach(wireSpark);
     el.querySelectorAll("[data-trend]").forEach(wireTrend);
     wireTrv(el);
@@ -330,8 +332,9 @@
     const glow=a?`;box-shadow:0 0 10px ${col}`:"";
     return `<div class="status" style="${bg}">
         <span class="lamp" style="background:${col}${glow}" aria-hidden="true"></span>
-        <b class="status-word" style="color:${col}">${word}</b>
-        <span class="status-loc">${escapeHtml(loc.name)}${loc.sub?`<small>${escapeHtml(loc.sub)}</small>`:""}</span>
+        <b class="status-word${a?" warning-word":""}" style="color:${col}">${word}</b>
+        <span class="status-loc" aria-label="${a?`${escapeHtml(loc.name)}, ${escapeHtml(word)}`:escapeHtml(loc.name)}">${escapeHtml(loc.name)}${loc.sub?`<small>${escapeHtml(loc.sub)}</small>`:""}</span>
+        <button class="card-toggle" type="button" data-card-toggle aria-expanded="true" title="Ort einklappen" aria-label="Ort einklappen">−</button>
         ${trvGearHtml()}
         <button class="remove" title="Ort entfernen" aria-label="Ort entfernen" data-x>✕</button>
       </div>`;
@@ -764,6 +767,29 @@
   function attachRemove(el,loc){
     const b=el.querySelector("[data-x]"); if(b) b.onclick=()=>removeLocation(loc);
   }
+  function attachCardControls(el,loc){
+    attachRemove(el,loc);
+    const b=el.querySelector("[data-card-toggle]");
+    if(!b) return;
+    const paint=()=>{
+      const collapsed=el.classList.contains("collapsed");
+      b.textContent=collapsed?"+":"−";
+      b.setAttribute("aria-expanded",String(!collapsed));
+      const label=collapsed?"Ort einblenden":"Ort einklappen";
+      b.title=label; b.setAttribute("aria-label",label);
+    };
+    b.onclick=()=>{
+      const collapsed=el.classList.toggle("collapsed");
+      if(collapsed){
+        const menu=el.querySelector("[data-trv-menu]");
+        if(menu) menu.hidden=true;
+        const gear=el.querySelector("[data-trv-gear]");
+        if(gear) gear.setAttribute("aria-expanded","false");
+      }
+      paint();
+    };
+    paint();
+  }
 
   // ---------- Sortierung ----------
   // "Nach Warnstufe" verschiebt die vorhandenen Karten-Knoten im DOM statt die
@@ -800,15 +826,26 @@
     if(hint) hint.textContent=has?"Weitere Orte? Einfach oben suchen.":"Tipp: Ort oder Postleitzahl, auch mehrere. Beispiele:";
     if(examples) examples.hidden=has||(q.value||"").trim().length>0;
     if(!has){ list.innerHTML=""; exampleChips(); setAlertStatus(); return; }
-    list.innerHTML=locations.map(loc=>
-      `<div class="card lv-0 loading" id="card-${cssId(loc)}" data-key="${id(loc)}">
-         ${statusHtml(loc,0,null,true)}${cardHeadHtml('',null,null,true)}
-       </div>`).join("");
+    // Vorhandene Karten bleiben stehen: nur fehlende Orte neu anlegen und
+    // entfernte Orte entfernen. Geladene Daten und aufgeklappte Details gehen
+    // so nicht beim Hinzufügen oder Entfernen verloren.
+    const vorhanden=new Map([...list.children].map(el=>[el.dataset.key,el]));
+    const gewuenscht=new Set(locations.map(id));
+    [...list.children].forEach(el=>{ if(!gewuenscht.has(el.dataset.key)) el.remove(); });
+    locations.forEach(loc=>{
+      if(vorhanden.has(id(loc))) return;
+      const el=document.createElement("div");
+      el.className="card lv-0 loading";
+      el.id="card-"+cssId(loc);
+      el.dataset.key=id(loc);
+      el.innerHTML=`${statusHtml(loc,0,null,true)}${cardHeadHtml('',null,null,true)}`;
+      list.appendChild(el);
+    });
     locations.forEach(attachHeadRemove);
     applySort();
   }
   function attachHeadRemove(loc){
-    const el=document.getElementById("card-"+cssId(loc)); attachRemove(el,loc);
+    const el=document.getElementById("card-"+cssId(loc)); attachCardControls(el,loc);
   }
 
   function refreshAll(){ locations.forEach(loadOne); }
@@ -862,14 +899,27 @@
     // Ohne Ort oder solange alle Karten noch laden: nichts behaupten.
     if(!total||!known){ band.hidden=true; band.innerHTML=""; return; }
     const head=top||any, lvl=top?top.lvl:1;
+    // Die Warnstufe gehört nur den Orten, die sie wirklich haben. Weitere
+    // Stufen und noch fehlende Daten stehen in einer eigenen Zeile darunter.
+    const warningNames=locations.filter(l=>{
+      const p=cardPeak.get(id(l)); return p&&p.lvl===lvl;
+    });
+    const names=warningNames.map((l,i)=>{
+      const trenn=i===warningNames.length-1&&i>0?" und ":(i?", ":"");
+      return trenn+`<span style="color:${lvCol(lvl)}">${escapeHtml(l.name)}</span>`;
+    }).join("");
     const parts=[];
     [4,3,2].forEach(l=>{ if(cnt[l]) parts.push(`<b style="color:${lvCol(l)}">${cnt[l]} ${escapeHtml(lvWord(l))}</b>`); });
     if(cnt[0]+cnt[1]) parts.push(`${cnt[0]+cnt[1]} ruhig`);
     if(known<total) parts.push(`${total-known} ohne Daten`);
     band.hidden=false;
     band.style.setProperty("--c",lvCol(lvl));
+    const otherNames=locations.filter(l=>{
+      const p=cardPeak.get(id(l)); return !p||p.lvl!==lvl;
+    }).map(l=>escapeHtml(l.name));
     band.innerHTML=`<span class="band-lamp" aria-hidden="true"></span>`
-      +`<span class="band-main"><b>${escapeHtml(lvWord(lvl))}</b> in ${escapeHtml(head.name)}`
+      +`<span class="band-main"><b>${escapeHtml(lvWord(lvl))}</b> in ${names}`
+      +(otherNames.length?`<span class="band-x"> weitere Orte: ${otherNames.join(", ")}</span>`:"")
       +(top&&top.label?` <span class="band-x">${escapeHtml(top.label)}${top.time?" ab "+fmtShort(top.time):""}</span>`:"")
       +(total>1?`<span class="band-sum">${parts.join(" · ")}</span>`:"")
       +`</span>`
