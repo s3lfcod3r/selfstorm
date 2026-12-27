@@ -9,6 +9,10 @@
   // Timeout fuer alle Aussendaten (Open-Meteo, Suche, PLZ) — wie beim DWD-Abruf.
   // Haengt ein Dienst, bleibt eine Karte nicht ewig auf "Laedt …" stehen.
   const TO=12000;
+  // Im geöffneten Browser alle 15 Minuten frisch abrufen. Kein Timer im
+  // Hintergrund: Browser und Handy können ihn dort ohnehin anhalten.
+  const AUTO_REFRESH=15*60*1000;
+  let refreshTimer=null, refreshRunning=null, refreshQueued=false;
   // Trend-Fenster ab Tag 5 (Index 4) bis Tag 12. Bewusst kein Ampelbereich:
   // die Ampel endet bei 72 Stunden. TREND_MODELS sind die zwei Modelle, die
   // wirklich bis Tag 12 reichen — ICON liefert nur 7, GEM 9 Tage (gemessen
@@ -225,6 +229,8 @@
   async function loadOne(loc){
     const el=document.getElementById("card-"+cssId(loc));
     if(!el) return;
+    const hadData=!!el.querySelector("[data-det]");
+    el.querySelectorAll(".refresh-note").forEach(n=>n.remove());
     el.classList.add("loading");
     try{
       const p=new URLSearchParams({latitude:loc.lat,longitude:loc.lon,
@@ -241,21 +247,35 @@
       const norm=normalizeFc(fc);
       const a=FS.analyze(norm, nowIndex((norm.hourly&&norm.hourly.time)||[]));
       const con=votesFrom(fc);
+      // Nach dem Aussenda abruf kann der Ort zwischenzeitlich entfernt worden sein.
+      if(!locations.some(l=>id(l)===id(loc))) return;
       paintCard(el, loc, a, dwd, con, norm, tr);
       stampUpdate();
     }catch(e){
       console.error("SelfStorm:",e);
-      const collapsed=el.classList.contains("collapsed");
-      el.className="card lv-0 failed"+(collapsed?" collapsed":"");
-      cardLevels.set(id(loc),0); cardPeak.delete(id(loc)); setAlertStatus(); applySort();
-      el.innerHTML=statusHtml(loc,0,null,false)+cardHeadHtml("Daten nicht abrufbar",null,null,false)+
-        `<div class="err">Konnte die Wetterdaten gerade nicht laden. Später erneut „Aktualisieren".</div>`;
-      attachCardControls(el,loc);
+      if(!locations.some(l=>id(l)===id(loc))) return;
+      if(!hadData){
+        const collapsed=el.classList.contains("collapsed");
+        el.className="card lv-0 failed"+(collapsed?" collapsed":"");
+        cardLevels.set(id(loc),0); cardPeak.delete(id(loc)); setAlertStatus(); applySort();
+        el.innerHTML=statusHtml(loc,0,null,false)+cardHeadHtml("Daten nicht abrufbar",null,null,false)+
+          `<div class="err">Konnte die Wetterdaten gerade nicht laden. Später erneut „Aktualisieren".</div>`;
+        attachCardControls(el,loc);
+      }else{
+        el.classList.remove("loading");
+        el.querySelectorAll(".refresh-note").forEach(n=>n.remove());
+        const note=document.createElement("div");
+        note.className="refresh-note err";
+        note.textContent="Aktualisieren gerade nicht möglich. Die bisher angezeigten Wetterdaten bleiben stehen.";
+        const status=el.querySelector(".status");
+        if(status) status.insertAdjacentElement("afterend",note); else el.appendChild(note);
+      }
     }
   }
 
   function paintCard(el, loc, a, dwd, con, norm, tr){
     const collapsed=el.classList.contains("collapsed");
+    const detailsOpen=el.querySelector("[data-det]")?.getAttribute("aria-pressed")==="true";
     const dwdLvl=(dwd&&dwd.level)||0, lvl=Math.max(a.peak, dwdLvl);
     const verdict=(dwd&&dwd.items&&dwd.items.length && dwdLvl>=a.peak)
       ? `Amtliche Warnung: ${escapeHtml(cap(dwd.items[0].event))} — Hinweise im Kasten oben.`
@@ -272,8 +292,8 @@
     el.innerHTML=statusHtml(loc, lvl, a, false)+dwdHtml(dwd, loc)+cardHeadHtml(verdict, a, norm, false)+nowcastHtml(norm)
       +outlookSec(a, dwd)
       +trendSec(loc, tr)
-      +`<div class="more" hidden>${trendHtml(a, norm, loc)}${sparkSection(norm)}${sunWindHtml(norm)}${detailsHtml(norm, a, con, dwd)}</div>`
-      +detailsFooterHtml();
+      +`<div class="more"${detailsOpen?"":" hidden"}>${trendHtml(a, norm, loc)}${sparkSection(norm)}${sunWindHtml(norm)}${detailsHtml(norm, a, con, dwd)}</div>`
+      +detailsFooterHtml(detailsOpen);
     attachCardControls(el,loc);
     el.querySelectorAll("[data-spk]").forEach(wireSpark);
     el.querySelectorAll("[data-trend]").forEach(wireTrend);
@@ -543,9 +563,9 @@
       +(confTxt?`<b>Vertrauen: ${confTxt}</b> · `:"")
       +modelTxt+` · ${(!dwd || dwd.unknown) ? 'Amtliche Warnungen nicht abrufbar' : (hasDwd ? 'amtliche Warnung liegt vor' : 'keine amtliche Warnung')}</div>`;
   }
-  function detailsFooterHtml(){
+  function detailsFooterHtml(open=false){
     return `<div class="det-foot">
-      <button class="det-toggle" data-det aria-pressed="false"><span class="sw"></span> <span data-lbl>Mehr anzeigen</span></button>
+      <button class="det-toggle" data-det aria-pressed="${open}"><span class="sw"></span> <span data-lbl>${open?"Weniger anzeigen":"Mehr anzeigen"}</span></button>
       <span class="det-hint">Verlauf, Temperatur, Wind &amp; Zahlen</span></div>`;
   }
   function detailsHtml(fc, a, con, dwd){
@@ -848,7 +868,23 @@
     const el=document.getElementById("card-"+cssId(loc)); attachCardControls(el,loc);
   }
 
-  function refreshAll(){ locations.forEach(loadOne); }
+  function refreshAll(){
+    if(refreshRunning){ refreshQueued=true; return refreshRunning; }
+    refreshQueued=false;
+    refreshRunning=Promise.all(locations.map(loc=>loadOne(loc))).finally(()=>{
+      refreshRunning=null;
+      if(refreshQueued){ refreshQueued=false; refreshAll(); }
+    });
+    return refreshRunning;
+  }
+  function autoRefresh(){
+    if(document.hidden) return;
+    refreshAll().catch(()=>{});
+  }
+  function startAutoRefresh(){
+    if(refreshTimer) clearInterval(refreshTimer);
+    refreshTimer=setInterval(autoRefresh,AUTO_REFRESH);
+  }
   function stampUpdate(){
     const d=new Date();
     updated.textContent="Stand: "+d.toLocaleString("de-DE",{weekday:"short",hour:"2-digit",minute:"2-digit"})+" Uhr";
@@ -983,4 +1019,8 @@
   // ---------- Init ----------
   render();
   if(locations.length) refreshAll();
+  startAutoRefresh();
+  document.addEventListener("visibilitychange",()=>{
+    if(!document.hidden) autoRefresh();
+  });
 })();

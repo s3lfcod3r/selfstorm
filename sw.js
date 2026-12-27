@@ -10,6 +10,12 @@
 // Bei einem neuen Deploy CACHE_NAME (VERSION) hochsaetzen; der activate-
 // Handler unten raumt alte Caches beim naechsten Oeffnen auf.
 
+// v24: app.js — nach einem Aussenda abruf prüfen, ob der Ort noch existiert;
+// entfernen während des Ladens kann keine alte Warnung wieder erzeugen.
+// v23: index.html — die Version steht jetzt in der Fusszeile neben Impressum
+// und Datenschutz; der Fehlerhinweis bleibt auch bei eingeklappten Karten sichtbar.
+// v22: app.js — im geoeffneten Browser automatische Aktualisierung beim Start
+// und alle 15 Minuten; geoeffnete Details bleiben dabei erhalten.
 // v21: app.js — die gelbe Uebersicht nennt auf dem Desktop alle Ortsnamen
 // mit ihrer Ampelfarbe, nicht nur die eine hoechste Warnung.
 // v20: index.html — der gelbe Uebersichts-Kasten ist auf dem Handy ausgeblendet;
@@ -32,7 +38,7 @@
 // v6: hazards.js — "starker Schneefall" (Lv3) verlangt jetzt eine Menge als
 // Beleg. Die Heuristik liegt im Shell-Cache, ohne neuen Stand rechneten offene
 // Tabs weiter mit der alten Stufe (derselbe Fall wie bei 0.9.1).
-const VERSION = "selfstorm-v21";
+const VERSION = "selfstorm-v24";
 const SHELL_CACHE = VERSION + "-shell";
 const RUNTIME_CACHE = VERSION + "-runtime";
 

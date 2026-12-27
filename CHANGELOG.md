@@ -5,6 +5,15 @@ Neueste Version zuerst. Die Versionsnummern wurden nachträglich aus der Git-His
 
 ---
 
+## 0.9.25 · Dezember 2026
+- 🇩🇪 **Entfernen während des automatischen Ladens abgesichert**: Wenn ein Ort während eines Wetterabrufs entfernt wird, schreiben die zurückkommenden Daten und Warnungen ihn nicht wieder in die Übersicht. Die Versionsanzeige in der Fußzeile zeigt diese neue Version. Im Browser und in der Projektprüfung kontrollier t; nichts hochgeladen.
+
+## 0.9.24 · Dezember 2026
+- 🇩🇪 **Version sichtbar in der Fußzeile**: Unter „Impressum · Datenschutz“ steht jetzt die aktuell ausgelieferte Version. Damit erkennst du auf dem Handy und am Computer sofort, welche SelfStorm-Version geladen ist. Der Fehlerhinweis bei eingeklappten Karten bleibt ebenfalls sichtbar. Im Browser geprüft; nichts hochgeladen.
+
+## 0.9.23 · Dezember 2026
+- 🇩🇪 **Wetter aktualisiert sich automatisch**: Im geöffneten Browser werden die gespeicherten Orte beim Start und alle 15 Minuten neu geladen. Beim Zurückkehren zum Tab und beim manuellen Knopf „Aktualisieren“ bleibt alles wie bisher. Ein bereits geöffneter Detailbereich bleibt geöffnet. Im Browser mit zwei Orten und geöffneten Details geprüft; im Hintergrund schlafen Timer wie beim Handy normal ein.
+
 ## 0.9.22 · Dezember 2026
 - 🇩🇪 **Alle Städte mit der höchsten Stufe in der gelben Zusammenfassung genannt**: Bei mehreren Orten mit derselben höchsten Ampelstufe erscheinen alle diese Namen mit Komma und „und“ vor dem letzten. Orte mit einer anderen Stufe oder ohne Daten stehen in einer eigenen Zeile, damit keine Warnstufe falsch zugeordnet wird. Gefahr, Zeitpunkt und Sprung zur höchsten Warnung bleiben erhalten. Am Desktop mit Hamburg und Berlin geprüft; der Kasten bleibt auf dem Handy ausgeblendet.
 
