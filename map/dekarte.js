@@ -150,7 +150,11 @@
     buildStrip(); resize(); wire(); renderSide(); update();
     requestAnimationFrame(frame);
     loadDwd(); setInterval(loadDwd,10*60e3);
-  }).catch(()=>{ $("[data-loading]").textContent="Karte konnte nicht geladen werden."; });
+  }).catch(()=>{
+    const text="Karte konnte nicht geladen werden.";
+    $("[data-loading]").textContent=text;
+    $("[data-side]").innerHTML=`<div class="dk-empty">${text}</div>`;
+  });
 
   // ---------- Daten vorbereiten ----------
   function prepare(){
@@ -924,7 +928,7 @@
       ? warns.filter(w=>isActive(w,t)&&w.parts.some(p=>lon>=p.b[0]&&lon<=p.b[2]&&lat>=p.b[1]&&lat<=p.b[3]&&inGeomHoles(lon,lat,p.g)))
       : dwdActive(id,t);
     tip.innerHTML=`<b>${esc(f.properties.name)}</b>
-      <div>${lv>=2?`${sq(lv)} ${hico(hz)} ${HAZ[hz]||"Gefahr"} · ${LVNAME[lv]}`:"hier ruhigig"}</div>
+      <div>${lv>=2?`${sq(lv)} ${hico(hz)} ${HAZ[hz]||"Gefahr"} · ${LVNAME[lv]}`:"hier ruhig"}</div>
       ${off.length?`<div class="dk-tip-off">⚠ amtlich${dwdSrc==="geo"?" hier":""}: ${esc([...new Set(off.map(a=>cap(a.event)))].slice(0,2).join(", "))}</div>`:""}`;
     tip.hidden=false;
     const tw=tip.offsetWidth, th=tip.offsetHeight;

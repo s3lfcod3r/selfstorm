@@ -197,4 +197,58 @@ assert.equal((men.match(/class="trv-g"/g) || []).length, 2, 'Popup: zwei Abschni
 assert.ok(T.ANSICHTEN.every(a => T.GRUPPEN.includes(a.grp)), 'jede Ansicht hat einen bekannten Abschnitt');
 assert.ok(T.ANSICHTEN.every(a => a.name.length < 24 && a.kurz.length < 120), 'Popup-Texte bleiben kurz genug fuer eine Karte');
 
+// ---------- 11) Fehlende Modellhochs sind kein Konsens ----------
+// Ein Modell kann an einem Tag nur noch Niederschlag oder Minimum liefern.
+// Dann ist n noch 2, aber genau ein Tageshoch fehlt und spread bleibt 0.
+const lueckenDaily = {
+  time: ['2026-03-01','2026-03-02','2026-03-03','2026-03-04','2026-03-05','2026-03-06','2026-03-07'],
+  temperature_2m_max_ecmwf_ifs025: [1,2,3,4,10,null,12],
+  temperature_2m_min_ecmwf_ifs025: [0,1,2,3,4,null,5],
+  precipitation_sum_ecmwf_ifs025: [0,0,0,0,0,0,0],
+  temperature_2m_max_gfs_seamless: [1,2,3,4,10,20,12],
+  temperature_2m_min_gfs_seamless: [0,1,2,3,4,5,5],
+  precipitation_sum_gfs_seamless: [0,0,0,0,0,0,0]
+};
+const lueckenTage = F.trendDays(lueckenDaily, ['ecmwf_ifs025','gfs_seamless'], 4, 6);
+const lueckenTag = lueckenTage[1];
+assert.equal(lueckenTag.spread, 0, 'Luecke: spread bleibt bewusst 0');
+assert.deepEqual(lueckenTag.hoch, [null,20], 'Luecke: fehlendes Hoch bleibt null');
+assert.equal(lueckenTag.n, 2, 'Luecke: n allein erkennt den Fehler nicht');
+const lueckenK = T.render('K', ctx({ tage: lueckenTage }));
+const lueckenD = T.render('D', ctx({ tage: lueckenTage }));
+const lueckenKarte = karte(lueckenK, '2026-03-06');
+assert.ok(/class="tr-k-f"[^>]*>unvollständig<\/div>/.test(lueckenKarte),
+  'K: graues Feld sagt unvollständig statt einig');
+assert.ok(!/class="tr-k-f"[^>]*>einig<\/div>/.test(lueckenKarte),
+  'K: fehlendes Modellhoch wird nicht als einig bezeichnet');
+assert.ok(/title="[^"]*unvollständig/.test(lueckenKarte),
+  'K: Tooltip sagt unvollständig');
+assert.ok(!/Modelle über dem Tageshoch einig/.test(lueckenKarte),
+  'K: Tooltip behauptet keine Modelleinigkeit');
+assert.ok(/unvollständig/i.test(lueckenK), 'K: Fusszeile nennt fehlende Modellwerte');
+assert.ok(!/Beide Modelle liegen/.test(lueckenK), 'K: Fusszeile behauptet keinen Konsens');
+assert.ok(/unvollständig/i.test(lueckenD), 'D: Fusszeile nennt fehlende Modellwerte');
+assert.ok(!/Beide Modelle sind sich einig/.test(lueckenD), 'D: Fusszeile behauptet keinen Konsens');
+assert.equal(T.fussText(lueckenTag, ['ECMWF','GFS']), 'unvollständig',
+  'fussText: fehlende Modellwerte sind unvollständig');
+assert.ok(/unvollständig/.test(T.titelFuss(lueckenTag, ['ECMWF','GFS'])),
+  'titelFuss: fehlende Modellwerte sind unvollständig');
+// Ein vollständig vorhandener Tag im selben Datensatz bleibt ein Normalfall.
+assert.ok(/class="tr-k-f"[^>]*>einig<\/div>/.test(karte(lueckenK, '2026-03-05')),
+  'K: vollständige Modelle bleiben einig');
+
+// Auch wenn eine Modellspalte ganz fehlt, darf der Vergleich nicht als Konsens
+// erscheinen. Der Kontext kennt die zwei angeforderten Modelle.
+const einModellDaily = {
+  time: lueckenDaily.time,
+  temperature_2m_max_ecmwf_ifs025: [1,2,3,4,10,11,12],
+  temperature_2m_min_ecmwf_ifs025: [0,1,2,3,4,5,5],
+  precipitation_sum_ecmwf_ifs025: [0,0,0,0,0,0,0]
+};
+const einModellTage = F.trendDays(einModellDaily, ['ecmwf_ifs025','gfs_seamless'], 4, 6);
+assert.equal(einModellTage[0].spread, 0, 'fehlende Modellreihe: spread bleibt 0');
+const einModellK = T.render('K', ctx({ tage: einModellTage }));
+assert.ok(/unvollständig/i.test(einModellK), 'fehlende Modellreihe: Text ist unvollständig');
+assert.ok(!/Beide Modelle liegen/.test(einModellK), 'fehlende Modellreihe: kein Konsenstext');
+
 console.log('PASS trend');

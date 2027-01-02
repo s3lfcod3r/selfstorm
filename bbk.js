@@ -19,7 +19,21 @@ function normalizeBbk(data, now = Date.now()) {
         }
         return { id: x.id, title: x.i18nTitle.de, type: x.type, severity: allowedSeverity.includes(x.severity) ? x.severity : 'Unknown', start: x.startDate, expires: expires };
     });
-    const filtered = result.filter(item => {
+    const latestById = new Map();
+    for (const item of result) {
+        const previous = latestById.get(item.id);
+        if (!previous) {
+            latestById.set(item.id, item);
+            continue;
+        }
+        const start = Date.parse(item.start);
+        const previousStart = Date.parse(previous.start);
+        if (start > previousStart ||
+            (start === previousStart && item.type === 'Cancel' && previous.type !== 'Cancel')) {
+            latestById.set(item.id, item);
+        }
+    }
+    const filtered = [...latestById.values()].filter(item => {
         if (item.expires === null) return true;
         const ts = Date.parse(item.expires);
         return ts > now;
@@ -82,13 +96,19 @@ function mountBbk(root){
    const enriched=await window.BbkGeo.loadGeometries(items);
    updateView(enriched,'ready');
    // Ortskarten oben zeigen passende BBK-Meldungen im Warnkasten (app.js).
-   if(typeof window!=='undefined'){ window.SelfStormBbk=enriched; window.dispatchEvent(new Event('selfstorm:bbk')); }
+   // Beim Erfolg wird der eigene BBK-Fehlerzustand geloescht, damit ein alter
+   // Ausfall nicht weiter als Fehler angezeigt wird.
+   if(typeof window!=='undefined'){ window.SelfStormBbk=enriched; window.SelfStormBbkError=false; window.dispatchEvent(new Event('selfstorm:bbk')); }
    const missing=enriched.filter(i=>i.geometryStatus!=='ready').length;
    const time=new Intl.DateTimeFormat('de-DE',{timeZone:'Europe/Berlin',dateStyle:'medium',timeStyle:'short'}).format(new Date());
    if(status) status.textContent=`${items.length} Meldungen. ${missing>0?missing+' Warngebiete nicht verfügbar.':''} Abruf ${time}.`;
   } catch(err){
    if(list) list.replaceChildren();
    updateView([], 'error');
+   // Auch Ortskarten duerfen nach einem Ausfall keine alte BBK-Meldung zeigen.
+   // Der eigene Fehlerzustand SelfStormBbkError sagt dem Warnkasten in app.js,
+   // dass BBK (nicht DWD) nicht abrufbar ist.
+   if(typeof window!=='undefined'){ window.SelfStormBbk=[]; window.SelfStormBbkError=true; window.dispatchEvent(new Event('selfstorm:bbk')); }
    if(status) status.textContent='BBK-Meldungen nicht abrufbar. Bitte warnung.bund.de prüfen.';
   } finally{
    busy=false; if(btn) btn.disabled=false; lastLoad=Date.now();

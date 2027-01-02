@@ -5,6 +5,9 @@ Neueste Version zuerst. Die Versionsnummern wurden nachträglich aus der Git-His
 
 ---
 
+## 0.9.26 · Januar 2027
+- 🇩🇪 **Wetter- und Warnanzeige zuverlässiger**: Ungültig gespeicherte Orte blockieren die Seite nicht mehr. Fehlende Wetterwerte werden als unbekannt statt als Null oder Sonne angezeigt. Warnungen erhalten den richtigen Namen und Beginn zusammen; alte BBK-Meldungen erscheinen offline nicht mehr als aktuell. Entwarnungen ersetzen ältere Meldungen derselben Warnung, und BBK-Ausfälle werden sichtbar. Die Deutschlandkarte lädt korrekt und zeigt Ladefehler verständlich. Die Tests wurden ergänzt; im direkten Browser auf Computer und Handy geprüft.
+
 ## 0.9.25 · Dezember 2026
 - 🇩🇪 **Entfernen während des automatischen Ladens abgesichert**: Wenn ein Ort während eines Wetterabrufs entfernt wird, schreiben die zurückkommenden Daten und Warnungen ihn nicht wieder in die Übersicht. Die Versionsanzeige in der Fußzeile zeigt diese neue Version. Im Browser und in der Projektprüfung kontrollier t; nichts hochgeladen.
 

@@ -106,17 +106,28 @@
 
   const bolt = `<path d="M13.1 18.6l-3.4 4.4h2.4l-.9 2.7 4-4.7h-2.5l1.1-2.4z" fill="${C.sun}"/>`;
 
+  // Gueltiger WMO-Code (4677): endliche Zahl 0..99. null, leere Strings und
+  // Arrays sind KEIN Code 0 — Number(null), Number("") und Number([]) waeren 0
+  // und haetten fehlende Daten als Sonne gezeichnet. Dieselbe Regel wie wmoText
+  // in forecast.js; die Paritaet von Wort und Bild prueft tests/wxicons.cjs.
+  function wxCode(code) {
+    if (code == null || Array.isArray(code)) return null;
+    if (typeof code === "string" && code.trim() === "") return null;
+    const c = Number(code);
+    return Number.isFinite(c) && c >= 0 && c <= 99 ? c : null;
+  }
+
   // WMO 4677 -> Bild. Tag/Nacht tauscht nur Sonne gegen Mond und die Wolke
   // gegen einen naeheren Ton — die Form bleibt identisch, sonst veraendert sich
-  // beim Aktualieren halbzufaellig das Bild.
+  // beim Aktualisieren halbzufaellig das Bild.
   function icon(code, day) {
-    const c = Number(code);
+    const c = wxCode(code);
     const hell = day ? C.cloud : C.cloudNight;
     const dunkel = day ? C.cloudDark : C.cloudDarkNight;
     const wrap = body => `<svg viewBox="0 0 24 28" aria-hidden="true" focusable="false">${body}</svg>`;
     const WET = c => c >= 51;                       // Nass: Wolke tritt zurueck
     const wolke = (s, base) => cloud(12, base == null ? 17.6 : base, s, WET(c) ? dunkel : hell);
-    if (!Number.isFinite(c)) return wrap("");
+    if (c == null) return wrap("");   // neutral: kein Symbol, keine Sonne erraten
     if (c >= 95) return wrap(wolke(1, 17.2) + bolt);
     if (c >= 85) return wrap(wolke(1, 17.4) + flakes(3, C.snow));
     if (c >= 80) return wrap(wolke(1, 17.2) + drops(3, C.rain, 19.4));

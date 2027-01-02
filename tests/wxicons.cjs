@@ -158,17 +158,23 @@ for (const bad of [undefined, NaN, 'quatsch', {}, function () {}])
   assert.equal(W.icon(bad, true), LEER, `${String(bad)}: kein Zahlenwert, kein Bild`);
 // (Ein echtes JS-Symbol als Code wirft beim Umwandeln — in beiden Dateien.
 //  Die API liefert Zahlen oder null, deshalb wird dafuer nicht abgefangen.)
-// ACHTUNG, fundierte Grenze: null und der leere String werden ZU 0 — und 0 ist
-// ein gueltiger Code (klar). Der Kern macht das genauso (wmoText), Wort und
-// Bild laufen also nicht auseinander. Der Kommentar im Kern verspricht fuer
-// einen fehlenden Code allerdings einen neutralen Strich; beides zusammen geht
-// nicht auf. Das ist Sven gemeldet und hier als IST-Zustand festgehalten —
-// geaendert wird daran erst nach seiner Entscheidung, weil es die Wetter-
-// Aussage einer ganzen Karte betrifft.
-assert.equal(W.icon(null, true), W.icon(0, true), 'null faellt auf Code 0 (klar) — wie im Kern');
-assert.equal(W.icon('', true), W.icon(0, true), 'leerer String ebenso');
-assert.equal(W.icon([], true), W.icon(0, true), 'leeres Array ebenso — Number([]) ist 0');
-assert.equal(F.wmoText(null, true)[1], F.wmoText(0, true)[1], 'der Kern deutet null ebenfalls als klar');
+// Regression (Sven, entschieden): null, leerer String und leeres Array duerfen
+// NICHT ueber Number() zu Code 0 (Sonne/klar) werden. Number(null), Number("")
+// und Number([]) sind alle 0 — deshalb prueft wxCode die Form VOR dem Number().
+// Auch ungueltige Werte (negativ, > 99) sind kein gueltiger WMO-Code.
+for (const bad of [null, '', '   ', [], [0], -1, 100])
+  assert.equal(W.icon(bad, true), LEER, `${String(bad)}: kein gueltiger Code, leeres Bild statt Sonne`);
+assert.notEqual(W.icon(null, true), W.icon(0, true), 'null ist nicht Code 0');
+assert.notEqual(W.icon([], true), W.icon(0, true), 'leeres Array ist nicht Code 0');
+// Der Kern zeigt denselben neutralen Strich im Wort.
+for (const bad of [null, '', '   ', [], [0], -1, 100, undefined, NaN, 'quatsch', {}])
+  assert.deepEqual(F.wmoText(bad, true), ['—', ''], `${String(bad)}: Kern zeigt Strich statt „sonnig“`);
+// Normalfall: echte Codes bleiben unveraendert.
+assert.equal(F.wmoText(0, true)[1], 'sonnig', 'Code 0 am Tag: sonnig');
+assert.equal(F.wmoText(0, false)[1], 'klar', 'Code 0 nachts: klar');
+assert.equal(F.wmoText(1, true)[1], 'meist klar', 'Code 1 bleibt „meist klar“');
+assert.notEqual(W.icon(0, true), LEER, 'Code 0 hat weiterhin ein Bild');
+assert.notEqual(W.icon(1, true), LEER, 'Code 1 hat weiterhin ein Bild');
 assert.equal(W.icon(1, undefined), W.icon(1, false), 'ohne Tag/Nacht-Angabe: nacht (keine Sonne um Mitternacht)');
 
 // ---------- 7) Paritaet mit der Wortliste des Kerns ----------

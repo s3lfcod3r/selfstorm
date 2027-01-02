@@ -140,6 +140,23 @@ const junk = F.mergeDwd(wins(), dwdOf([{ sev: 'total-verrueckt', event: 'X', ons
 assert.equal(junk[0].peak, 0, 'unbekannte Stufe hebt die Ampel nicht');
 assert.equal(F.mergeDwd(wins(), dwdOf([null])).every(x => x.peak === 0), true, 'null-Eintrag wird uebersprungen');
 
+// Lokale Open-Meteo-Fenster und absolute DWD-Zeiten muessen in derselben
+// Zeitebene liegen. Der API-Offset gilt nur fuer lokale Strings, nicht fuer Z
+// oder einen bereits vorhandenen numerischen Offset.
+const offsetWin = () => [mkWin(0, '2026-12-16T04:00', '2026-12-16T05:00')];
+const zWarning = dwdOf([{ sev: 'severe', event: 'Sturm',
+  onset: '2026-12-16T03:00:00Z', expires: '2026-12-16T03:30:00Z' }]);
+assert.equal(F.mergeDwd(offsetWin(), zWarning, 3600)[0].peak, 4,
+  'mergeDwd: lokale Fenster mit absoluter Z-Warnung');
+const offsetWarning = dwdOf([{ sev: 'severe', event: 'Sturm',
+  onset: '2026-12-16T04:00:00+01:00', expires: '2026-12-16T04:30:00+01:00' }]);
+assert.equal(F.mergeDwd(offsetWin(), offsetWarning, 3600)[0].peak, 4,
+  'mergeDwd: numerischer DWD-Offset wird nicht doppelt abgezogen');
+const laterWarning = dwdOf([{ sev: 'severe', event: 'Sturm',
+  onset: '2026-12-16T05:00:00Z', expires: '2026-12-16T06:00:00Z' }]);
+assert.equal(F.mergeDwd(offsetWin(), laterWarning, 3600)[0].peak, 0,
+  'mergeDwd: absolute Warnung ausserhalb des Fensters bleibt ohne Wirkung');
+
 // ---------- stormVotes: sind sich die Modelle einig? ----------
 const M = ['icon_seamless', 'gfs_seamless'];
 assert.deepEqual(F.stormVotes({}, 0, M), { total: 0, warn: 0, day: null }, 'ohne Daten: 0 Modelle');
@@ -153,8 +170,21 @@ assert.deepEqual(F.stormVotes({ time: ['h0', 'h1', 'h2'], weather_code_icon_seam
   { total: 2, warn: 2, day: 'h1' }, 'beide Modelle sehen Gewitter');
 assert.deepEqual(F.stormVotes({ time: ['h0', 'h1', 'h2'], weather_code_icon_seamless: [95, 95, 0], weather_code_gfs_seamless: [99, 0, 0] }, 2, M),
   { total: 2, warn: 0, day: null }, 'Gewitter nur in der Vergangenheit: kein Konsens');
+// Regression (Sven): eine Modellreihe ohne EINEN gueltigen Code im betrachteten
+// Zeitraum zaehlt NICHT in total — lauter null heisst „unbekannt“, nicht
+// „kein Gewitter“ mit hohem Vertrauen. Nur die Reihe mit der gueltigen 0
+// erhoeht total; ganz ohne gueltige Reihe waere total 0 und der Vertrauenstext
+// in app.js sagt „nicht verfügbar“ statt hoch/mittel.
 assert.deepEqual(F.stormVotes({ time: ['h0', 'h1', 'h2'], weather_code_icon_seamless: [95, null, 0], weather_code_gfs_seamless: [null, null, null] }, 1, M),
-  { total: 2, warn: 0, day: null }, 'null-Werte zaehlen nicht als Gewitter');
+  { total: 1, warn: 0, day: null }, 'null-Werte zaehlen nicht als Gewitter; leere Reihe zaehlt nicht mit');
+assert.deepEqual(F.stormVotes({ time: ['h0', 'h1'], weather_code_icon_seamless: [null, null], weather_code_gfs_seamless: [null, null] }, 0, M),
+  { total: 0, warn: 0, day: null }, 'alle Reihen leer: kein Modell zaehlt (Vertrauen nicht verfügbar)');
+assert.deepEqual(F.stormVotes({ time: ['h0', 'h1', 'h2'], weather_code_icon_seamless: ['', 'quatsch', []], weather_code_gfs_seamless: [0, 0, 0] }, 0, M),
+  { total: 1, warn: 0, day: null }, 'leer/ungueltig zaehlt nicht; echte 0 zaehlt als gueltig');
+assert.deepEqual(F.stormVotes({ time: ['h0', 'h1'], weather_code_icon_seamless: [null, 96], weather_code_gfs_seamless: [null, null] }, 0, M),
+  { total: 1, warn: 1, day: 'h1' }, 'eine gueltige Gewitter-Stunde zaehlt, die leere Reihe nicht');
+assert.deepEqual(F.stormVotes({ time: ['h0', 'h1', 'h2'], weather_code_icon_seamless: [95, null, null], weather_code_gfs_seamless: [null, null, null] }, 1, M),
+  { total: 0, warn: 0, day: null }, 'Gewitter nur vor i0, danach nichts Gueltiges: Reihe zaehlt nicht');
 assert.deepEqual(F.stormVotes({ time: ['h0', 'h1', 'h2'], weather_code_icon_seamless: [0, 0, 95], weather_code_gfs_seamless: [0, 95, 0] }, 0, M),
   { total: 2, warn: 2, day: 'h1' }, 'fruehester Gewittertermin bestimmt "ab"');
 assert.deepEqual(F.stormVotes({ time: ['h0', 'h1'], weather_code_icon_seamless: [0, 95] }, 0, M),
@@ -373,6 +403,21 @@ assert.equal(F.nowIndex(times,now),3,'nowIndex: Stunde mit Zeitstempel <= jetzt'
 assert.equal(F.nowIndex(times,Date.UTC(2026,11,16,4,0)),4,'nowIndex: exakter Treffer');
 assert.equal(F.nowIndex(times,Date.UTC(2026,11,15,0,0)),'0'.length===0?0:0,'nowIndex: alles in der Zukunft = 0');
 assert.equal(F.nowIndex([],now),0,'nowIndex: leer = 0');
+// Open-Meteo liefert Ortszeit ohne Zone; der Offset der Antwort gehoert dazu.
+const apiOffset=3600;
+assert.equal(F.nowIndex(times,now,apiOffset),4,'nowIndex: lokale API-Zeit mit Offset');
+assert.equal(F.nowIndex(times,Date.UTC(2026,11,16,4,0),apiOffset),5,'nowIndex: exakter Treffer mit Offset');
+assert.equal(F.nowIndex(times,now,0),3,'nowIndex: Offset 0 bleibt der Normalfall');
+// DWD-Zeiten mit Z oder numerischem Offset sind bereits absolut: keinen Offset
+// zusaetzlich abziehen, auch nicht bei der Angabe des API-Offsets.
+const absoluteTimes=[
+  '2026-12-16T03:00:00Z',
+  '2026-12-16T04:00:00+01:00',
+  '2026-12-16T05:00:00+01:00'
+];
+assert.equal(F.nowIndex(absoluteTimes,now,apiOffset),1,'nowIndex: Z und Offset bleiben absolute Zeiten');
+assert.equal(F.nowIndex(absoluteTimes,now),1,'nowIndex: absolute Zeiten ohne Offset');
+
 // ---------- normalizeFc: Modell-Spalten zurueck auf Kombi (Regression 0.8.9) ----------
 // Mit models=... liefert Open-Meteo jede Variable pro Modell. Ohne diese
 // Normalisierung lief die Ampel mit 'Daten nicht abrufbar' (0.8.6-0.9.0).
@@ -540,5 +585,193 @@ for (const l of [0, 2, 3, 4]) {
 }
 assert.notEqual(TEMP_COLD, TEMP_WARM, 'kalt und warm sind unterscheidbar');
 assert.match(TEMP_COLD, /^#[0-9a-f]{6}$/, 'Temperatur-Tokens sind Hexwerte');
+
+// ---------- Echte Modellantwort: alle Antwortbloecke, nicht nur hourly ----------
+// Die Form entspricht der gemeldeten Open-Meteo-Antwort mit models=icon_seamless,
+// gfs_seamless: current hat einen vorhandenen Temperatur-Basiswert, minutely_15
+// und daily haben nur Suffixspalten. Die Modellspalten muessen erhalten bleiben.
+const API_MODELS=['icon_seamless','gfs_seamless'];
+const apiResponse={
+  current:{time:'2026-12-16T10:00',interval:900,temperature_2m:2.0,
+    temperature_2m_icon_seamless:2.0,temperature_2m_gfs_seamless:8.0,
+    apparent_temperature_icon_seamless:1.0,apparent_temperature_gfs_seamless:9.0,
+    relative_humidity_2m_icon_seamless:80,relative_humidity_2m_gfs_seamless:70,
+    wind_gusts_10m_icon_seamless:20,wind_gusts_10m_gfs_seamless:40,
+    weather_code_icon_seamless:1,weather_code_gfs_seamless:3,
+    is_day_icon_seamless:1,is_day_gfs_seamless:0},
+  minutely_15:{time:['2026-12-16T10:00','2026-12-16T10:15'],interval:900,
+    precipitation_icon_seamless:[0,0.2],precipitation_gfs_seamless:[3,4]},
+  hourly:{time:['2026-12-16T10:00','2026-12-16T11:00'],
+    temperature_2m_icon_seamless:[15,16],temperature_2m_gfs_seamless:[20,21],
+    precipitation_icon_seamless:[0,0.2],precipitation_gfs_seamless:[2,3],
+    precipitation_probability_icon_seamless:[10,20],precipitation_probability_gfs_seamless:[30,40],
+    cape_icon_seamless:[100,1500],cape_gfs_seamless:[0,0],
+    wind_gusts_10m_icon_seamless:[10,20],wind_gusts_10m_gfs_seamless:[30,40],
+    weather_code_icon_seamless:[1,95],weather_code_gfs_seamless:[3,3],
+    snowfall_icon_seamless:[0,0],snowfall_gfs_seamless:[0,0],
+    visibility_icon_seamless:[20000,20000],visibility_gfs_seamless:[10000,10000]},
+  daily:{time:['2026-12-16'],
+    weather_code_icon_seamless:[1],weather_code_gfs_seamless:[3],
+    precipitation_sum_icon_seamless:[0],precipitation_sum_gfs_seamless:[4],
+    precipitation_probability_max_icon_seamless:[10],precipitation_probability_max_gfs_seamless:[60],
+    wind_gusts_10m_max_icon_seamless:[20],wind_gusts_10m_max_gfs_seamless:[50],
+    temperature_2m_max_icon_seamless:[15],temperature_2m_max_gfs_seamless:[25],
+    temperature_2m_min_icon_seamless:[5],temperature_2m_min_gfs_seamless:[15],
+    sunrise:['2026-12-16T08:00'],sunset:['2026-12-16T16:00']}
+};
+const apiNorm=F.normalizeFc(apiResponse,API_MODELS);
+assert.notEqual(apiNorm,apiResponse,'normalizeFc: Modellantwort wird normalisiert');
+assert.equal(apiNorm.current.temperature_2m,2.0,'normalizeFc: vorhandenes current-Basisvalue bleibt erhalten');
+assert.equal(apiNorm.current.apparent_temperature,1.0,'normalizeFc: current aus erstem Modell');
+assert.equal(apiNorm.current.weather_code,1,'normalizeFc: current weather_code');
+assert.deepEqual(apiNorm.minutely_15.precipitation,[0,0.2],'normalizeFc: minutely_15 precipitation aus icon');
+assert.equal(apiNorm.minutely_15.precipitation[0],0,'normalizeFc: echte Null bleibt Null');
+assert.equal(apiNorm.daily.precipitation_sum[0],0,'normalizeFc: daily precipitation_sum aus icon');
+assert.equal(apiNorm.daily.weather_code[0],1,'normalizeFc: daily weather_code aus icon');
+assert.equal(apiNorm.hourly.temperature_2m[1],16,'normalizeFc: hourly bleibt normalisiert');
+assert.deepEqual(apiNorm.minutely_15.precipitation_gfs_seamless,[3,4],'normalizeFc: Minuten-Modellspalte bleibt');
+assert.deepEqual(apiNorm.daily.precipitation_sum_gfs_seamless,[4],'normalizeFc: Daily-Modellspalte bleibt fuer Trends');
+assert.ok(Array.isArray(apiNorm.hourly.weather_code_gfs_seamless),'normalizeFc: Konsens-Spalte bleibt');
+assert.equal(apiResponse.minutely_15.precipitation,undefined,'normalizeFc: Originalantwort wird nicht veraendert');
+const apiVotes=F.stormVotes(apiNorm.hourly,0,API_MODELS);
+assert.deepEqual(apiVotes,{total:2,warn:1,day:'2026-12-16T11:00'},'normalizeFc: Konsens funktioniert mit erhaltenen Spalten');
+const apiTrend=F.trendDays(apiNorm.daily,API_MODELS,0,0);
+assert.equal(apiTrend[0].n,2,'normalizeFc: Trend liest beide Modellreihen');
+assert.deepEqual(apiTrend[0].hoch,[15,25],'normalizeFc: Trend-Hochs bleiben erhalten');
+assert.equal(apiTrend[0].pr,4,'normalizeFc: Trend-Naesse kommt aus den Modellspalten');
+const apiAnalysis=F.analyze(apiNorm,0);
+assert.ok(apiAnalysis&&apiAnalysis.hours.length===2,'normalizeFc: normale Modellantwort laeuft durch analyze');
+const apiNormGfs=F.normalizeFc(apiResponse,['gfs_seamless','icon_seamless']);
+assert.equal(apiNormGfs.current.apparent_temperature,9.0,'normalizeFc: current respektiert anderes erstes Modell');
+assert.deepEqual(apiNormGfs.minutely_15.precipitation,[3,4],'normalizeFc: minutely_15 respektiert anderes erstes Modell');
+assert.equal(apiNormGfs.daily.precipitation_sum[0],4,'normalizeFc: daily respektiert anderes erstes Modell');
+assert.equal(apiNormGfs.hourly.weather_code[1],3,'normalizeFc: hourly respektiert anderes erstes Modell');
+
+// Fehlende Messwerte bleiben unbekannt, auch wenn ein anderes Modell Werte hat.
+const missingMinutes=F.normalizeFc({minutely_15:{time:['t'],
+  precipitation_icon_seamless:[null],precipitation_gfs_seamless:[2]}},API_MODELS);
+assert.equal(missingMinutes.minutely_15.precipitation[0],null,'normalizeFc: fehlende Minutenmessung bleibt null');
+const missingTrend=F.trendDays({time:['d'],temperature_2m_max_icon_seamless:[5],
+  temperature_2m_min_icon_seamless:[1],precipitation_sum_icon_seamless:[null]},['icon_seamless'],0,0);
+assert.equal(missingTrend[0].pr,null,'trendDays: fehlende Naesse = null statt 0 mm');
+assert.equal(missingTrend[0].wet,null,'trendDays: fehlende Naesse = unbekannt statt trocken');
+
+// ---------- summaryPeak: eine Gefahr, ein Beginn (Regression fuer paintCard) ----------
+//Regression: paintCard nahm den Warnnamen aus dwd.items[0], die Zeit aber aus
+// a.peakTime. Bei mehreren amtlichen Meldungen konnten Name und Beginn zu
+// verschiedenen Vorgaengen gehoeren. summaryPeak ist die gemeinsame Regel, die
+// paintCard jetzt benutzt; hier werden die Faelle durchgespielt.
+const spMeldung = (event_de, severity, onset) =>
+  ({ event_de, severity, onset, expires: '2026-12-17T06:00:00+01:00' });
+const spGewitter = spMeldung('SCHWERES GEWITTER', 'severe', '2026-12-16T18:00:00+01:00');
+const spNebel = spMeldung('Dichter Nebel', 'minor', '2026-12-16T21:00:00+01:00');
+const spSturm = spMeldung('Sturmböen', 'moderate', '2026-12-16T20:00:00+01:00');
+const spGlaette = spMeldung('GLÄTTE DURCH FROST', 'severe', '2026-12-16T06:00:00+01:00');
+const spOrkan = spMeldung('Orkanböen', 'severe', '2026-12-16T22:00:00+01:00');
+const spModell = { peak: 2, peakLabel: 'Regen', peakTime: '2026-12-16T09:00' };
+const spDwd = liste => F.dwdAlerts({ location: { name: 'Musterstadt' }, alerts: liste });
+
+// Zwei amtliche Meldungen in beiden Reihenfolgen: die hoechste Stufe gewinnt,
+// mit dem EIGENEN Beginn dieser Meldung — nicht mit dem peakTime des Modells.
+for (const liste of [[spNebel, spGewitter], [spGewitter, spNebel]]) {
+  const s = F.summaryPeak(spModell, spDwd(liste));
+  assert.equal(s.official, true, 'amtlich hoeher: official');
+  assert.equal(s.label, 'Schweres Gewitter', 'hoechste Meldung gewinnt unabhaengig von der Reihenfolge');
+  assert.equal(s.time, '2026-12-16T18:00:00+01:00', 'Beginn der gewaehlten Meldung');
+  assert.equal(s.lvl, 4, 'Stufe der hoechsten Meldung');
+  assert.notEqual(s.time, spModell.peakTime, 'Regression: nicht das peakTime des Modells');
+}
+
+// Hoeher ist die modellbasierte Spitze: deren eigene Gefahr und Zeit bleiben
+// massgeblich, die amtlichen Meldungen aendern daran nichts.
+const spModellHoch = { peak: 4, peakLabel: 'Schweres Gewitter', peakTime: '2026-12-16T07:00' };
+const sHoch = F.summaryPeak(spModellHoch, spDwd([spSturm, spNebel]));
+assert.equal(sHoch.official, false, 'Modell hoeher: nicht official');
+assert.equal(sHoch.label, 'Schweres Gewitter', 'eigene Modell-Gefahr bleibt');
+assert.equal(sHoch.time, '2026-12-16T07:00', 'eigene Modell-Zeit bleibt');
+assert.equal(sHoch.lvl, 4, 'Stufe bleibt die hoechste');
+
+// Gleichstand (amtlich = modellbasiert): amtlich zaehlt wie bisher, aber mit
+// dem EIGENEN Beginn der Meldung — der Kern der Regression.
+const spModellGleich = { peak: 3, peakLabel: 'Regen', peakTime: '2026-12-16T09:00' };
+const sGleich = F.summaryPeak(spModellGleich, spDwd([spSturm]));
+assert.equal(sGleich.official, true, 'Gleichstand: amtlich');
+assert.equal(sGleich.label, 'Sturmböen', 'Name der amtlichen Meldung');
+assert.equal(sGleich.time, '2026-12-16T20:00:00+01:00', 'eigener Beginn, nicht a.peakTime');
+assert.notEqual(sGleich.time, spModellGleich.peakTime, 'Regression: kein Modell-peakTime bei amtlichem Namen');
+
+// Normale Faelle bleiben unveraendert.
+assert.deepEqual(F.summaryPeak(spModell, null),
+  { lvl: 2, label: 'Regen', time: '2026-12-16T09:00', official: false }, 'ohne dwd: Modell');
+assert.deepEqual(F.summaryPeak(spModell, { level: 0, items: [], unknown: true }),
+  { lvl: 2, label: 'Regen', time: '2026-12-16T09:00', official: false }, 'nicht abrufbar: Modell');
+const sNiedrig = F.summaryPeak(spModellHoch, spDwd([spNebel]));
+assert.equal(sNiedrig.official, false, 'niedrigere amtliche Meldung: Modell bleibt');
+assert.equal(sNiedrig.label, 'Schweres Gewitter', 'niedrigere Meldung: Modell-Label');
+assert.equal(sNiedrig.time, '2026-12-16T07:00', 'niedrigere Meldung: Modell-Zeit');
+const sEinzel = F.summaryPeak({ peak: 0, peakLabel: '', peakTime: null }, spDwd([spGewitter]));
+assert.equal(sEinzel.official, true, 'einzelne hoehere amtliche Meldung zaehlt');
+assert.equal(sEinzel.label, 'Schweres Gewitter', 'einzelne Meldung: Name');
+assert.equal(sEinzel.time, '2026-12-16T18:00:00+01:00', 'einzelne Meldung: ihr eigener Beginn');
+assert.deepEqual(F.summaryPeak({ peak: 0, peakLabel: '', peakTime: null }, null),
+  { lvl: 0, label: '', time: null, official: false }, 'ruhig ohne Warnung');
+// Mit echter analyze-Ausgabe: ohne amtliche Meldung bleibt alles beim Modell.
+const sAnalyse = F.summaryPeak(apiAnalysis, null);
+assert.equal(sAnalyse.official, false, 'analyze ohne dwd: nicht official');
+assert.equal(sAnalyse.label, apiAnalysis.peakLabel || '', 'analyze: Modell-Label');
+assert.equal(sAnalyse.time, apiAnalysis.peakTime || null, 'analyze: Modell-Zeit');
+assert.equal(sAnalyse.lvl, apiAnalysis.peak, 'analyze: Stufe');
+
+// Keine erfundene Zeit: nennt die gewaehlte Meldung keinen gueltigen Beginn,
+// ist time null — niemals das peakTime eines anderen Vorgangs.
+const sOhneBeginn = F.summaryPeak(spModell, spDwd([{ event_de: 'Sturmböen', severity: 'severe' }]));
+assert.equal(sOhneBeginn.official, true, 'amtlich zaehlt trotzdem');
+assert.equal(sOhneBeginn.label, 'Sturmböen', 'Name bleibt');
+assert.equal(sOhneBeginn.time, null, 'kein Beginn erfunden: null statt Modell-Zeit');
+
+// Gleiche hoechste Stufe bei zwei Meldungen: der frueheste gueltige Beginn
+// entscheidet — in beiden Reihenfolgen dasselbe Ergebnis.
+for (const liste of [[spGlaette, spOrkan], [spOrkan, spGlaette]]) {
+  const s = F.summaryPeak(spModell, spDwd(liste));
+  assert.equal(s.label, 'Glätte Durch Frost', 'fruehester Beginn bei Gleichstand der Stufe');
+  assert.equal(s.time, '2026-12-16T06:00:00+01:00', 'dessen eigener Beginn');
+}
+// Kaputte Eintraege in der Liste werden uebersprungen, nicht gezaehlt.
+const sNull = F.summaryPeak(spModell, { unknown: false, items: [null, { event: 'Sturm', sev: 'severe', onset: '2026-12-16T18:00:00+01:00' }] });
+assert.equal(sNull.label, 'Sturm', 'null-Eintraege werden uebersprungen');
+assert.equal(sNull.time, '2026-12-16T18:00:00+01:00', 'Beginn des gueltigen Eintrags');
+
+// Zeitinterpretation wie mergeDwd/nowIndex: summaryPeak nimmt den
+// utc_offset_seconds der API entgegen. Ortszeit ohne Zone wird mit dem Offset
+// umgerechnet; Zeitstrings mit Z oder numerischem Offset sind bereits absolut
+// und werden NICHT doppelt korrigiert — sonst wuerden Name/Stufe/Beginn in
+// Fazit und Heute-Band von mergeDwd (3-Tage-Ampel) abweichen.
+{
+  const offset = 3600;   // API-utc_offset_seconds, z. B. MEZ
+  // Zwei Meldungen gleicher Stufe: A ist Ortszeit ohne Zone (18:00 Ortszeit =
+  // 17:00 UTC), B ist absolut (17:30 UTC). Mit Offset ist A frueher und muss
+  // gewinnen — ohne Offset waere B frueher (Date.parse nutzt die Geraete-Zone).
+  const spLokal = { event_de: 'Lokale Meldung', severity: 'severe', onset: '2026-12-16T18:00' };
+  const spAbsolut = { event_de: 'Absolute Meldung', severity: 'severe', onset: '2026-12-16T17:30:00+00:00' };
+  const sOffset = F.summaryPeak(spModell, spDwd([spAbsolut, spLokal]), offset);
+  assert.equal(sOffset.label, 'Lokale Meldung', 'Ortszeit mit utc_offset_seconds interpretiert: fruehester Beginn gewinnt');
+  assert.equal(sOffset.time, '2026-12-16T18:00', 'Beginn bleibt der Originalstring der gewaehlten Meldung');
+  assert.equal(sOffset.official, true, 'amtlich zaehlt');
+  // Doppelte Korrektur ausgeschlossen: waere der absolute String mit dem Offset
+  // noch einmal verschoben (17:30 UTC -> 16:30 UTC), wuerde B gewinnen.
+  const sAbsolut = F.summaryPeak(spModell, spDwd([spLokal, spAbsolut]), offset);
+  assert.equal(sAbsolut.label, 'Lokale Meldung', 'absoluter String mit Offset wird nicht doppelt korrigiert');
+  // Z ist ebenfalls absolut: 18:00 UTC bleibt 18:00 UTC, auch mit Offset.
+  const spZ = { event_de: 'Meldung mit Z', severity: 'severe', onset: '2026-12-16T18:00:00Z' };
+  const spFrueher = { event_de: 'Fruehere Meldung', severity: 'severe', onset: '2026-12-16T17:45:00+00:00' };
+  const sZ = F.summaryPeak(spModell, spDwd([spZ, spFrueher]), offset);
+  assert.equal(sZ.label, 'Fruehere Meldung', 'Z-Zeit wird nicht mit dem Offset verschoben');
+  // Ohne Offset-Parameter zaehlt ein absoluter String wie bisher.
+  const sOhne = F.summaryPeak(spModell, spDwd([spAbsolut, spLokal]));
+  assert.equal(sOhne.label, 'Absolute Meldung', 'ohne Offset: absolute Zeit zaehlt wie Date.parse');
+  // Ungueltige Beginne bleiben "keine erfundene Zeit" (time null).
+  const sKaputt = F.summaryPeak(spModell, spDwd([{ event_de: 'Kaputt', severity: 'severe', onset: 'kein datum' }]), offset);
+  assert.equal(sKaputt.time, null, 'ungueltiger Beginn mit Offset: time null');
+}
 
 console.log('PASS forecast');

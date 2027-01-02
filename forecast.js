@@ -8,19 +8,38 @@
 (function (root, factory) {
   const api = factory();
   if (typeof module === "object" && module.exports) module.exports = api;
-  else root.SelfStormForecast = api;
+  else {
+    root.SelfStormForecast = api;
+    // Test-Sandboxes mit eigenem window-Objekt (window !== globalThis):
+    // app.js und map/dekarte.js lesen window.SelfStormForecast — ohne diese
+    // Zeile waere es dort undefined. Im echten Browser ist window === root.
+    if (typeof window !== "undefined" && window) window.SelfStormForecast = api;
+  }
 })(typeof globalThis !== "undefined" ? globalThis : this, function () {
   "use strict";
+
+  // Gueltiger WMO-Wettercode (4677): eine endliche Zahl von 0 bis 99.
+  // null, leere Strings, Arrays und alles Ungueltige sind KEIN Code 0:
+  // Number(null), Number("") und Number([]) waeren 0 und haetten fehlende
+  // Daten als „Sonne“ interpretiert. Dieselbe Regel steht in wxicons.js (icon),
+  // damit Wort und Bild nie auseinanderlaufen (Paritaet: tests/wxicons.cjs).
+  function wxCode(code) {
+    if (code == null || Array.isArray(code)) return null;
+    if (typeof code === "string" && code.trim() === "") return null;
+    const c = Number(code);
+    return Number.isFinite(c) && c >= 0 && c <= 99 ? c : null;
+  }
 
   // WMO-Wettercode -> Symbol und Wort. Eine Quelle fuer beide Seiten: die
   // „Jetzt“-Zeile in app.js und die Tageskarten in trend.js nutzen dieselbe
   // Deutung, damit „Regen“ nicht an einer Stelle anders heisst als an der
   // anderen. day=false (nachts) tauscht nur Sonne gegen Mond.
   // Der code kommt von open-meteo (weather_code, WMO 4677); ein unbekannter
-  // Code fuehrt nicht zu einer Erfindung, sondern zu einem neutralen Strich.
+  // oder fehlender Code fuehrt nicht zu einer Erfindung, sondern zu einem
+  // neutralen Strich.
   function wmoText(code, day) {
-    const c = Number(code);
-    if (!Number.isFinite(c)) return ["—", ""];
+    const c = wxCode(code);
+    if (c == null) return ["—", ""];
     if (c >= 95) return ["⛈", "Gewitter"];
     if (c >= 85) return ["🌨", "Schneeschauer"];
     if (c >= 80) return ["🌦", "Regenschauer"];
@@ -98,27 +117,87 @@
     return w;
   }
 
+  // Zeitstrings aus Open-Meteo und DWD in dieselbe absolute Zeit umrechnen.
+  // Lokale Strings ohne Zone sind Ortszeit; Z und numerische Offsets sind
+  // bereits absolut und bekommen keinen weiteren Orts-Offset.
+  function timeValue(t, utcOffsetSeconds) {
+    if (typeof t !== "string") return new Date(t).getTime();
+    const offset = Number(utcOffsetSeconds);
+    const offsetMs = (Number.isFinite(offset) ? offset : 0) * 1000;
+    const absolute = /(?:Z|[+-]\d{2}:?\d{2})$/i.test(t);
+    const local = /^\d{4}-\d{2}-\d{2}T/.test(t) && !absolute;
+    const parsed = Date.parse(local ? t + "Z" : t);
+    return local ? parsed - offsetMs : parsed;
+  }
+
   // Amtliche DWD-Warnungen in die 3-Tage-Ampeln einrechnen: ein Fenster bekommt
   // die DWD-Stufe, wenn sich die Warnzeit damit ueberschneidet und sie hoeher ist.
   // Die uebergebenen Fenster werden nicht veraendert (neues Objekt pro Fenster).
-  function mergeDwd(windows, dwd) {
+  function mergeDwd(windows, dwd, utcOffsetSeconds) {
     if (!Array.isArray(windows)) return windows;
     const items = (dwd && !dwd.unknown && Array.isArray(dwd.items) && dwd.items) || [];
     if (!items.length) return windows;
     return windows.map(w => {
-      const ws = new Date(w.start).getTime(), we = new Date(w.end).getTime() + 3600000;
+      const ws = timeValue(w.start, utcOffsetSeconds), we = timeValue(w.end, utcOffsetSeconds) + 3600000;
       let best = null;
       items.forEach(it => {
         if (!it) return;
         const lv = DWD_LV[it.sev] || 0;
-        const on = it.onset ? Date.parse(it.onset) : -Infinity;
-        const ex = it.expires ? Date.parse(it.expires) : Infinity;
+        const on = it.onset ? timeValue(it.onset, utcOffsetSeconds) : -Infinity;
+        const ex = it.expires ? timeValue(it.expires, utcOffsetSeconds) : Infinity;
         if (on < we && ex > ws && lv > w.peak && (!best || lv > best.lv)) best = { lv, it, on };
       });
       if (!best) return w;
       return { ...w, peak: best.lv, peakLabel: cap(best.it.event), official: true,
         peakTime: best.on > ws ? best.it.onset : w.start };
     });
+  }
+
+  // ---------- summaryPeak: eine Gefahr, ein Beginn fuer Karte und Heute-Band ----------
+  // Die Zusammenfassung (app.js paintCard: Fazit und Heute-Band) zeigt EINE Gefahr
+  // mit EINEM Beginn. Bisher kam der Name aus dwd.items[0], die Zeit aber immer
+  // aus a.peakTime — bei mehreren amtlichen Meldungen konnten Name und Beginn zu
+  // verschiedenen Vorgaengen gehoeren. Hier liegt die gemeinsame, testbare Regel:
+  // - Ist die modellbasierte Spitze hoeher (a.peak > amtliche Stufe), bleiben
+  //   deren eigene Gefahr (peakLabel) und Zeit (peakTime) massgeblich.
+  // - Sonst zaehlt die hoechste amtliche Warnung: hoechste DWD-Stufe, bei
+  //   Gleichstand der frueheste gueltige Beginn, dann der Name — unabhaengig von
+  //   der Reihenfolge in dwd.items. Ihre Zeit ist der EIGENE onset dieser
+  //   Meldung, nie das peakTime des Modells davorgesetzt.
+  // Nennt die gewaehlte Meldung keinen gueltigen Beginn, ist time null: keine
+  // erfundene Zeit-Zuordnung. Ein nicht abrufbares dwd (unknown) zaehlt wie
+  // keine Meldung; die Stufe wird aus den Meldungen selbst abgeleitet (wie
+  // mergeDwd), nicht aus dem Feld dwd.level.
+  // Rueckgabe: { lvl, label, time, official } — lvl ist die hoehere der beiden
+  // Stufen, label/time gehoeren immer zu derselben Quelle.
+  // Die Onset-Zeiten werden wie in mergeDwd/nowIndex mit timeValue und dem
+  // utc_offset_seconds der API interpretiert: Ortszeit ohne Zone bekommt den
+  // Orts-Offset abgezogen, Zeitstrings mit Z oder numerischem Offset sind
+  // bereits absolut und werden NICHT doppelt korrigiert. Ohne diesen Parameter
+  // waeren die Beginne browserabhaengig geparst (Date.parse ohne Zone nutzt die
+  // Zeitzone des Geraets) und koennten von mergeDwd abweichen — dann wuerden
+  // Name/Stufe/Beginn in Fazit und Heute-Band nicht mehr zusammenpassen.
+  function summaryPeak(a, dwd, utcOffsetSeconds) {
+    const peak = a && Number.isFinite(a.peak) ? a.peak : 0;
+    const items = (dwd && !dwd.unknown && Array.isArray(dwd.items)) ? dwd.items : [];
+    let best = null, bestLv = 0, bestOn = Infinity, bestName = "";
+    items.forEach(it => {
+      if (!it) return;
+      const lv = DWD_LV[it.sev] || 0;
+      const parsed = it.onset ? timeValue(it.onset, utcOffsetSeconds) : NaN;
+      const on = Number.isFinite(parsed) ? parsed : Infinity;   // ohne Beginn steht sie zuletzt
+      const name = String(it.event == null ? "" : it.event).toLowerCase();
+      if (!best || lv > bestLv
+        || (lv === bestLv && (on < bestOn || (on === bestOn && name < bestName)))) {
+        best = it; bestLv = lv; bestOn = on; bestName = name;
+      }
+    });
+    const lvl = Math.max(peak, bestLv);
+    if (best && bestLv >= peak) {
+      const parsed = best.onset ? timeValue(best.onset, utcOffsetSeconds) : NaN;
+      return { lvl, label: cap(best.event), time: Number.isFinite(parsed) ? best.onset : null, official: true };
+    }
+    return { lvl, label: a && a.peakLabel ? a.peakLabel : "", time: a && a.peakTime ? a.peakTime : null, official: false };
   }
 
   // ---------- combineAlerts: dieselbe Meldung nur EINMAL zeigen ----------
@@ -180,7 +259,11 @@
 
   // Gewitter-Konsens mehrerer Modelle: nur ab der aktuellen Stunde (i0), damit
   // vergange Stunden keinen Konsens vortaeuschen. Modellreihen, die fehlen,
-  // zaehlen nicht in die Gesamtzahl.
+  // zaehlen nicht in die Gesamtzahl — und auch Reihen ohne EINEN gueltigen Code
+  // im betrachteten Zeitraum nicht: lauter null/leer/unbekannt heisst
+  // „unbekannt“, nicht „kein Gewitter“. Nur eine Reihe mit mindestens einem
+  // gueltigen Wettercode erhoeht total; ohne gueltige Reihe bleibt total 0 und
+  // der Vertrauenstext in app.js sagt „nicht verfügbar“ statt hoch/mittel.
   function stormVotes(hourly, i0, models) {
     const out = { total: 0, warn: 0, day: null };
     const h = hourly || {};
@@ -190,12 +273,15 @@
     (Array.isArray(models) ? models : []).forEach(m => {
       const arr = h["weather_code_" + m];
       if (!Array.isArray(arr)) return;
-      out.total++;
-      let hit = -1;
+      let gueltig = false, hit = -1;
       for (let i = start; i < arr.length; i++) {
-        const c = arr[i];
-        if (c != null && c >= 95) { hit = i; break; }
+        const c = wxCode(arr[i]);
+        if (c == null) continue;
+        gueltig = true;
+        if (c >= 95) { hit = i; break; }
       }
+      if (!gueltig) return;   // das Modell hat keine Aussage: nicht mitzaehlen
+      out.total++;
       if (hit >= 0) {
         out.warn++;
         const t = times[hit];
@@ -257,11 +343,14 @@
 
   // Index der aktuellen Stunde in einer Zeitreihe (frueher in app.js).
   // Rein: `now` als Argument, damit Tests deterministisch bleiben.
-  function nowIndex(times, now){
+  // Open-Meteo-Zeitstrings sind Ortszeit ohne Zone. `utcOffsetSeconds` aus der
+  // Antwort wird abgezogen; mit Z oder numerischem Offset sind sie bereits
+  // absolut und werden unveraendert geparst.
+  function nowIndex(times, now, utcOffsetSeconds){
     if(!Array.isArray(times)) return 0;
     const n=(typeof now==="number")?now:Date.now();
     let b=0;
-    for(let i=0;i<times.length;i++){ if(new Date(times[i]).getTime()<=n) b=i; else break; }
+    for(let i=0;i<times.length;i++){ if(timeValue(times[i],utcOffsetSeconds)<=n) b=i; else break; }
     return b;
   }
 
@@ -311,7 +400,7 @@
       if(lv>=2){ out.events.push({time:t[i], lv, label, detail:detailFor(label,{cape,temp,snow,vis})}); }
       if(lv>out.peak){ out.peak=lv; out.peakTime=t[i]; out.peakLabel=label; }
     }
-    if(!isNum(out.minVis)) out.minVis=0;
+    if(!isNum(out.minVis)) out.minVis=null;
     out.score=riskScore(out);
     out.windows=[[0,24],[24,48],[48,72]].map(([a,b])=>windowStats(out.hours.slice(a,b),a,b)).filter(Boolean);
     return out;
@@ -334,7 +423,8 @@
   //   lo/hi = unterste/oberste Modellkante (Grad), span = hi-lo,
   //   spread = wie weit die Modelle beim Tageshoch auseinanderliegen,
   //   n      = Modelle mit mindestens einem Wert an diesem Tag,
-  //   pr     = groesstes Tagesnass der Modelle (mm), wet = ab 1 mm
+  //   pr     = groesstes Tagesnass der Modelle (mm), null = kein Modellwert
+  //   wet    = ab 1 mm, null = Regen unbekannt
   //   hoch   = Tageshoch jedes Modells in Modellreihenfolge (null = Modell hat
   //            an dem Tag nichts) — fuer die Ansicht, die beide Modelle
   //            getrennt zeichnet, statt die Differenz zu verstecken
@@ -391,7 +481,7 @@
       // Spreizung nur beim Tageshoch: sie sagt, wie uneins die Modelle ueber die
       // Waerme sind. Bei einem Modell ist sie 0 — dann fehlt der Vergleich.
       const spread = hohe.length > 1 ? Math.max.apply(null, hohe) - Math.min.apply(null, hohe) : 0;
-      const pr = nasse.length ? Math.max.apply(null, nasse) : 0;
+      const pr = nasse.length ? Math.max.apply(null, nasse) : null;
       // Ein Symbol gibt es nur, wenn die Modelle desselben Codes melden. Melden
       // sie Sonne und Schneeschauer, waere ein Symbol eine Erfindung — code
       // bleibt null und die Karte sagt "uneins" statt zu raten.
@@ -401,7 +491,7 @@
       const probMax = prob.length ? Math.max.apply(null, prob) : null;
       const probMin = prob.length ? Math.min.apply(null, prob) : null;
       out.push({ date: String(times[i]), lo: r1(lo), hi: r1(hi), span: r1(hi - lo),
-        spread: r1(spread), n, pr: r1(pr), wet: pr >= 1, hoch: hoheJ,
+        spread: r1(spread), n, pr: pr == null ? null : r1(pr), wet: pr == null ? null : pr >= 1, hoch: hoheJ,
         // codes = was jedes Modell einzeln meldet. Die Karten zeigen bei
         // Uneinigkeit beide Symbole nebeneinander — ehrlicher als ein Strich,
         // weil "die Modelle sind uneins" ohne Angabe niemandem weiterhilft.
@@ -416,27 +506,37 @@
   // ---------- normalizeFc: Open-Meteo-Modell-Spalten zurueck auf Kombi ----------
   // Mit models=... liefert Open-Meteo jede Variable PRO MODELL
   // (weather_code_icon_seamless usw.) statt der Kombinationsspalte, auf der der
-  // Kern rechnet. Diese Funktion stellt die Kombi-Spalten wieder her (Standard:
-  // das erste angegebene Modell); Modell-Spalten bleiben fuer stormVotes erhalten.
-  // Response-Formen ohne Suffix (schon Kombi) kommen unveraendert durch —
-  // identisches Objekt wird zurueckgegeben (Referenzgleichheit fuer Tests).
+  // Kern rechnet. Diese Funktion stellt die Kombi-Spalten in hourly, current,
+  // minutely_15 und daily wieder her (Standard: das erste angegebene Modell).
+  // Bereits vorhandene Basiswerte bleiben stehen; alle Modell-Spalten bleiben
+  // fuer stormVotes und trendDays erhalten. Response-Formen ohne Suffix (schon
+  // Kombi) kommen unveraendert durch — identisches Objekt wird zurueckgegeben.
   function normalizeFc(fc, models){
-    const h=fc&&fc.hourly;
-    if(!h||Array.isArray(h.weather_code)) return fc;
+    if(!fc||typeof fc!=="object"||Array.isArray(fc)) return fc;
     const list=Array.isArray(models)&&models.length?models:null;
-    const suf=key=>{ for(const m of (list||["icon_seamless","gfs_seamless","ecmwf_ifs025","gem_seamless"])){
+    const candidates=list||["icon_seamless","gfs_seamless","ecmwf_ifs025","gem_seamless"];
+    const suf=key=>{ for(const m of candidates){
       if(key.endsWith("_"+m)) return [key.slice(0,key.length-m.length-1),m]; } return null; };
-    const norm={...h, time:h.time};
-    for(const key of Object.keys(h)){
-      if(key==="time"||key==="interval") continue;
-      const sp=suf(key);
-      if(!sp) continue;
-      const [base,m]=sp;
-      const first=!list||m===list[0];
-      if(base==="weather_code"&&first) norm.weather_code=h[key];
-      else if(first&&norm[base]==null) norm[base]=h[key];
+    const out={...fc};
+    let changed=false;
+    for(const name of ["hourly","current","minutely_15","daily"]){
+      const block=fc[name];
+      if(!block||typeof block!=="object"||Array.isArray(block)) continue;
+      const norm={...block};
+      let blockChanged=false;
+      for(const key of Object.keys(block)){
+        if(key==="time"||key==="interval") continue;
+        const sp=suf(key);
+        if(!sp) continue;
+        const [base,m]=sp;
+        const first=m===candidates[0];
+        if(!first||norm[base]!=null) continue;
+        norm[base]=block[key];
+        blockChanged=true;
+      }
+      if(blockChanged){ out[name]=norm; changed=true; }
     }
-    return {...fc, hourly:norm};
+    return changed?out:fc;
   }
-  return { DWD_LV, LVWORD, LV_COL, scoreLevel, cap, riskScore, windowStats, mergeDwd, stormVotes, dwdAlerts, combineAlerts, analyze, detailFor, nowIndex, normalizeFc, CAT_GROUP, trendDays, wmoText };
+  return { DWD_LV, LVWORD, LV_COL, scoreLevel, cap, riskScore, windowStats, mergeDwd, summaryPeak, stormVotes, dwdAlerts, combineAlerts, analyze, detailFor, nowIndex, normalizeFc, CAT_GROUP, trendDays, wmoText };
 });

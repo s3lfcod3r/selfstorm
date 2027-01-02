@@ -68,6 +68,14 @@
   const offen = t => num(t.spread) >= OFFEN_SPREAD;
   const modellNamen = modelle => (modelle && modelle.length ? modelle : [])
     .map(m => MODELL_NAME[m] || String(m));
+  // Ein Vergleich braucht zwei echte Tageshochs. Fehlt eines, ist spread
+  // zwar 0 — das ist keine Einigkeit, sondern ein unvollständiger Datensatz.
+  function modellUnvollstaendig(t, modelle) {
+    const w = (t.hoch || []).filter(isNum);
+    const liste = Array.isArray(modelle) && modelle.length ? modelle : null;
+    const erwartet = liste ? liste.length : Math.max(2, (t.hoch || []).length);
+    return (!!liste && liste.length < 2) || w.length < erwartet || (t.hoch || []).length < erwartet;
+  }
 
   // ---------- Achse und Rampe (nur Ansicht D) ----------
   // Aus den gezeigten Tagen gebildet, nicht starr -15..40: eine Jahres-Achse
@@ -106,11 +114,22 @@
   // Nassemenge in mm. Ein gemeinsamer Satz würde der einen Ansicht etwas
   // versprechen, das sie nicht zeigt.
   function fuss(tage, modelle, extra, was) {
-    const u = (tage || []).filter(offen);
-    const kern = u.length
-      ? `Modelle sind uneins über: ${u.slice(0, 3).map(x => wd(x.date) + " " + dtag(x.date)).join(", ")} — da ist der Kurs offen.`
-      : "Beide Modelle sind sich einig — das gilt aber nur für den Mittelkurs.";
+    const unvoll = (tage || []).filter(t => modellUnvollstaendig(t, modelle));
+    const u = (tage || []).filter(t => offen(t) && !modellUnvollstaendig(t, modelle));
     const na = modellNamen(modelle);
+    const liste = xs => xs.slice(0, 3).map(x => wd(x.date) + " " + dtag(x.date)).join(", ")
+      + (xs.length > 3 ? ` und ${xs.length - 3} weitere` : "");
+    let kern;
+    if (unvoll.length) {
+      kern = `Unvollständig: ${liste(unvoll)} — Modellwerte fehlen, daher ist kein Vergleich möglich.`;
+      if (u.length) kern += ` Uneins über: ${liste(u)} — da ist der Kurs offen.`;
+    } else if (u.length) {
+      kern = `Modelle sind uneins über: ${liste(u)} — da ist der Kurs offen.`;
+    } else if (na.length && na.length < 2) {
+      kern = "Nur ein Modell liefert Werte — ein Vergleich ist nicht möglich.";
+    } else {
+      kern = "Beide Modelle sind sich einig — das gilt aber nur für den Mittelkurs.";
+    }
     return `<p class="tr-fuss">${extra ? escapeHtml(extra) + " " : ""}`
       + escapeHtml(was || `Spanne zwischen ${na.map(escapeHtml).join(" und ")} (${na.length} Modelle).`)
       + " " + escapeHtml(kern)
@@ -123,8 +142,9 @@
   // einander widersprechend („Wetter uneins“ und „Modelle einig“).
   // Eine Prozentzahl („90 % Konsens“) waere hier eine Erfindung: bei zwei
   // Modellen kann ein Vergleich nie feiner als „einig / uneins“ sein.
-  function fussText(t) {
+  function fussText(t, modelle) {
     const w = (t.hoch || []).filter(isNum);
+    if (modellUnvollstaendig(t, modelle)) return "unvollständig";
     if (!offen(t)) return "einig";
     if (w.length > 1 && Math.max.apply(null, w) - Math.min.apply(null, w) > 0)
       return `${Math.round(Math.min.apply(null, w))}–${Math.round(Math.max.apply(null, w))}°`;
@@ -137,6 +157,10 @@
   function titelFuss(t, na) {
     const w = (t.hoch || []).filter(isNum);
     const wer = (na || []).join(" und ") || "die Modelle";
+    if (modellUnvollstaendig(t, na)) {
+      return `Modelle über dem Tageshoch unvollständig (${wer}) — `
+        + (w.length ? "ein Modellwert fehlt" : "Modellwerte fehlen") + ", kein Vergleich möglich";
+    }
     if (!offen(t)) return `Modelle über dem Tageshoch einig (${wer})`;
     if (w.length > 1 && Math.max.apply(null, w) - Math.min.apply(null, w) > 0)
       return `Modelle über dem Tageshoch uneins: ${grad(Math.min.apply(null, w))} bis ${grad(Math.max.apply(null, w))} (${wer})`;
@@ -218,6 +242,7 @@
     const sc = { lo, hi, span: hi - lo, p: v => (hi - v) / (hi - lo) * 100 };
     const karten = ctx.tage.map(t => {
       const off = offen(t);
+      const unvoll = modellUnvollstaendig(t, na);
       const w = wetter(t);
       // Tageshoch und Tief — zwei Zahlen: eine fuer warm, eine fuer kalt.
       const hohe = (t.hoch || []).filter(isNum);
@@ -253,24 +278,34 @@
         + (w.wort ? ` · ${w.wort}` : "")
         + (t.codeUneins && w.beide.length > 1 ? ` (Modelle: ${w.beide.join(" / ")})` : "")
         + (isNum(t.prob) ? ` · Regen bis ${Math.round(t.prob)} %` : "")
-        + (off ? " · Modelle uneins" : "");
+        + (unvoll ? " · Modellwerte unvollständig" : off ? " · Modelle uneins" : "");
       return `<div class="tr-k"${off ? ' data-offen="1"' : ""} data-tday="${escapeHtml(t.date)}" title="${escapeHtml(titelText)}">`
         + `<div class="tr-k-d"><b>${wd(t.date)}</b><small>${dtag(t.date)}</small></div>`
         + `<div class="tr-k-s" aria-hidden="true">${w.sym || "<i>—</i>"}</div>`
         + `<div class="tr-k-t">${gradZeile}${bar}</div>`
         + `<div class="tr-k-w">${escapeHtml(w.wort)}</div>`
         + (proz || `<div class="tr-k-p" aria-hidden="true">&nbsp;</div>`)
-        + `<div class="tr-k-f" title="${escapeHtml(titelFuss(t, na))}">${escapeHtml(fussText(t))}</div>`
+        + `<div class="tr-k-f" title="${escapeHtml(titelFuss(t, na))}">${escapeHtml(fussText(t, na))}</div>`
         + `</div>`;
     }).join("");
     // Fuss in zwei kurzen Zeilen: was die Karte zeigt, welche Tage offen sind,
     // und warum es hier keine Ampel gibt. Der letzte Satz ist der Grund,
     // weshalb diese Zeile ohne Ampel auskommt.
-    const u = (ctx.tage || []).filter(offen);
-    const kern = u.length
-      ? `Uneins über dem Tageshoch: ${u.slice(0, 3).map(x => wd(x.date) + " " + dtag(x.date)).join(", ")}`
-        + (u.length > 3 ? ` und ${u.length - 3} weitere` : "") + " — dort ist der Kurs offen."
-      : "Beide Modelle liegen beim Tageshoch beieinander — feiner urteilen zwei Modelle nicht.";
+    const unvoll = (ctx.tage || []).filter(t => modellUnvollstaendig(t, na));
+    const u = (ctx.tage || []).filter(t => offen(t) && !modellUnvollstaendig(t, na));
+    const liste = xs => xs.slice(0, 3).map(x => wd(x.date) + " " + dtag(x.date)).join(", ")
+      + (xs.length > 3 ? ` und ${xs.length - 3} weitere` : "");
+    let kern;
+    if (unvoll.length) {
+      kern = `Unvollständig: ${liste(unvoll)} — Modellwerte fehlen, daher kein Vergleich.`;
+      if (u.length) kern += ` Uneins über dem Tageshoch: ${liste(u)}.`;
+    } else if (u.length) {
+      kern = `Uneins über dem Tageshoch: ${liste(u)} — dort ist der Kurs offen.`;
+    } else if (na.length && na.length < 2) {
+      kern = "Nur ein Modell liefert Werte — ein Vergleich ist nicht möglich.";
+    } else {
+      kern = "Beide Modelle liegen beim Tageshoch beieinander — feiner urteilen zwei Modelle nicht.";
+    }
     return `<div class="tr-karten">${karten}</div>`
       + `<p class="tr-sub">Balken = Spielraum von Tief bis Hoch, alle acht Tage auf derselben Achse`
         + ` · Symbol und Wort nach ${escapeHtml(na[0] || "dem ersten Modell")}`

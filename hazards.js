@@ -5,7 +5,13 @@
 (function (root, factory) {
   const api = factory();
   if (typeof module === "object" && module.exports) module.exports = api;
-  else root.SelfStormHazards = api;
+  else {
+    root.SelfStormHazards = api;
+    // Test-Sandboxes mit eigenem window-Objekt (window !== globalThis):
+    // Konsumenten wie app.js lesen window.SelfStormHazards — ohne diese Zeile
+    // waere es dort undefined. Im echten Browser ist window === root.
+    if (typeof window !== "undefined" && window) window.SelfStormHazards = api;
+  }
 })(typeof globalThis !== "undefined" ? globalThis : this, function () {
   "use strict";
 

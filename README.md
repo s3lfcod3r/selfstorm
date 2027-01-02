@@ -5,7 +5,7 @@
 **Your severe-weather & hail traffic light — multiple weather models, honestly cross-checked.**<br>
 *Deine Unwetter- und Hagel-Ampel — mehrere Wettermodelle, ehrlich gegeneinander gerechnet.*
 
-![Version](https://img.shields.io/badge/version-0.9.25-33A78C)
+![Version](https://img.shields.io/badge/version-0.9.26-33A78C)
 [![License](https://img.shields.io/badge/license-All%20rights%20reserved-8A9CAA)](LICENSE)
 ![Web](https://img.shields.io/badge/web-HTML%20%2B%20JS-43D3AD)
 [![Live](https://img.shields.io/badge/live-wetter.selfcoder.de-6F95AD)](https://wetter.selfcoder.de)
@@ -91,6 +91,8 @@ BBK warnings are mirrored into the repo by `bbk-sync.mjs`, because the browser c
 ### 🚀 Quick start
 
 Open **[wetter.selfcoder.de](https://wetter.selfcoder.de)** → search your location → done. Locations stay in your browser.
+
+**This is the public GitHub Pages website, reachable only via the internet.** The folder on Sven's server is a local working copy for maintenance; it is not the website visitors use.
 
 To run it yourself: plain HTML/JS, no build, no API key — serve the folder with any static web server:
 
@@ -235,6 +237,8 @@ BBK-Warnungen spiegelt `bbk-sync.mjs` ins Repo, weil der Browser sie nicht direk
 ### 🚀 Schnellstart
 
 **[wetter.selfcoder.de](https://wetter.selfcoder.de)** öffnen → Ort suchen → fertig. Deine Orte bleiben in deinem Browser.
+
+**Das ist die öffentliche GitHub-Seite und nur über das Internet erreichbar.** Der Ordner auf Svens Server ist eine lokale Arbeitskopie zur Pflege, nicht die Webseite für Besucher.
 
 Selbst betreiben: reines HTML/JS, kein Build, kein API-Key — den Ordner mit einem beliebigen statischen Webserver ausliefern:
 

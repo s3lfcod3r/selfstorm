@@ -42,11 +42,20 @@
 
   let saved = [];
 
+  function coord(v) {
+    if (typeof v === 'number') return Number.isFinite(v) ? v : NaN;
+    if (typeof v === 'string' && v.trim() !== '') return Number(v);
+    return NaN;
+  }
+
   function locations() {
     try {
       const raw = JSON.parse(localStorage.getItem('selfstorm.locations.v1'));
       if (!Array.isArray(raw)) return [];
-      return raw.filter((l) => l && Number.isFinite(l.lon) && Number.isFinite(l.lat));
+      return raw
+        .filter((l) => l && typeof l === 'object' &&
+          Number.isFinite(coord(l.lon)) && Number.isFinite(coord(l.lat)))
+        .map((l) => ({ ...l, lon: coord(l.lon), lat: coord(l.lat) }));
     } catch {
       return [];
     }
@@ -108,8 +117,15 @@
     count.textContent = all.length === 1 ? '1 aktuelle Meldung' : all.length + ' aktuelle Meldungen';
     const unknown = all.filter((i) => i.geometryStatus !== 'ready').length;
     const hits = point ? window.BbkGeo.matches(all, point.lon, point.lat) : all;
-    const cancels = point ? cancelList.filter((i) => i.geometryStatus === 'ready' && window.BbkGeo.contains(i.geometries, point.lon, point.lat)) : [];
+    // Ohne Ort ist die Übersicht bundesweit: alle aktiven Entwarnungen zeigen,
+    // bei Ortsprüfung bleibt die räumliche Zuordnung über contains.
+    const cancels = point
+      ? cancelList.filter((i) => i.geometryStatus === 'ready' && window.BbkGeo.contains(i.geometries, point.lon, point.lat))
+      : cancelList;
     let msg = (point ? point.name : 'Ganz Deutschland') + ': ' + hits.length + ' aktuelle BBK-Meldungen';
+    if (cancels.length) {
+      msg += ' · ' + cancels.length + (cancels.length === 1 ? ' Entwarnung' : ' Entwarnungen');
+    }
     if (unknown) {
       msg += ' Zuordnung unvollständig: ' + unknown + ' Warngebiete fehlen.';
     }
@@ -123,7 +139,7 @@
       const h4 = document.createElement('h4');
       h4.textContent = item.title;
       const p = document.createElement('p');
-      p.textContent = 'Entwarnung für dieses Gebiet';
+      p.textContent = point ? 'Entwarnung für dieses Gebiet' : 'Entwarnung · bundesweite Übersicht';
       const a = document.createElement('a');
       a.href = 'https://warnung.bund.de/meldungen';
       a.textContent = 'Originalmeldung und Handlungsempfehlungen';

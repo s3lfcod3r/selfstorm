@@ -10,6 +10,8 @@
 // Bei einem neuen Deploy CACHE_NAME (VERSION) hochsaetzen; der activate-
 // Handler unten raumt alte Caches beim naechsten Oeffnen auf.
 
+// v25: 0.9.26 — fehlerhafte gespeicherte Orte, veraltete BBK-Meldungen,
+// fehlende Wetterwerte und Zeitumrechnung korrigiert; Karte und Tests verbessert.
 // v24: app.js — nach einem Aussenda abruf prüfen, ob der Ort noch existiert;
 // entfernen während des Ladens kann keine alte Warnung wieder erzeugen.
 // v23: index.html — die Version steht jetzt in der Fusszeile neben Impressum
@@ -38,7 +40,7 @@
 // v6: hazards.js — "starker Schneefall" (Lv3) verlangt jetzt eine Menge als
 // Beleg. Die Heuristik liegt im Shell-Cache, ohne neuen Stand rechneten offene
 // Tabs weiter mit der alten Stufe (derselbe Fall wie bei 0.9.1).
-const VERSION = "selfstorm-v24";
+const VERSION = "selfstorm-v25";
 const SHELL_CACHE = VERSION + "-shell";
 const RUNTIME_CACHE = VERSION + "-runtime";
 
@@ -109,6 +111,10 @@ self.addEventListener("fetch", event => {
 
   // 2) Nur eigene Requests (gleicher Origin) behandeln.
   if (url.origin !== self.location.origin) return;
+
+  // 2b) Live-Daten und der eigene BBK-Spiegel: niemals Cache Storage.
+  // no-store muss der Worker respektieren; der Pfad deckt auch Geometrien ab.
+  if (req.cache === "no-store" || url.pathname.includes("/bbk/")) return;
 
   // 3) Navigation: zuerst Netz (immer frisch), bei Netzfehler die Shell.
   if (req.mode === "navigate") {

@@ -31,12 +31,43 @@
 
   let locations=load();
 
-  function load(){ try{return JSON.parse(localStorage.getItem(KEY))||[]}catch(e){return[]} }
+  // Koordinaten eines gespeicherten Orts: echte Zahlen UND numerische Strings
+  // ("53.55") zaehlen als gueltig — id() hat sie schon immer ueber Number()
+  // akzeptiert, sie sind also Bestandsdaten. Wirklich ungueltig sind nur leer,
+  // null, boolesch, Text oder nicht endliche Zahlen.
+  function coord(v){
+    if(typeof v==="number") return Number.isFinite(v)?v:NaN;
+    if(typeof v==="string"&&v.trim()!=="") return Number(v);   // Number() ist NaN bei Text
+    return NaN;
+  }
+  // Gespeicherte Orte werden beim Laden geprueft. Nur wirklich ungueltige
+  // Eintraege (z. B. lat:"bad" aus einer alten Version) werden entfernt und der
+  // Speicher bereinigt — gueltige Bestandsdaten mit String-Koordinaten bleiben
+  // im Speicher unveraendert stehen und werden nicht stille geloescht. In der
+  // Liste selbst werden sie in echte Zahlen umgewandelt, damit bbk-geo und die
+  // Abruf-URLs durchgehend Zahlen bekommen (neue Suche/Geolocation liefern
+  // ohnehin echte Zahlen).
+  function load(){
+    let raw;
+    try{ raw=JSON.parse(localStorage.getItem(KEY)); }catch(e){ return [] }
+    if(!Array.isArray(raw)) return [];
+    const gut=raw.filter(l=>l&&typeof l==="object"&&
+      Number.isFinite(coord(l.lat))&&Number.isFinite(coord(l.lon)));
+    if(gut.length!==raw.length){
+      try{ localStorage.setItem(KEY,JSON.stringify(gut)); }catch(e){}   // Bereinigung ist optional
+    }
+    return gut.map(l=>({...l,lat:coord(l.lat),lon:coord(l.lon)}));
+  }
   function save(){
   localStorage.setItem(KEY, JSON.stringify(locations));
   window.dispatchEvent(new Event('selfstorm:locations'));
 }
-  function id(l){ return l.lat.toFixed(3)+","+l.lon.toFixed(3); }
+  // Schluessel eines Orts. Wirft bewusst nie: selbst ein kaputter Eintrag darf
+  // render(), applySort() oder removeLocation() nicht zum Absturz bringen.
+  function id(l){
+    const la=Number(l.lat), lo=Number(l.lon);
+    return (Number.isFinite(la)?la.toFixed(3):String(l.lat))+","+(Number.isFinite(lo)?lo.toFixed(3):String(l.lon));
+  }
 
   // ---------- Suche ----------
   // Race-Sperre: beim Live-Tippen kann eine aeltere Suche laenger dauern als
@@ -115,6 +146,8 @@
   }
 
   function addLocation(h){
+    if(!h||typeof h.lat!=="number"||!Number.isFinite(h.lat)||
+       typeof h.lon!=="number"||!Number.isFinite(h.lon)) return;   // keine ungueltigen Koordinaten speichern
     const loc={name:h.name, lat:h.lat, lon:h.lon, sub:h.sub||""};
     if(locations.some(l=>id(l)===id(loc))){ q.value=""; results.innerHTML=""; return; }
     locations.push(loc); save(); q.value=""; results.innerHTML="";
@@ -127,7 +160,11 @@
   }
 
   // ---------- Analyse (alle Gefahren) ----------
-  const HAZ=window.SelfStormHazards, HAZ_ADVICE=HAZ.HAZ_ADVICE;
+  // Ohne hazards.js (fehlende Datei) stuerzt die Seite nicht ab: leere Tabellen
+  // statt TypeError — analog zur FS-Absicherung darunter. Mit Modul sind die
+  // Hinweise wie bisher da.
+  const HAZ=window.SelfStormHazards||{HAZ_ADVICE:{},HAZ_CAT:{}}, HAZ_ADVICE=HAZ.HAZ_ADVICE;
+  if(!window.SelfStormHazards) console.error("SelfStorm: hazards.js fehlt - ohne Gefahren-Heuristik keine Hinweise (Skript-Reihenfolge pruefen)");
   // Rechen-Kern: Score, 24-Stunden-Fenster, DWD-Merge, Modell-Konsens und die
   // Normalisierung amtlicher Meldungen stecken in forecast.js (UMD wie hazards.js)
   // und sind dort in Node getestet: node tests/forecast.cjs
@@ -175,11 +212,11 @@
   // Mit models=... liefert Open-Meteo jede Variable PRO MODELL (weather_code_icon_seamless
   // usw.) statt der Kombination. Der Kern rechnet auf der Kombination; die
   // Modell-Spalten sind nur fuer den Konsens. normalizeFc() stellt die Kombi-
-  // Spalten wieder her (Standard = erstes Modell, icon_seamless) und laesst
-  // Response-Formen, die schon Kombi-Spalten haben, unangetastet.
-  function normalizeFc(fc){
+  // Spalten wieder her (Standard = erstes Modell, icon_seamless). Vorhandene
+  // Basiswerte und die Modell-Spalten fuer Konsens und Trends bleiben erhalten.
+  function normalizeFc(fc, models){
     // Reine Logik liegt im Rechen-Kern (forecast.js), dort getestet.
-    return FS.normalizeFc(fc, MODELS);
+    return FS.normalizeFc(fc, models||MODELS);
   }
 
   // ---------- Konsens (mehrere Modelle) ----------
@@ -190,7 +227,7 @@
   function votesFrom(fc){
     const h=(fc&&fc.hourly)||{};
     if(!FS||!Array.isArray(h.time)||!h.time.length) return null;
-    return FS.stormVotes(h,nowIndex(h.time),MODELS);
+    return FS.stormVotes(h,nowIndex(h.time,fc),MODELS);
   }
 
   // ---------- Trend ab Tag 5 (Mittelkurs, keine Ampel) ----------
@@ -208,6 +245,7 @@
       models:TREND_MODELS.join(","),
       forecast_days:String(TREND_BIS+1),timezone:"auto"});
     return fetchT(`${FC}?${p}`).then(r=>{ if(!r.ok) throw new Error("HTTP "+r.status); return r.json(); })
+      .then(j=>normalizeFc(j,TREND_MODELS))
       .catch(()=>null);
   }
 
@@ -245,7 +283,7 @@
       if(!r.ok) throw new Error("HTTP "+r.status);
       const fc=await r.json();
       const norm=normalizeFc(fc);
-      const a=FS.analyze(norm, nowIndex((norm.hourly&&norm.hourly.time)||[]));
+      const a=FS.analyze(norm, nowIndex((norm.hourly&&norm.hourly.time)||[],fc));
       const con=votesFrom(fc);
       // Nach dem Aussenda abruf kann der Ort zwischenzeitlich entfernt worden sein.
       if(!locations.some(l=>id(l)===id(loc))) return;
@@ -276,21 +314,23 @@
   function paintCard(el, loc, a, dwd, con, norm, tr){
     const collapsed=el.classList.contains("collapsed");
     const detailsOpen=el.querySelector("[data-det]")?.getAttribute("aria-pressed")==="true";
-    const dwdLvl=(dwd&&dwd.level)||0, lvl=Math.max(a.peak, dwdLvl);
-    const verdict=(dwd&&dwd.items&&dwd.items.length && dwdLvl>=a.peak)
-      ? `Amtliche Warnung: ${escapeHtml(cap(dwd.items[0].event))} — Hinweise im Kasten oben.`
+    // Eine Gefahr, ein Beginn: summaryPeak (forecast.js) waehlt die hoechste
+    // amtliche Warnung mit ihrem EIGENEN Beginn — oder die modellbasierte
+    // Spitze, wenn sie hoeher ist. Name und Zeit im Fazit und Heute-Band
+    // gehoeren so zu derselben Meldung.
+    const sum=FS.summaryPeak(a, dwd, norm&&norm.utc_offset_seconds), lvl=sum.lvl;
+    const verdict=sum.official
+      ? `Amtliche Warnung: ${escapeHtml(sum.label)} — Hinweise im Kasten oben.`
       : verdictText(a);
     el.className="card lv-"+lvl+(collapsed?" collapsed":"");
     cardLevels.set(id(loc),lvl);
-    cardPeak.set(id(loc),{lvl,cid:cssId(loc),name:loc.name,
-      label:(dwdLvl>=a.peak&&dwd.items&&dwd.items.length)?cap(dwd.items[0].event):a.peakLabel,
-      time:a.peakTime});
+    cardPeak.set(id(loc),{lvl,cid:cssId(loc),name:loc.name, label:sum.label, time:sum.time});
     setAlertStatus(); applySort();
     // Einfach zuerst: Ampel, amtliche Warnung, Fazit, Regen gleich, 3-Tage-Ampel.
     // Kurven und Zahlen erst nach „Mehr anzeigen“.
     warnData.set(id(loc),{loc,dwd});
     el.innerHTML=statusHtml(loc, lvl, a, false)+dwdHtml(dwd, loc)+cardHeadHtml(verdict, a, norm, false)+nowcastHtml(norm)
-      +outlookSec(a, dwd)
+      +outlookSec(a, dwd, norm)
       +trendSec(loc, tr)
       +`<div class="more"${detailsOpen?"":" hidden"}>${trendHtml(a, norm, loc)}${sparkSection(norm)}${sunWindHtml(norm)}${detailsHtml(norm, a, con, dwd)}</div>`
       +detailsFooterHtml(detailsOpen);
@@ -331,16 +371,22 @@
   // „Jetzt“-Zeile: Temperatur, Wetter, gefühlt, Böen
   function nowLineHtml(fc){
     const c=fc&&fc.current; if(!c) return "";
-    const [ic,txt]=wmoText(c.weather_code, c.is_day==null?1:c.is_day);
+    const code=finiteNum(c.weather_code), day=c.is_day==null?1:c.is_day;
+    // wmoText liefert bei fehlendem/ungueltigem Code den neutralen Strich
+    // („—“, leeres Wort) — null, leerer String und Arrays sind kein Code 0.
+    const [ic,txt]=wmoText(code, day);
     // Gleiches Symbol wie die Tageskarten — eigene SVGs statt Emoji, damit es
-    // auf jedem Gerat dieselben Farben zeigt (wxicons.js).
+    // auf jedem Gerat dieselben Farben zeigt (wxicons.js). Nur ein gueltiger
+    // Code (Wort vorhanden) bekommt ein Bild; sonst steht der Strich dort und
+    // kein Symbol wird geraten. Die Zahlen bleiben ein Strich, statt 0 Grad
+    // oder 0 km/h zu behaupten.
     const WX=(typeof SelfStormWx!=="undefined")?SelfStormWx:null;
-    const sym=(WX&&WX.icon)?WX.icon(c.weather_code,c.is_day==null?1:c.is_day):ic;
+    const sym=(WX&&WX.icon&&txt!=="")?WX.icon(code,day):ic;
     return `<div class="now-line">
-      <span class="now-temp">${Math.round(num(c.temperature_2m))}°</span>
+      <span class="now-temp">${formatNum(c.temperature_2m,"°")}</span>
       <span class="now-wx">${sym}${txt}</span>
-      <span class="now-x">gefühlt ${Math.round(num(c.apparent_temperature))}°</span>
-      <span class="now-x">${windIcon()}${Math.round(num(c.wind_gusts_10m))} km/h</span>
+      <span class="now-x">gefühlt ${formatNum(c.apparent_temperature,"°")}</span>
+      <span class="now-x">${windIcon()}${formatNum(c.wind_gusts_10m," km/h")}</span>
     </div>`;
   }
 
@@ -376,11 +422,11 @@
   function outlookHtml(a){
     if(!a.windows||!a.windows.length) return "";
     const name=w=>w.from===0?"Nächste 24 Std":`In ${w.from}–${w.to} Std`;
-    // Zeichen fuer die Gefahr, die am hoechsten bewertet. Vorher holte sich das
-    // Emoji den ersten Wortteil aus GROUP_NAME ("⛈ Gewitter & Hagel" -> "⛈");
-    // seit die Worte nackt dastehen, waere das "Gewitter" — ein Wort als Bild
-    // neben einem Wort. Also direkt der Gruppen-Schluessel.
-    const icon=l=>{ const g=FS&&FS.CAT_GROUP?FS.CAT_GROUP[l]:0; return g?groupChip(g):amtlichIcon(); };
+    // Zeichen fuer die Gefahr, die am hoechsten bewertet. Das Wort (z. B.
+    // "Gewitter") ist kein Gruppen-Schluessel: erst ueber HAZ_CAT in die
+    // Kategorie (1-7), dann ueber CAT_GROUP in die Gruppen-ID ("gth" ...).
+    // Ein unbekanntes Wort faellt wie bisher auf amtlichIcon zurueck.
+    const icon=l=>{ const g=FS&&FS.CAT_GROUP?FS.CAT_GROUP[HAZ.HAZ_CAT[l]||0]:0; return g?groupChip(g):amtlichIcon(); };
     return `<div class="outlook">${a.windows.map(w=>{
       const col=scoreColor(w.score,w.peak);
       return `<div class="ol-item">
@@ -391,8 +437,8 @@
       </div>`; }).join("")}</div>`;
   }
   // Amtliche DWD-Warnungen in die 3-Tage-Ampeln einrechnen: forecast.js (mergeDwd)
-  function outlookSec(a, dwd){
-    const o=outlookHtml({...a, windows:mergeDwd(a.windows||[], dwd)}); if(!o) return "";
+  function outlookSec(a, dwd, fc){
+    const o=outlookHtml({...a, windows:mergeDwd(a.windows||[], dwd, fc&&fc.utc_offset_seconds)}); if(!o) return "";
     return `<div class="sec"><div class="sec-h"><span>Die nächsten 3 Tage</span><span></span></div>${o}</div>`;
   }
   function fmtShort(t){ if(!t) return ""; const d=new Date(t); return WD[d.getDay()]+" "+t.slice(11,13)+" Uhr"; }
@@ -570,16 +616,25 @@
   }
   function detailsHtml(fc, a, con, dwd){
     const d=fc&&fc.daily, c=fc&&fc.current;
-    const r1=v=>(v==null||isNaN(v))?"—":Math.round(v);
+    const r1=v=>{ const n=finiteNum(v); return n==null?"—":Math.round(n); };
+    const sum3=v=>{ if(!Array.isArray(v)) return null; const a=[0,1,2].map(i=>finiteNum(v[i]));
+      return a.every(x=>x!=null)?a.reduce((s,x)=>s+x,0):null; };
+    const max3=v=>{ if(!Array.isArray(v)) return null; const a=[0,1,2].map(i=>finiteNum(v[i]));
+      return a.every(x=>x!=null)?Math.max(...a):null; };
+    const serie=key=>{ const h=fc&&fc.hourly; if(!h||!Array.isArray(h[key])) return false;
+      const start=Number.isFinite(a.i0)?a.i0:0;
+      return h[key].slice(start,start+72).some(v=>finiteNum(v)!=null); };
+    const rainTotal=sum3(d&&d.precipitation_sum), rainProb=max3(d&&d.precipitation_probability_max);
+    const vis=finiteNum(a.minVis), temp=finiteNum(c&&c.temperature_2m), humidity=finiteNum(c&&c.relative_humidity_2m);
     const items=[
-      ["Böen", r1(a.maxGust)+" km/h", "max. in 3 Tagen"],
-      ["Niederschlag", r1(a.maxPr1h)+" mm", "stärkste Stunde"],
-      ["Regen gesamt (3 T.)", (d&&d.precipitation_sum)?r1(d.precipitation_sum[0]+d.precipitation_sum[1]+d.precipitation_sum[2])+" mm":"—",""],
-      ["Regenwahrsch. (3 T.)", (d&&d.precipitation_probability_max)?r1(Math.max(d.precipitation_probability_max[0]||0,d.precipitation_probability_max[1]||0,d.precipitation_probability_max[2]||0))+" %":"—",""],
-      ["CAPE", r1(a.maxCape)+" J/kg", "max. Gewitter-Energie"],
-      ["Temperatur", (isFinite(a.maxTemp)&&isFinite(a.minTemp))?r1(a.maxTemp)+"° / "+r1(a.minTemp)+"°":"—","max / min in 3 Tagen"],
-      ["Sicht", (a.minVis>0&&a.minVis<5000)?("ab "+r1(a.minVis)+" m"):"gut","schlechteste in 3 Tagen"],
-      ["Aktuell", c?(r1(c.temperature_2m)+"° · "+r1(c.relative_humidity_2m)+"% Feuchte"):"—","gerade gemessen"]
+      ["Böen", serie("wind_gusts_10m")?formatNum(a.maxGust," km/h"):"—", "max. in 3 Tagen"],
+      ["Niederschlag", serie("precipitation")?formatNum(a.maxPr1h," mm"):"—", "stärkste Stunde"],
+      ["Regen gesamt (3 T.)", rainTotal==null?"—":r1(rainTotal)+" mm",""],
+      ["Regenwahrsch. (3 T.)", rainProb==null?"—":r1(rainProb)+" %",""],
+      ["CAPE", serie("cape")?formatNum(a.maxCape," J/kg"):"—", "max. Gewitter-Energie"],
+      ["Temperatur", (finiteNum(a.maxTemp)!=null&&finiteNum(a.minTemp)!=null)?r1(a.maxTemp)+"° / "+r1(a.minTemp)+"°":"—","max / min in 3 Tagen"],
+      ["Sicht", vis==null?"—":(vis>0&&vis<5000)?("ab "+r1(vis)+" m"):"gut","schlechteste in 3 Tagen"],
+      ["Aktuell", (temp!=null&&humidity!=null)?r1(temp)+"° · "+r1(humidity)+"% Feuchte":"—","gerade gemessen"]
     ];
     return `<div class="sec details">
       <div class="sec-h"><span>Zahlen &amp; Werte</span><span></span></div>
@@ -626,7 +681,13 @@
     ];
     const liste=FS.combineAlerts(gemeldete);
     const fail=(!dwd||dwd.unknown)?'<div class="dwd-time">DWD-Wetterwarnungen gerade nicht abrufbar. <a href="https://warnung.bund.de/meldungen" target="_blank" rel="noopener noreferrer">Warnmeldungen beim BBK prüfen</a></div>':"";
-    if(!liste.length) return `<div data-warn>${fail?`<div class="dwd">${fail}</div>`:""}</div>`;
+    // Eigener BBK-Fehlzustand (bbk.js setzt window.SelfStormBbkError): DWD kann
+    // erfolgreich sein, waehrend BBK fehlt — das darf nicht wie „keine
+    // BBK-Meldung“ aussehen. Beim BBK-Erfolg loescht bbk.js das Flag wieder,
+    // und das selfstorm:bbk-Event zeichnet den Kasten ohne Fehler neu.
+    const bbkFail=window.SelfStormBbkError===true
+      ?'<div class="dwd-time">BBK-Meldungen gerade nicht abrufbar. <a href="https://warnung.bund.de/meldungen" target="_blank" rel="noopener noreferrer">Warnmeldungen beim BBK prüfen</a></div>':"";
+    if(!liste.length) return `<div data-warn>${fail?`<div class="dwd">${fail}</div>`:""}${bbkFail?`<div class="dwd">${bbkFail}</div>`:""}</div>`;
     const head=`Amtliche Warnung${liste.length>1?"en":""}${dwd&&dwd.cell&&dItems.length?` · ${escapeHtml(dwd.cell)}`:""}`;
     const bbkLink='<div class="dwd-instr"><a href="https://warnung.bund.de/meldungen" target="_blank" rel="noopener noreferrer">Originalmeldung und Handlungsempfehlungen (BBK)</a></div>';
     const zeilen=liste.map(it=>{
@@ -641,7 +702,7 @@
         <div class="dwd-time">${fmtRange(it.onset,it.expires)}</div>
         ${it.text?`<div class="dwd-instr">${escapeHtml(it.text)}</div>`:""}${it.bbk?bbkLink:""}</div>`;
     }).join("");
-    return `<div data-warn><div class="dwd"><div class="dwd-h">${head}</div>${zeilen}${fail}</div></div>`;
+    return `<div data-warn><div class="dwd"><div class="dwd-h">${head}</div>${zeilen}${fail}${bbkFail}</div></div>`;
   }
   // Kommen die BBK-Daten nach den Wetterdaten an, nur den Warnkasten jeder Karte neu zeichnen.
   const warnData=new Map();
@@ -653,17 +714,45 @@
   });
 
   // ---------- Detail: Nowcast, Kurven, Kacheln ----------
-  function nowIndex(times){ return FS?FS.nowIndex(times,Date.now()):0; }
+  function nowIndex(times,fc){ return FS?FS.nowIndex(times,Date.now(),fc&&fc.utc_offset_seconds):0; }
 
   function nowcastHtml(fc){
     const m=fc&&fc.minutely_15; if(!m||!m.time) return "";
-    const t=m.time, prA=m.precipitation||[], i0=nowIndex(t), end=Math.min(i0+8,t.length);
-    const slice=[]; for(let i=i0;i<end;i++) slice.push(num(prA[i]));
+    const t=m.time, prA=m.precipitation, i0=nowIndex(t,fc), end=Math.min(i0+8,t.length);
+    // Fehlende Werte (null) bleiben null: sie zaehlen weder als Regen noch als
+    // Trockenheit. Ein einzelner fehlender Wert bricht den Nowcast nicht ab —
+    // es wird mit den gueltigen Werten weitergerechnet und die Luecken werden
+    // im Text und im Diagramm klar gekennzeichnet. Nur wenn gar kein einziger
+    // gueltiger Wert da ist, bleibt "Minutenwerte nicht verfügbar".
+    const slice=[];
+    for(let i=i0;i<end;i++){
+      slice.push(Array.isArray(prA)?finiteNum(prA[i]):null);
+    }
     if(!slice.length) return "";
-    const hasRain=slice.some(v=>v>0.1), rainNow=slice[0]>0.1;
+    const val=slice.filter(v=>v!=null);
+    if(!val.length) return `<div class="nowcast dry"><span>Minutenwerte nicht verfügbar</span></div>`;
+    const fehlend=slice.length-val.length;
+    const hasRain=val.some(v=>v>0.1), rainNow=slice[0]!=null&&slice[0]>0.1;
+    // Beginn und Ende zaehlen nur, wenn alle Slots davor lueckenlos bekannt
+    // sind — sonst waere die Minutenangabe geraten, weil eine Luecke den
+    // tatsaechlichen Beginn oder das Ende verbergen koennte.
+    let anfang=-1;
+    for(let k=0;k<slice.length;k++){ if(slice[k]==null) break; if(slice[k]>0.1){ anfang=k; break; } }
     let msg;
-    if(rainNow){ const st=slice.findIndex((v,k)=>k>0&&v<=0.1); msg=st>0?`Regen — lässt in ~${st*15} Min nach`:"Regen — hält vorerst an"; }
-    else { const st=slice.findIndex(v=>v>0.1); msg=st>0?`Regen in ~${st*15} Min`:"Kein Regen in der nächsten Stunde"; }
+    if(rainNow){
+      let ende=-1;
+      for(let k=1;k<slice.length;k++){ if(slice[k]==null) break; if(slice[k]<=0.1){ ende=k; break; } }
+      msg=ende>0?`Regen — lässt in ~${ende*15} Min nach`:"Regen — hält vorerst an";
+    }else if(anfang>0){
+      msg=`Regen in ~${anfang*15} Min`;
+    }else if(hasRain){
+      msg="Regen — Beginn unsicher";   // Regen ist da, aber hinter einer Luecke
+    }else if(fehlend){
+      msg="Kein Regen erkennbar";      // unbekannte Slots koennten Regen verbergen
+    }else{
+      msg="Kein Regen in der nächsten Stunde";
+    }
+    if(fehlend) msg+=" · Minutenwerte unvollständig";
     // Symbol: eigenes SVG statt Emoji (wxicons.js) — ein Emoji zeichnet das
     // Betriebssystem und erscheint auf manchen Geraten als weisse Umriss-
     // zeichnung. Trockene Stunde: das Symbol des AKTUELLEN Wetters, nicht eine
@@ -675,10 +764,10 @@
     // Eigene Klasse am Icon: die Nowcast-Zeile enthaelt ausserdem das
     // Balken-Diagramm (.nc-svg), und eine Regel wie ".nowcast svg" wuerde dessen
     // gestreckte Groesse mit zerstoeren.
-    const ico=n=>WX?`<span class="nc-i" aria-hidden="true">${WX.icon(n,tag)}</span>`:"";
+    const ico=n=>WX&&n!=null?`<span class="nc-i" aria-hidden="true">${WX.icon(n,tag)}</span>`:"";
     // Der aktuelle Wettercode, soweit die Antwort ihn hergibt.
-    const jetzt=(fc&&fc.current&&Number.isFinite(+fc.current.weather_code))?(+fc.current.weather_code):null;
-    if(!hasRain) return `<div class="nowcast dry">${ico(jetzt==null?2:jetzt)}<span>${msg}</span></div>`;
+    const jetzt=finiteNum(fc&&fc.current&&fc.current.weather_code);
+    if(!hasRain) return `<div class="nowcast dry">${ico(jetzt)}<span>${msg}</span></div>`;
     // Faellt gerade Niederschlag, muss das Symbol Niederschlag zeigen — auch
     // wenn current.weather_code aus einer anderen Modellspur "klar" meldet.
     // Ein Sonnensymbol neben "Regen — haelt vorerst an" wuerde die Aussage der
@@ -687,8 +776,15 @@
     // Codes ab 51 sind Niederschlag (Niesel, Regen, Eis, Schnee, Gewitter).
     const nass=jetzt!=null&&jetzt>=51;
     const icoRegen=rainNow?(nass?jetzt:61):(jetzt==null?61:jetzt);
-    const W=100,H=30,bw=W/slice.length,mx=Math.max(0.4,...slice);
-    let bars=""; slice.forEach((v,k)=>{ const h=Math.max(1.5,v/mx*H); bars+=`<rect x="${(k*bw+0.4).toFixed(1)}" y="${(H-h).toFixed(1)}" width="${(bw-0.8).toFixed(1)}" height="${h.toFixed(1)}" rx="1" fill="url(#ncg)"/>`; });
+    const W=100,H=30,bw=W/slice.length,mx=Math.max(0.4,...val);
+    let bars=""; slice.forEach((v,k)=>{
+      const x=(k*bw+0.4).toFixed(1), w=(bw-0.8).toFixed(1);
+      // Unbekannter Slot: gestrichelter Rahmen ueber die volle Hoehe statt
+      // Balken — ein fehlender Wert darf nicht wie ein trockener Slot
+      // (niedriger Balken) oder wie Regen aussehen.
+      if(v==null) bars+=`<rect x="${x}" y="0" width="${w}" height="${H}" fill="none" stroke="currentColor" stroke-dasharray="2 2" opacity=".4"><title>Minutenwert nicht verfügbar</title></rect>`;
+      else { const h=Math.max(1.5,v/mx*H); bars+=`<rect x="${x}" y="${(H-h).toFixed(1)}" width="${w}" height="${h.toFixed(1)}" rx="1" fill="url(#ncg)"/>`; }
+    });
     return `<div class="nowcast"><div class="nc-msg">${ico(icoRegen)}<span>${msg}</span></div>
       <svg class="nc-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${bars}</svg>
       <div class="nc-ax"><span>jetzt</span><span>+2 Std</span></div></div>`;
@@ -702,7 +798,7 @@
   // 24-Stunden-Verlauf: volle Breite, Nachtbereiche, Stundenachse, Werte beim Drueberfahren
   function sparkSection(fc){
     const h=fc&&fc.hourly; if(!h||!h.time) return "";
-    const i0=nowIndex(h.time), rows=[];
+    const i0=nowIndex(h.time,fc), rows=[];
     for(let k=0;k<=24&&i0+k<h.time.length;k++){ const i=i0+k;
       rows.push([h.time[i], num(h.temperature_2m[i]), num(h.precipitation_probability[i]), num(h.precipitation[i])]); }
     if(rows.length<3) return "";
@@ -772,15 +868,19 @@
     }
     let wind="";
     if(c){
-      const g=num(c.wind_gusts_10m), gmax=(d&&d.wind_gusts_10m_max)?num(d.wind_gusts_10m_max[0]):g;
-      const fr=Math.min(1,g/120), col=gmax>=70?"var(--orange)":gmax>=55?"var(--yellow)":"var(--teal)";
-      wind=`<div class="sw-item">
-        <div class="sw-bar"><i style="width:${Math.max(3,fr*100).toFixed(0)}%;background:${col}"></i>
-          <b style="left:${Math.min(97,gmax/120*100).toFixed(0)}%"></b></div>
-        <div class="sw-txt"><b>${Math.round(g)} km/h · Spitze ${Math.round(gmax)}</b><small>Windböen heute</small></div>
-      </div>`;
+      const g=finiteNum(c.wind_gusts_10m), gmax=finiteNum(d&&d.wind_gusts_10m_max?d.wind_gusts_10m_max[0]:null);
+      if(g!=null||gmax!=null){
+        const shown=g==null?gmax:g, spitze=gmax==null?shown:gmax;
+        const fr=Math.min(1,(shown||0)/120), col=spitze>=70?"var(--orange)":spitze>=55?"var(--yellow)":"var(--teal)";
+        wind=`<div class="sw-item">
+          <div class="sw-bar"><i style="width:${Math.max(3,fr*100).toFixed(0)}%;background:${col}"></i>
+            <b style="left:${Math.min(97,spitze/120*100).toFixed(0)}%"></b></div>
+          <div class="sw-txt"><b>${g==null?"—":Math.round(g)+" km/h"} · Spitze ${spitze==null?"—":Math.round(spitze)}</b><small>Windböen heute</small></div>
+        </div>`;
+      }
     }
-    const feel=c?`<div class="sw-item"><div class="sw-txt"><b>${Math.round(num(c.relative_humidity_2m))} % Luftfeuchte</b><small>gefühlt ${Math.round(num(c.apparent_temperature))}°</small></div></div>`:"";
+    const humidity=finiteNum(c&&c.relative_humidity_2m), apparent=finiteNum(c&&c.apparent_temperature);
+    const feel=c&&(humidity!=null||apparent!=null)?`<div class="sw-item"><div class="sw-txt"><b>${humidity==null?"—":Math.round(humidity)+" % Luftfeuchte"}</b><small>gefühlt ${apparent==null?"—":Math.round(apparent)+"°"}</small></div></div>`:"";
     return `<div class="sec sw">${sun}${wind}${feel}</div>`;
   }
 
@@ -937,9 +1037,9 @@
     const head=top||any, lvl=top?top.lvl:1;
     // Die Warnstufe gehört nur den Orten, die sie wirklich haben. Weitere
     // Stufen und noch fehlende Daten stehen in einer eigenen Zeile darunter.
-    const warningNames=locations.filter(l=>{
-      const p=cardPeak.get(id(l)); return p&&p.lvl===lvl;
-    });
+    // Stufe 0 und 1 heissen beide "Ruhig" und bilden daher eine Gruppe.
+    const zurHeadStufe=p=>!!p&&(lvl<2?p.lvl<2:p.lvl===lvl);
+    const warningNames=locations.filter(l=>zurHeadStufe(cardPeak.get(id(l))));
     const names=warningNames.map((l,i)=>{
       const trenn=i===warningNames.length-1&&i>0?" und ":(i?", ":"");
       return trenn+`<span style="color:${lvCol(lvl)}">${escapeHtml(l.name)}</span>`;
@@ -950,9 +1050,8 @@
     if(known<total) parts.push(`${total-known} ohne Daten`);
     band.hidden=false;
     band.style.setProperty("--c",lvCol(lvl));
-    const otherNames=locations.filter(l=>{
-      const p=cardPeak.get(id(l)); return !p||p.lvl!==lvl;
-    }).map(l=>escapeHtml(l.name));
+    const otherNames=locations.filter(l=>!zurHeadStufe(cardPeak.get(id(l))))
+      .map(l=>escapeHtml(l.name));
     band.innerHTML=`<span class="band-lamp" aria-hidden="true"></span>`
       +`<span class="band-main"><b>${escapeHtml(lvWord(lvl))}</b> in ${names}`
       +(otherNames.length?`<span class="band-x"> weitere Orte: ${otherNames.join(", ")}</span>`:"")
@@ -971,6 +1070,11 @@
 
   // ---------- Helpers ----------
   function num(v){ return (v==null||isNaN(v))?0:v; }
+  // Arrays und leere Strings sind KEIN Zahlenwert: Number([]) und Number("")
+  // waeren 0 — fehlende Daten duerfen nicht als 0 Grad, 0 km/h oder Sonne
+  // erscheinen.
+  function finiteNum(v){ if(v==null||Array.isArray(v)) return null; if(typeof v==="string"&&v.trim()==="") return null; const n=Number(v); return Number.isFinite(n)?n:null; }
+  function formatNum(v,unit){ const n=finiteNum(v); return n==null?"—":Math.round(n)+(unit||""); }
   function cssId(loc){ return id(loc).replace(/[^0-9-]/g,"_"); }
   function escapeHtml(s){ return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
   function fmtDay(d){ const dt=new Date(d+"T12:00"), t=new Date(); t.setHours(12,0,0,0);
