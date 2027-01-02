@@ -92,7 +92,7 @@ BBK warnings are mirrored into the repo by `bbk-sync.mjs`, because the browser c
 
 Open **[wetter.selfcoder.de](https://wetter.selfcoder.de)** → search your location → done. Locations stay in your browser.
 
-**This is the public GitHub Pages website, reachable only via the internet.** The folder on Sven's server is a local working copy for maintenance; it is not the website visitors use.
+**This is the public GitHub Pages website, reachable only via the internet.**
 
 To run it yourself: plain HTML/JS, no build, no API key — serve the folder with any static web server:
 
@@ -238,7 +238,7 @@ BBK-Warnungen spiegelt `bbk-sync.mjs` ins Repo, weil der Browser sie nicht direk
 
 **[wetter.selfcoder.de](https://wetter.selfcoder.de)** öffnen → Ort suchen → fertig. Deine Orte bleiben in deinem Browser.
 
-**Das ist die öffentliche GitHub-Seite und nur über das Internet erreichbar.** Der Ordner auf Svens Server ist eine lokale Arbeitskopie zur Pflege, nicht die Webseite für Besucher.
+**Das ist die öffentliche GitHub-Seite und nur über das Internet erreichbar.**
 
 Selbst betreiben: reines HTML/JS, kein Build, kein API-Key — den Ordner mit einem beliebigen statischen Webserver ausliefern:
 
